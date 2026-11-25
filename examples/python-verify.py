@@ -23,6 +23,7 @@ import base64
 import glob
 import hashlib
 import json
+import math
 import os
 import sys
 from datetime import datetime, timezone
@@ -36,7 +37,7 @@ VECTORS_DIR = os.path.join(ROOT, "vectors")
 DIDDOCS_DIR = os.path.join(ROOT, "testkeys", "did-documents")
 
 RECOGNIZED_CONSTRAINTS = {"max_transaction_value", "allowed_domains", "rate_limit"}
-NUMERIC_UPPER_BOUND = {"max_transaction_value"}
+NUMERIC_UPPER_BOUND = {"max_transaction_value", "rate_limit"}
 CURRENCY_VALUED = {"max_transaction_value"}
 ALLOWLIST_CONSTRAINTS = {"allowed_domains"}
 
@@ -254,6 +255,39 @@ def effective_max_depth(vc: dict) -> int | None:
     return policy.get("max_depth") if policy else None
 
 
+def _without_required(constraint: dict) -> dict:
+    """The constraint value with the `required` member removed."""
+    return {k: v for k, v in constraint.items() if k != "required"}
+
+
+def _is_finite_number(v) -> bool:
+    """A JSON number the upper bound comparison can order. bool is excluded
+    because Python counts True as 1, and NaN and the infinities are excluded
+    because JSON has no such values and NaN compares false with everything."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        # Every int is finite. math.isfinite would convert it to float first and
+        # raise OverflowError on a very large one, such as 10**400 from json.loads.
+        return True
+    return isinstance(v, float) and math.isfinite(v)
+
+
+def _json_equal(a, b) -> bool:
+    """Equality of two parsed JSON values by JSON type. Python's == treats
+    True as 1 and False as 0, but in JSON true and 1 are different values, so
+    an unrecognized constraint that changes one into the other has changed."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
 def check_link(child_vc: dict, parent_vc: dict, step: int = 9,
                child_node: int | None = None, parent_node: int | None = None) -> None:
     """§3 monotonicity + depth rules for one delegation link.
@@ -314,17 +348,38 @@ def check_link(child_vc: dict, parent_vc: dict, step: int = 9,
     # constraint monotonicity
     pc = parent.get("constraints", {})
     cc = child.get("constraints", {})
+    # A required parent constraint "MUST also be present in the delegated AAE
+    # and MUST either be marked required: true or omit the required member"
+    # (-00 §3; -02 §5 step 9: "MUST NOT be relaxed to required: false").
     for ctype, p in pc.items():
-        if p.get("required", True) and ctype not in cc:
+        if p.get("required", True) and (ctype not in cc or not cc[ctype].get("required", True)):
             raise Reject(step, "required_parent_constraint_dropped")
     for ctype, c in cc.items():
         p = pc.get(ctype)
         if p is None:
             continue
+        # "If a relying party cannot determine whether a delegated element is
+        # equal to or more restrictive than the corresponding parent element,
+        # the delegated AAE MUST be rejected" (-00 §3). For an unrecognized
+        # type only an identical value is known to be equal, so everything
+        # except `required` must match. `required` itself is defined by -00
+        # §2.3, so changing it from false to true is a known tightening. The
+        # opposite change is rejected above as required_parent_constraint_dropped.
+        if ctype not in RECOGNIZED_CONSTRAINTS and not _json_equal(_without_required(c), _without_required(p)):
+            raise Reject(step, "delegated_unrecognized_constraint_differs")
         if ctype in CURRENCY_VALUED and c.get("currency") != p.get("currency"):
             raise Reject(step, "delegation_currency_mismatch")
-        if ctype in NUMERIC_UPPER_BOUND and c.get("value", 0) > p.get("value", 0):
-            raise Reject(step, "delegated_constraint_relaxed")
+        # "the delegated rate_limit MUST use the same window value as the
+        # parent constraint" (-00 §3); its value is checked as an upper bound.
+        if ctype == "rate_limit" and c.get("window") != p.get("window"):
+            raise Reject(step, "delegation_rate_limit_window_mismatch")
+        if ctype in NUMERIC_UPPER_BOUND:
+            # Only two finite numbers can be shown to be equal or more
+            # restrictive (-00 §3). Anything else cannot be compared.
+            if not (_is_finite_number(c.get("value")) and _is_finite_number(p.get("value"))):
+                raise Reject(step, "constraint_unevaluable")
+            if c["value"] > p["value"]:
+                raise Reject(step, "delegated_constraint_relaxed")
         if ctype in ALLOWLIST_CONSTRAINTS and not set(c.get("value", [])).issubset(set(p.get("value", []))):
             raise Reject(step, "delegated_allowlist_not_subset")
 
