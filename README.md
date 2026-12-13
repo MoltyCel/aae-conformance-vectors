@@ -221,6 +221,52 @@ Source: https://github.com/aeoess/aps-conformance-suite/tree/main/interop/aae-en
 Mapping: runtime = {02 expired-not-after, 11 cascade-revocation};
          structural = {06 valid-delegation, 07 action-superset, 08 constraint-relaxation, 15 currency-mismatch}.
 
+### Receiver-side run: Correctover (v1.4.0)
+
+Correctover (Guigui Wang) ran its own receiver-side verifier against the 15 native vectors
+at `v1.4.0` (commit `531f880`). Provenance is `clean_room` by the receiver's own statement:
+the verifier was written from the Section 5 algorithm of draft-kroehl-agentic-trust-aae-00
+and this README's input format, without reading the reference verifier
+([comment](https://github.com/a2aproject/A2A/issues/2391#issuecomment-7148988660)).
+
+Result: 15/15 expected results matched, and every REJECT matched the expected step.
+
+| Vector | Result | Step |
+|---|---|---|
+| 01 valid-root-aae | ACCEPT | – |
+| 02 expired-not-after | REJECT | 3 |
+| 03 too-early-not-before | REJECT | 3 |
+| 04 revocation-endpoint-5xx | REJECT | 8 |
+| 05 single-use-replay | REJECT | 5 |
+| 06 delegation-valid-depth-2 | ACCEPT | – |
+| 07 delegation-action-superset | REJECT | 9 |
+| 08 delegation-constraint-relaxation | REJECT | 9 |
+| 09 delegation-depth-exceeded | REJECT | 9 |
+| 10 delegation-cycle-detection | REJECT | 9 |
+| 11 delegation-cascade-revocation | REJECT | 9 |
+| 12 signing-authority-mismatch | REJECT | 1 |
+| 13 unrecognized-required-constraint | REJECT | 7 |
+| 14 cty-header-wrong | REJECT | 2 |
+| 15 currency-mismatch-delegation | REJECT | 9 |
+
+Artifact: [DSHCorrectover/aae-conformance-crossrun@0f171ac, `run-v1.4.0-clean-room/`](https://github.com/DSHCorrectover/aae-conformance-crossrun/tree/0f171ac07181bff7169e6273d66020d221df1961/run-v1.4.0-clean-room)
+(`per-case.json`, `input-digests.json`, `recount.json`, `environment.json`). The SHA-256
+digests in `input-digests.json` match the 15 vector files at `531f880`, and a recount from
+`per-case.json` against the vectors' `expected` blocks gives 15/15.
+
+Two interpretation decisions the receiver reports, in its words:
+
+1. "delegation chain traversal order: root → parent;"
+2. "constraint evaluation happens at the AAE layer, before hand-off."
+
+"Both were corrected during the run — first pass was 12/15; the three mismatches were exactly
+these two decisions, and after fixing them 15/15 with no other changes."
+
+Scope, quoted from the run's README: "It does **not** establish: conformance of any production
+system; behavior of the challenge-response flow over a live transport (steps 4's challenge flag
+is harness-supplied by the vectors); revocation over real HTTPS (the vectors supply canned
+responses); correctness of the vectors themselves."
+
 ## External conformance suites
 
 External implementers of related specifications can contribute vectors under
