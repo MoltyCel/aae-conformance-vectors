@@ -130,6 +130,34 @@ def check_schema(header: dict, vc: dict, step: int = 2) -> None:
     aae = cs.get("aae")
     if not isinstance(aae, dict) or not all(k in aae for k in ("mandate", "constraints", "validity")):
         raise Reject(step, "missing_aae_blocks")
+    check_validity_bounds(aae["validity"], step)
+
+
+def check_validity_bounds(validity, step: int) -> None:
+    """§2.4 not_before and not_after are REQUIRED RFC 3339 date-times.
+
+    Step 2 rejects an AAE whose required member "is absent, has the wrong JSON
+    type, or otherwise violates the structural requirements of this document"
+    (-00 and -02 §5 step 2). This holds for every AAE, root or delegated, and
+    for every ancestor: -00 §5 step 9 applies "the signature, payload-and-schema,
+    temporal-validity, and revocation checks" to each ancestor AAE. Without it a delegated AAE with no not_after has no expiry of its
+    own, and the §3 rule that its not_after be no later than the parent's
+    cannot be applied.
+    """
+    if not isinstance(validity, dict):
+        raise Reject(step, "missing_validity_bounds", "validity is not an object")
+    for member in ("not_before", "not_after"):
+        value = validity.get(member)
+        if not isinstance(value, str):
+            raise Reject(step, "missing_validity_bounds",
+                         f"validity.{member} is absent or not a string")
+        try:
+            parsed = parse_time(value)
+        except ValueError:
+            parsed = None
+        if parsed is None or parsed.tzinfo is None:
+            raise Reject(step, "missing_validity_bounds",
+                         f"validity.{member} is not a date-time with a UTC offset")
 
 
 def check_signing_authority(vc: dict, signing_did: str, step: int = 1) -> None:

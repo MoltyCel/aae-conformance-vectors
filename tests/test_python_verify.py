@@ -365,3 +365,94 @@ def test_root_aae_accept_names_its_own_issuer():
     got = verifier.verify(_root_aae({"max_transaction_value": bv.max_tx(500, "USD")}), _context())
     assert got == {"result": "ACCEPT", "verification_step": 7, "rejection_reason": None,
                    "root_issuer": bv.REGISTRY}
+
+
+# --- validity.not_before / not_after are REQUIRED (§2.4, §5 step 2) ----------
+
+FULL_WINDOW = {"not_before": bv.NB, "not_after": bv.NA, "single_use": False}
+
+
+def _validity_chain(child_validity: dict, root_validity: dict) -> tuple[str, list[str]]:
+    """Like _chain(), with the validity block of each AAE chosen by the test."""
+    root = bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_A, {
+        "mandate": bv.root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {"max_transaction_value": bv.max_tx(500, "USD")},
+        "validity": root_validity,
+    })
+    child = bv.vc(CHILD_ID, bv.AGENT_A, bv.AGENT_B, {
+        "mandate": {
+            "actions": ["read"],
+            "delegation": {
+                "delegator_did": bv.AGENT_A, "delegator_aae_id": ROOT_ID,
+                "delegator_aae_uri": "https://aae.example/p/" + ROOT_ID,
+                "depth": 1, "max_depth": 2,
+            },
+        },
+        "constraints": {"max_transaction_value": bv.max_tx(300, "USD")},
+        "validity": child_validity,
+    })
+    return bv.sign_jws(child, bv.AGENT_A_KEY), [bv.sign_jws(root, bv.REGISTRY_KEY)]
+
+
+def _window(**changes) -> dict:
+    """FULL_WINDOW with members replaced; a value of _UNSET removes the member."""
+    out = dict(FULL_WINDOW)
+    for member, value in changes.items():
+        if value is _UNSET:
+            out.pop(member)
+        else:
+            out[member] = value
+    return out
+
+
+ABSENT_NA = "validity.not_after is absent or not a string"
+ABSENT_NB = "validity.not_before is absent or not a string"
+UNPARSEABLE_NA = "validity.not_after is not a date-time with a UTC offset"
+
+BAD_BOUNDS = [
+    (_window(not_after=_UNSET), ABSENT_NA),
+    (_window(not_before=_UNSET), ABSENT_NB),
+    (_window(not_after=None), ABSENT_NA),
+    (_window(not_after=1779292800), ABSENT_NA),
+    (_window(not_after="tomorrow"), UNPARSEABLE_NA),
+    (_window(not_after="2026-05-20T16:00:00"), UNPARSEABLE_NA),
+]
+BAD_BOUNDS_IDS = ["no-not-after", "no-not-before", "null", "number", "not-a-date", "no-offset"]
+
+
+@pytest.mark.parametrize("validity, detail", BAD_BOUNDS, ids=BAD_BOUNDS_IDS)
+def test_delegated_aae_without_valid_bounds_rejected_at_step2(validity, detail):
+    """-00 and -02 §2.4: "not_after: REQUIRED"; §5 step 2: "Reject the AAE if
+    any required member is absent, has the wrong JSON type, or otherwise
+    violates the structural requirements of this document". The parent's
+    window does not stand in for the child's own (vector 24)."""
+    child_jws, chain = _validity_chain(validity, FULL_WINDOW)
+    got = verifier.verify(child_jws, _context(delegation_chain=chain))
+    assert got == _reject(2, "missing_validity_bounds", detail)
+
+
+@pytest.mark.parametrize("validity, detail", BAD_BOUNDS, ids=BAD_BOUNDS_IDS)
+def test_ancestor_without_valid_bounds_rejected_at_step9(validity, detail):
+    """-00 §5 step 9: "The signature, payload-and-schema, temporal-validity,
+    and revocation checks above apply to each ancestor AAE" (vector 25)."""
+    child_jws, chain = _validity_chain(FULL_WINDOW, validity)
+    got = verifier.verify(child_jws, _context(delegation_chain=chain))
+    assert got == _reject(9, "missing_validity_bounds", detail)
+
+
+def test_root_aae_without_not_after_rejected_at_step2():
+    """The rule is not specific to delegation: a root AAE needs not_after too."""
+    jws = bv.sign_jws(bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_001, {
+        "mandate": bv.root_mandate(["read", "book"]),
+        "constraints": {"max_transaction_value": bv.max_tx(500, "USD")},
+        "validity": _window(not_after=_UNSET),
+    }), bv.REGISTRY_KEY)
+    got = verifier.verify(jws, _context())
+    assert got == _reject(2, "missing_validity_bounds", ABSENT_NA)
+
+
+def test_full_window_chain_still_accepts():
+    child_jws, chain = _validity_chain(FULL_WINDOW, FULL_WINDOW)
+    got = verifier.verify(child_jws, _context(delegation_chain=chain))
+    assert got == {"result": "ACCEPT", "verification_step": 9, "rejection_reason": None,
+                   "root_issuer": bv.REGISTRY}
