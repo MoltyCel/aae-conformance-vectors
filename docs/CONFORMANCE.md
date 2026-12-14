@@ -4,7 +4,7 @@ This document maps each vector to the draft section it exercises and records the
 conformance status of known AAE implementations.
 
 Spec: [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
-The 19 vectors mapped below are built against this published revision.
+The 21 vectors mapped below are built against this published revision.
 
 ## Verification algorithm (Section 5)
 
@@ -48,13 +48,14 @@ rejection occurs, or the last step reached for an acceptance.
 | 17-delegation-root-omitted | REJECT | 9 | §3, §5.9 | A depth-2 delegated AAE presented with its parent but without the root is rejected: the chain does not reach a root AAE. |
 | 18-delegation-mutual-parents | REJECT | 9 | §5.9 | Two delegated AAEs that name each other as parent, with no root, are rejected as a cycle. |
 | 19-delegation-self-parent | REJECT | 9 | §5.9 | A delegated AAE whose `delegator_aae_id` is its own id is rejected as a cycle. |
+| 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
+| 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
 
 ## Reference implementation
 
 `examples/python-verify.py` implements the Section 5 algorithm, including real
-EdDSA signature verification against the DID-document fixtures. It passes all 19
-vectors (`19/19`). This is the reference-implementation pass for vector set
-v1.7.0.
+EdDSA signature verification against the DID-document fixtures. It passes all 21
+vectors (`21/21`). Vectors 20 to 23 are held for #17.
 
 Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows
@@ -83,7 +84,7 @@ that implementations can map their own diagnostics onto it.
 | Step | Codes |
 |------|-------|
 | 1 | `malformed_jws`, `malformed_header`, `alg_not_eddsa`, `kid_not_did_url`, `signing_did_unresolvable`, `vm_not_authorized_assertionMethod`, `verification_method_absent`, `key_not_ed25519`, `invalid_signature`, `payload_not_json`, `signing_authority_mismatch` |
-| 2 | `cty_not_aae_json`, `payload_not_object`, `missing_id_or_issuer`, `missing_credentialSubject`, `missing_aae_blocks` |
+| 2 | `cty_not_aae_json`, `payload_not_object`, `missing_id_or_issuer`, `missing_credentialSubject`, `missing_aae_blocks`, `missing_validity_bounds` |
 | 3 | `not_yet_valid_not_before`, `expired_not_after` |
 | 4 | `subject_binding_failed` |
 | 5 | `single_use_already_consumed` |
@@ -104,6 +105,18 @@ step 9: "if no supplied ancestor carries that id, the verdict is DENY").
 `delegation_cycle_detected` (vectors 10, 18 and 19) also covers a parent id that
 more than one supplied AAE carries: -02 §5 step 9 requires rejecting such an
 ambiguous chain rather than picking one.
+
+`missing_validity_bounds` (vectors 24 and 25) — `validity.not_before` or
+`validity.not_after` is absent, not a string, or not a date-time with a UTC offset.
+Both members are REQUIRED (-00 and -02 §2.4: "not_after: REQUIRED. An RFC 3339
+[RFC3339] date-time, expressed in UTC with the "Z" offset."), and step 2 rejects an AAE
+whose required member "is absent, has the wrong JSON type, or otherwise violates the
+structural requirements of this document" (-00 and -02 §5 step 2). The rule applies to
+every AAE, root or delegated; a delegated AAE does not inherit its parent's `not_after`.
+For an ancestor the code is reported at step 9, since -00 §5 step 9 applies the
+payload-and-schema check to each ancestor. Until this release the verifier accepted such an AAE; a
+delegated one stayed bounded by its parent's window, which the verifier checks per
+ancestor at step 9.
 
 Codes not used by any vector:
 

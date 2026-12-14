@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 19 AAE conformance vectors.
+"""Build the AAE conformance vectors (native family).
 
 Loads the committed test keys (tools/genkeys.py), constructs an AAE Verifiable
 Credential for each vector, signs it as a JWS in compact serialization, and
@@ -672,6 +672,64 @@ def vectors():
         "rationale": "The presented AAE's id is the first entry of the visited set. Its delegator_aae_id names that same id, so the id appears a second time on the first step of the walk and the chain is rejected at step 9 (§5 step 9, cycle detection), whether or not a copy of the envelope is also supplied in delegation_chain.",
     })
 
+    # 24-25: validity.not_after is REQUIRED (§2.4) on every AAE, delegated or
+    # not. Step 2 rejects an AAE whose required member is absent; -00 §5 step 9
+    # applies the payload-and-schema check to each ancestor. (20-23 are reserved for #17.)
+    no_expiry = {"not_before": NB, "single_use": False}
+    def na_ids(n):
+        return (f"urn:uuid:{n:08x}-0000-4000-8000-0000000000a0",
+                f"urn:uuid:{n:08x}-0000-4000-8000-0000000000b1")
+
+    def na_root(n, validity):
+        na_root_id, _ = na_ids(n)
+        return sign_jws(vc(na_root_id, REGISTRY, AGENT_A, {
+            "mandate": root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+            "constraints": {"max_transaction_value": max_tx(500, "USD")},
+            "validity": validity,
+        }), REGISTRY_KEY)
+
+    def na_child(n, validity, parent_jws):
+        na_root_id, na_child_id = na_ids(n)
+        return sign_jws(vc(na_child_id, AGENT_A, AGENT_B, {
+            "mandate": {
+                "actions": ["read"],
+                "delegation": {
+                    "delegator_did": AGENT_A, "delegator_aae_id": na_root_id,
+                    "delegator_aae_uri": "https://aae.example/p/" + na_root_id,
+                    "delegator_aae_hash": jws_hash(parent_jws),
+                    "depth": 1, "max_depth": 2,
+                },
+            },
+            "constraints": {"max_transaction_value": max_tx(300, "USD")},
+            "validity": validity,
+        }), AGENT_A_KEY)
+
+    full_window = {"not_before": NB, "not_after": NA, "single_use": False}
+
+    # 24 — delegated AAE without validity.not_after (REJECT at step 2)
+    root24 = na_root(24, full_window)
+    out.append({
+        "id": "aae-vector-24",
+        "name": "Delegated AAE without not_after — reject",
+        "description": "Depth-1 delegated AAE whose validity block has no not_after, presented inside its parent's window with a complete chain. Every other check would pass.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_after), §3 (Validity), §5 step 2; same in -02",
+        "input": {"secured_aae": na_child(24, no_expiry, root24), "context": step9_context([root24])},
+        "expected": {"result": "REJECT", "verification_step": 2, "rejection_reason": "missing_validity_bounds"},
+        "rationale": "Section 2.4 makes not_after REQUIRED, and §5 step 2 rejects the AAE if any required member is absent. The rule does not depend on delegation: a delegated AAE carries its own validity window, which §3 requires to nest inside the parent's (not_after no later than the parent's). With no not_after that comparison has nothing to compare, so the parent's expiry does not make the omission acceptable. The AAE is rejected at step 2, before temporal validity or the chain is examined.",
+    })
+
+    # 25 — the root ancestor has no validity.not_after (REJECT at step 9)
+    root25 = na_root(25, no_expiry)
+    out.append({
+        "id": "aae-vector-25",
+        "name": "Ancestor AAE without not_after — reject",
+        "description": "Depth-1 delegated AAE with a complete validity window, whose root ancestor has no not_after.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_after), §5 steps 2 and 9 (checks applied to each ancestor)",
+        "input": {"secured_aae": na_child(25, full_window, root25), "context": step9_context([root25])},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "missing_validity_bounds"},
+        "rationale": "The presented AAE is well formed. Its parent, the root, omits the REQUIRED not_after (§2.4). Section 5 step 9 requires every ancestor in the chain to be verified and applies the signature, payload-and-schema, temporal-validity and revocation checks to each ancestor AAE. The ancestor fails step 2, which rejects the chain at step 9.",
+    })
+
     return out
 
 
@@ -697,6 +755,8 @@ def main() -> None:
         "aae-vector-17": "17-delegation-root-omitted.json",
         "aae-vector-18": "18-delegation-mutual-parents.json",
         "aae-vector-19": "19-delegation-self-parent.json",
+        "aae-vector-24": "24-delegation-no-not-after.json",
+        "aae-vector-25": "25-delegation-ancestor-no-not-after.json",
     }
     # verification_mode (#2, enum runtime|structural). Rule: runtime = the
     # determining check consults live external state (clock for §2.4 validity,
@@ -723,6 +783,8 @@ def main() -> None:
         "aae-vector-17": "structural",  # step 9 ancestor missing — path over supplied documents
         "aae-vector-18": "structural",  # step 9 cycle — visited-id set over path documents
         "aae-vector-19": "structural",  # step 9 cycle — visited-id set over path documents
+        "aae-vector-24": "structural",  # step 2 required not_after absent — document shape
+        "aae-vector-25": "structural",  # step 9 ancestor lacks required not_after — document shape
     }
     for v in vectors():
         v["verification_mode"] = mode[v["id"]]

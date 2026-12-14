@@ -3,6 +3,34 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
+## Unreleased
+
+### Fixed
+
+- Reference verifier, step 2 (`examples/python-verify.py`, `check_schema`): an AAE whose
+  `validity` block had no `not_after`, or no `not_before`, was accepted. Both members are
+  REQUIRED by §2.4 in -00 and -02, and §5 step 2 rejects an AAE whose required member is
+  absent or has the wrong JSON type. A delegated AAE without `not_after` was accepted at
+  step 9; the parent's window still bounded it, because each ancestor's `not_after` is
+  checked at step 9, so the gap was one of conformance. The verifier now rejects such an
+  AAE at step 2 with the new code `missing_validity_bounds`, and an ancestor without
+  either member at step 9 with the same code (-00 §5 step 9: the payload-and-schema
+  check applies to each ancestor). A value that is not a string, or not a date-time with a UTC offset, is
+  rejected the same way.
+
+### Added
+
+- Native vectors 24 and 25: `24-delegation-no-not-after` (REJECT at step 2) and
+  `25-delegation-ancestor-no-not-after` (REJECT at step 9), both `structural`. Numbers 20
+  to 23 are held for #17. The native family now has 21 vectors on main; all runner runs
+  need 89/89.
+
+### Changed
+
+- Runner tests: the generic-error test now selects enforce vectors 24 and 25 with
+  `--family enforce`, since `--vector 24-` also matches native vector 24.
+- Vectors 01 to 19 and their expected results are unchanged.
+
 ## 1.7.0
 
 ### Fixed
