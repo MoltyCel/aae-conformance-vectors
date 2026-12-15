@@ -1,0 +1,39 @@
+{
+  "fixture": "integer-encoding-v1",
+  "created": "2026-12-15",
+  "head_commit": "067dd988ebe6fa5a5b49785d561dc537be3da195",
+  "builder": "tools/check_integer_fixtures.py --write",
+  "reference_implementations": {
+    "payload": "examples/composition-verify.py recompute_action_digest (I-JSON gate, RFC 8785, SHA-256)",
+    "enforce": "examples/enforce-verify.py enforce_check, enforce kernel 3.0"
+  },
+  "provenance": {
+    "source": "Report of cross-language number canonicalization drift between a Python signer and a JavaScript verifier, public-agentprotocol mailing list",
+    "source_url": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0023.html",
+    "source_date": "2026-12-15",
+    "rule_source": "aunatron/8thguard-open, packages/receipt-verifier/index.mjs line 7: a number is canonicalized only if Number.isSafeInteger and not negative zero",
+    "rule_source_url": "https://github.com/aunatron/8thguard-open/blob/fa82d2251ae28624a3ee7938d963d2e393de529e/packages/receipt-verifier/index.mjs#L7",
+    "rule_source_commit": "fa82d2251ae28624a3ee7938d963d2e393de529e",
+    "rule_source_date": "2026-12-01",
+    "read_on": "2026-12-15",
+    "license_of_rule_source": "Apache-2.0",
+    "copied_from_source": "nothing; tokens, inputs and expected results are built here from the reference implementations"
+  },
+  "sha256": {
+    "enforce/E01.json": "3e978ca38f323866c8021a146197cc58bb5c421ed763cad6753836c63767d6a8",
+    "enforce/E02.json": "abb2a7c5684e049aa5726f0c1cfb0c1e9c0ab1b31b7d9491c7bce45465b5a5d8",
+    "enforce/E03.json": "5857c1d68337cdf502ee7365f5c3110a6c841c5e1cdd759817f297c6747e2f21",
+    "enforce/E04.json": "495c74d863d24b1a4483daeaf1eb6a489d162c5d9e4a04f78fa36ce5a90a0f36",
+    "enforce/E05.json": "624fefb08ecaf579e6a7ade605445dcd61562bb58e5ac642517fa1a9526b3bca",
+    "enforce/mandate.json": "bf9eab8c434800b321a2247529b39c7d4753d136c151e6e5ad8c27bdc3910369",
+    "expected.json": "15a9cbca3e9bd96733b0a183f586d8c12e81e6546f621dc9de0548d18fc5facb",
+    "payload/P01.json": "efcd726fbb8431f591cc0004dbeb6f85156b39be75867ddc1ad03100c65ea222",
+    "payload/P02.json": "a1a63cc3630b6f78a1f331fef2ca067ce9f01bfd0bd4ac7341b249582272f371",
+    "payload/P03.json": "46330538895fcc46b58fa0919c10e749f39cdc8414bde001022759bf75c0ac10",
+    "payload/P04.json": "8d86e3548ad1e84a3eb3613b533321b4dd4369190dc86e87b564d5d310005332",
+    "payload/P05.json": "879f6e60df660bf59df4f27dfcbf5c252a107f4bf232cf47c480a174960f54f3",
+    "payload/P06.json": "0e4b5d28ad1013f67faa92fd60ee6b53a08b4cfea134cb94421e49798b75c37c",
+    "payload/P07.json": "3a1abeb45970bb3ad9b42ae6ad63625d0e65e1d42f153457f47dfcd534940890",
+    "payload/P08.json": "1b6a7ec04aea8ef5ebd7470e4d9524aa6f3a526b619a8aadb5c3f99a21863641"
+  }
+}
