@@ -24,6 +24,13 @@ described under "Release history" in [README.md](README.md#versioning).
   `25-delegation-ancestor-no-not-after` (REJECT at step 9), both `structural`. Numbers 20
   to 23 are held for #17. The native family now has 21 vectors on main; all runner runs
   need 89/89.
+- Fixture class `fixtures/integer-encoding-v1/`: 13 cases, one integer written as
+  different JSON number tokens (zero fraction, exponent, the 2^53 boundary, negative
+  zero, digits as a string). Eight go through the I-JSON gate in front of the composition
+  action digest, five through the enforce range predicate. Expected results come from the
+  reference implementations; `tools/check_integer_fixtures.py` checks them.
+  The runners do not send these cases. Provenance in the fixture's `manifest.json`. No
+  existing vector and no expected result changed.
 
 ### Changed
 

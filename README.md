@@ -300,6 +300,21 @@ Current suites:
   agent unchanged. A further vector has two AAE identifiers resolving to one
   principal, where a string comparison would report a mismatch.
 
+## Fixtures
+
+[`fixtures/`](fixtures/) holds inputs whose bytes are the test, with the expected result of
+the reference implementations and a provenance record per class. The expectation table is
+[`fixtures/README.md`](fixtures/README.md).
+[`integer-encoding-v1/`](fixtures/integer-encoding-v1/) writes one integer as different JSON
+number tokens — `1000`, `1000.0`, `1e3`, the 2^53 boundary, `-0` — and records where a
+runtime that parses every number into a double reaches a different result than the
+reference: `1000.0` against a `range` grant is DENY for the enforce kernel and has the same
+transaction digest as the PERMIT for `1000`.
+
+    python3 tools/check_integer_fixtures.py
+
+prints `13/13 integer-encoding fixtures passed`.
+
 ## Test keys
 
 The keypairs under `testkeys/` are committed so that the signed vectors are
