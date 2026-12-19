@@ -300,6 +300,16 @@ Current suites:
   agent unchanged. A further vector has two AAE identifiers resolving to one
   principal, where a string comparison would report a mismatch.
 
+- [`interop/octa-reconcile/`](interop/octa-reconcile/) — two proposed reconcile
+  vectors (not frozen, not a conformance claim) for a report issued without any
+  recorded lookup: a decision in a producer's hash-chained journal with no matching
+  record in an independent witness log yields `lookup_not_verified`, never
+  `none_attempted`; its witness-backed twin yields `lookup_verified`. Integrity is
+  by hash chain (`octa-chain.v2`), not JWS, and the files sit in
+  `reconcile-vectors/`, outside the composition schema. Synthetic fixtures, pinned by
+  SHA-256 and recomputed independently in
+  [agorail-labs/agentproto-freshness-demo](https://github.com/agorail-labs/agentproto-freshness-demo/tree/ca56f4574a4c61b156a90b1d696694ed2093f1f1/q1-cross-suite).
+
 ## Test keys
 
 The keypairs under `testkeys/` are committed so that the signed vectors are
