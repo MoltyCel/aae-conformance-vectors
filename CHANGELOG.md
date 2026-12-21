@@ -31,6 +31,13 @@ described under "Release history" in [README.md](README.md#versioning).
   reference implementations; `tools/check_integer_fixtures.py` checks them.
   The runners do not send these cases. Provenance in the fixture's `manifest.json`. No
   existing vector and no expected result changed.
+- Fixture class `fixtures/revocation-report-without-lookup-v1/`: 7 cases on the AAE of
+  vector 04. Three send a revocation status report without `http_status`, so no lookup of
+  the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
+  REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
+  reference verifier accepts both; `expected.json` records that as a known deviation and
+  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
+  the existing vectors are unchanged.
 
 ### Changed
 
