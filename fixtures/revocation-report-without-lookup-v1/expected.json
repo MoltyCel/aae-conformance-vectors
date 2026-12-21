@@ -1,0 +1,126 @@
+{
+  "fixture": "revocation-report-without-lookup-v1",
+  "aae": "aae.jws",
+  "observed_by": "examples/python-verify.py verify()",
+  "cases": [
+    {
+      "id": "R01",
+      "group": "report",
+      "context": "cases/R01.json",
+      "note": "reports not revoked, no recorded lookup",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "observed": {
+        "result": "ACCEPT",
+        "verification_step": 8,
+        "rejection_reason": null
+      },
+      "known_deviation": true
+    },
+    {
+      "id": "R02",
+      "group": "report",
+      "context": "cases/R02.json",
+      "note": "entry present, nothing reported, no recorded lookup",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "observed": {
+        "result": "ACCEPT",
+        "verification_step": 8,
+        "rejection_reason": null
+      },
+      "known_deviation": true
+    },
+    {
+      "id": "R03",
+      "group": "report",
+      "context": "cases/R03.json",
+      "note": "reports revoked, no recorded lookup (the form vector 11 uses for an ancestor)",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revoked"
+      },
+      "observed": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revoked"
+      },
+      "known_deviation": false
+    },
+    {
+      "id": "C01",
+      "group": "control",
+      "context": "cases/C01.json",
+      "note": "no entry for the AAE",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "observed": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "known_deviation": false
+    },
+    {
+      "id": "C02",
+      "group": "control",
+      "context": "cases/C02.json",
+      "note": "recorded lookup, 200, not revoked",
+      "expected": {
+        "result": "ACCEPT",
+        "verification_step": 8,
+        "rejection_reason": null
+      },
+      "observed": {
+        "result": "ACCEPT",
+        "verification_step": 8,
+        "rejection_reason": null
+      },
+      "known_deviation": false
+    },
+    {
+      "id": "C03",
+      "group": "control",
+      "context": "cases/C03.json",
+      "note": "recorded lookup, 200, revoked",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revoked"
+      },
+      "observed": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revoked"
+      },
+      "known_deviation": false
+    },
+    {
+      "id": "C04",
+      "group": "control",
+      "context": "cases/C04.json",
+      "note": "recorded lookup, 503 (the context of vector 04)",
+      "expected": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "observed": {
+        "result": "REJECT",
+        "verification_step": 8,
+        "rejection_reason": "revocation_status_indeterminate"
+      },
+      "known_deviation": false
+    }
+  ]
+}

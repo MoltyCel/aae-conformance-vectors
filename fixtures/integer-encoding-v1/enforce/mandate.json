@@ -1,0 +1,22 @@
+{
+  "mandate_version": "1.0",
+  "grants": [
+    {
+      "action_binding": "sha256:8c2938c57c38e44ed13ce9aef8a741bfc6e636fc60857c05c483078aa26cfb76",
+      "type_fields": [
+        "verb",
+        "asset",
+        "chain"
+      ],
+      "disposition": "allow",
+      "constraints": [
+        {
+          "type": "range",
+          "field": "amount",
+          "lo": 0,
+          "hi": 1000
+        }
+      ]
+    }
+  ]
+}

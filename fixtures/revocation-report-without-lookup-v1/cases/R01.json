@@ -1,0 +1,16 @@
+{
+  "current_time": "2026-05-20T12:00:00Z",
+  "requested_action": "book",
+  "action_context": {
+    "amount": 300,
+    "currency": "USD"
+  },
+  "subject_binding": {
+    "challenge_response_valid": true
+  },
+  "revocation_responses": {
+    "urn:uuid:00000004-0000-4000-8000-000000000004": {
+      "revoked": false
+    }
+  }
+}
