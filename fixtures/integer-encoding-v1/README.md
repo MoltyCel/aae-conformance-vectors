@@ -71,9 +71,14 @@ P07 and E04 are accepted here as zero. The rule in the source refuses negative z
 reference implementations of this repository do not see the sign, because Python's `json`
 reads `-0` as the int `0`, and RFC 8785 writes negative zero as `0` in either runtime.
 
+E05 has no core digest and no transaction digest. The canonicalizer (`jcs` 0.3.0) refuses
+2^53 + 1, and `examples/enforce-verify.py` records a refused canonicalization as `null`.
+`jcs` 0.2.1 and JSON.parse instead round the value silently to 2^53 and yield a digest. The
+verdict is DENY in both cases. P06 refuses the same number at the I-JSON gate.
+
 ## Running
 
-    pip install cryptography jcs
+    pip install cryptography jcs==0.3.0
     python3 tools/check_integer_fixtures.py
 
 prints one line per case and `13/13 integer-encoding fixtures passed`, exit status 0.

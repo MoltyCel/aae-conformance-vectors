@@ -181,8 +181,8 @@
       "note": "2^53 + 1, outside the kernel bound",
       "expected": {
         "verdict": "DENY",
-        "core_digest": "sha256:ca379fcd192fcdd0ed595a4688b923d5d83d0012f9f8136638d9e6c0ab3bc851",
-        "transaction_digest": "sha256:1f8d40ae801aeb9dd7b88d0a0a89ced9bd392d17acb28aa8e37ee2b93f521d10",
+        "core_digest": null,
+        "transaction_digest": null,
         "trace": [
           {
             "predicate": "range",
