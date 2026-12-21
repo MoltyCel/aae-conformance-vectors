@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install cryptography jsonschema jcs pytest==9.1.1
+        run: pip install cryptography jsonschema jcs==0.3.0 pytest==9.1.1
       - name: Validate vectors against schema
         run: python3 tools/validate_schema.py
       - name: Run reference verifier (must be 21/21)
