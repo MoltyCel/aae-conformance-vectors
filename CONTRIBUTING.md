@@ -73,7 +73,7 @@ For specs other than AAE (APS, x402, action_ref, etc.):
    For a change to the runners (`runner/`) or the adapters (`adapters/`), run both
    runners against the reference adapter and their tests (CI runs them too):
    ```
-   pip install './runner/python[reference]'
+   pip install cryptography jcs==0.3.0
    PYTHONPATH=runner/python python3 -m aae_conformance --impl "python3 adapters/python-reference/adapter.py"
    python3 -m pytest runner/python/tests/
    (cd runner/ts && npm ci && npm run build && npm test)

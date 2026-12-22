@@ -8,7 +8,7 @@ docs/RUNNER-PROTOCOL.md.
 
 Requires `cryptography` and `jcs`. From the repository root:
 
-    pip install './runner/python[reference]'
+    pip install cryptography jcs==0.3.0
     PYTHONPATH=runner/python python3 -m aae_conformance --impl "python3 adapters/python-reference/adapter.py"
 """
 from __future__ import annotations
@@ -18,8 +18,9 @@ import json
 import os
 import sys
 
-PACKAGES = ("cryptography", "jcs")
-INSTALL = "pip install './runner/python[reference]'"
+# The same list as the extra `reference` in runner/python/pyproject.toml; a test compares them.
+REQUIREMENTS = ("cryptography", "jcs==0.3.0")
+PACKAGES = tuple(r.split("==")[0] for r in REQUIREMENTS)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -75,8 +76,8 @@ def main() -> int:
     except ModuleNotFoundError as exc:
         if exc.name not in PACKAGES:
             raise
-        resp = {"error": f"Python package '{exc.name}' is not installed; from the repository "
-                         f"root run: {INSTALL}"}
+        resp = {"error": f"Python package '{exc.name}' is not installed; run: "
+                         f"pip install {' '.join(REQUIREMENTS)}"}
     json.dump(resp, sys.stdout)
     sys.stdout.write("\n")
     return 0

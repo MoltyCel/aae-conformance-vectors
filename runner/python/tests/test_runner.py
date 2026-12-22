@@ -3,13 +3,14 @@ for its parity with the TypeScript runner).
 
 Run from the repository root:
 
-    pip install './runner/python[reference]' pytest
+    pip install cryptography jcs==0.3.0 pytest
     python3 -m pytest runner/python/tests/
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -209,8 +210,19 @@ def test_reference_adapter_names_a_missing_package(tmp_path, package, vector):
                        extra_path=str(tmp_path))
     assert code == 1
     assert f"implementation returned an error: Python package '{package}' is not installed" in out
-    assert "pip install './runner/python[reference]'" in out
+    assert "run: pip install cryptography jcs==0.3.0" in out
     assert "exited with status" not in out
+
+
+def test_reference_extra_and_adapter_name_the_same_packages():
+    with open(os.path.join(RUNNER_PATH, "pyproject.toml"), encoding="utf-8") as fh:
+        pyproject = fh.read()
+    with open(REFERENCE, encoding="utf-8") as fh:
+        adapter = fh.read()
+    extra = re.search(r"^reference = \[(.*)\]$", pyproject, re.M).group(1)
+    named = re.search(r"^REQUIREMENTS = \((.*)\)$", adapter, re.M).group(1)
+    assert extra == named
+    assert re.search(r"^dependencies = \[\]$", pyproject, re.M), "the runner is stdlib only"
 
 
 # --------------------------------------------------------------------- usage errors

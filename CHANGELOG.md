@@ -11,9 +11,9 @@ described under "Release history" in [README.md](README.md#versioning).
   the documented command failed on the three R05 vectors (resume 39/42) and on every
   enforce vector (60/89 over all families), with a `ModuleNotFoundError` that read like a
   vector defect. `runner/python/pyproject.toml` now has the extra `reference`
-  (`cryptography`, `jcs==0.3.0`), installed with `pip install './runner/python[reference]'`.
-  The adapter answers a missing package with one line that names it and this command. The
-  runner itself still needs no packages.
+  (`cryptography`, `jcs==0.3.0`). The guide gives `pip install cryptography jcs==0.3.0`,
+  and the adapter answers a missing package with one line that names it and this command.
+  The runner itself still needs no packages.
 
 ### Added
 

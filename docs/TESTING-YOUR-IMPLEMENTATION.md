@@ -85,8 +85,10 @@ the two reference verifiers (`examples/python-verify.py`, `examples/enforce-veri
 behind the protocol and passes all 90. The runner needs no packages, this adapter needs
 `cryptography` and `jcs`. To run it, from the repository root:
 
-    pip install './runner/python[reference]'
+    pip install cryptography jcs==0.3.0
     PYTHONPATH=runner/python python3 -m aae_conformance --impl "python3 adapters/python-reference/adapter.py"
+
+The runner package declares the same two packages as its extra `reference`.
 
 ## 3. Run
 

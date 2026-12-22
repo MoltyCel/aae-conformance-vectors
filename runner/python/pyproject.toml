@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 dependencies = []
 
 # The runner uses the standard library only. These are the packages of the reference
-# adapter (adapters/python-reference/adapter.py): pip install './runner/python[reference]'
+# adapter (adapters/python-reference/adapter.py), which names the same list.
 [project.optional-dependencies]
 reference = ["cryptography", "jcs==0.3.0"]
 
