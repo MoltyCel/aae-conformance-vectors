@@ -4,7 +4,7 @@ This document maps each vector to the draft section it exercises and records the
 conformance status of known AAE implementations.
 
 Spec: [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
-The 21 vectors mapped below are built against this published revision.
+The 22 vectors mapped below are built against this published revision.
 
 ## Verification algorithm (Section 5)
 
@@ -50,12 +50,13 @@ rejection occurs, or the last step reached for an acceptance.
 | 19-delegation-self-parent | REJECT | 9 | §5.9 | A delegated AAE whose `delegator_aae_id` is its own id is rejected as a cycle. |
 | 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
 | 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
+| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
 
 ## Reference implementation
 
 `examples/python-verify.py` implements the Section 5 algorithm, including real
-EdDSA signature verification against the DID-document fixtures. It passes all 21
-vectors (`21/21`). Vectors 20 to 23 are held for #17.
+EdDSA signature verification against the DID-document fixtures. It passes all 22
+vectors (`22/22`). Vectors 20 to 23 are held for #17.
 
 Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows

@@ -3,7 +3,59 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
-## Unreleased
+## 1.10.0
+
+### Fixed
+
+- The packages of the reference adapter were not declared. In a fresh clone without `jcs`,
+  the documented command failed on the three R05 vectors (resume 39/42) and on every
+  enforce vector (60/89 over all families), with a `ModuleNotFoundError` that read like a
+  vector defect. `runner/python/pyproject.toml` now has the extra `reference`
+  (`cryptography`, `jcs==0.3.0`), installed with `pip install './runner/python[reference]'`.
+  The adapter answers a missing package with one line that names it and this command. The
+  runner itself still needs no packages.
+
+### Added
+
+- Native vector 26, `26-revoked-single-use-unconsumed` (REJECT at step 8, `runtime`): the
+  id is not consumed, the endpoint answers 200 with `revoked: true`, and revocation alone
+  decides. The report showed that R07 and R08 both stop at step 5, so a verifier that never
+  reads `revocation_responses` passes the pair. In the resume family R02 and R06 already
+  cover revocation without consumption; that verifier fails there. The native family did
+  not cover it: a verifier that queries the status and ignores `revoked: true` on the
+  presented AAE passed 21/21, and now gets 21/22. The runner tests run that verifier (mode
+  `leaf-ignores-revoked` of `runner/test-adapters/faulty.py`). The native family now has 22
+  vectors; all runner runs need 90/90. Numbers 20 to 23 stay held for #17.
+- Fixture class `fixtures/integer-encoding-v1/`: 13 cases, one integer written as
+  different JSON number tokens (zero fraction, exponent, the 2^53 boundary, negative
+  zero, digits as a string). Eight go through the I-JSON gate in front of the composition
+  action digest, five through the enforce range predicate. Expected results come from the
+  reference implementations; `tools/check_integer_fixtures.py` checks them.
+  The runners do not send these cases. Provenance in the fixture's `manifest.json`. No
+  existing vector and no expected result changed.
+- Fixture class `fixtures/revocation-report-without-lookup-v1/`: 7 cases on the AAE of
+  vector 04. Three send a revocation status report without `http_status`, so no lookup of
+  the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
+  REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
+  reference verifier accepts both; `expected.json` records that as a known deviation and
+  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
+  the existing vectors are unchanged.
+- `interop/octa-reconcile/`: two proposed cross-spec vectors, for a decision in a gateway
+  journal with and without a matching witness record.
+
+### Changed
+
+- CI installs the `reference` extra in place of a separate package list.
+- Vectors 01 to 19, 24 and 25, the enforce and resume vectors, and their expected results
+  are unchanged.
+
+### Credit
+
+The missing `jcs` declaration and the R07 / R08 pair were reported by Xinghua Zhao
+(SynomosAI) on
+[public-agentprotocol](https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0041.html).
+
+## 1.9.0
 
 ### Fixed
 
@@ -22,22 +74,8 @@ described under "Release history" in [README.md](README.md#versioning).
 
 - Native vectors 24 and 25: `24-delegation-no-not-after` (REJECT at step 2) and
   `25-delegation-ancestor-no-not-after` (REJECT at step 9), both `structural`. Numbers 20
-  to 23 are held for #17. The native family now has 21 vectors on main; all runner runs
+  to 23 are held for #17. The native family now has 21 vectors; all runner runs
   need 89/89.
-- Fixture class `fixtures/integer-encoding-v1/`: 13 cases, one integer written as
-  different JSON number tokens (zero fraction, exponent, the 2^53 boundary, negative
-  zero, digits as a string). Eight go through the I-JSON gate in front of the composition
-  action digest, five through the enforce range predicate. Expected results come from the
-  reference implementations; `tools/check_integer_fixtures.py` checks them.
-  The runners do not send these cases. Provenance in the fixture's `manifest.json`. No
-  existing vector and no expected result changed.
-- Fixture class `fixtures/revocation-report-without-lookup-v1/`: 7 cases on the AAE of
-  vector 04. Three send a revocation status report without `http_status`, so no lookup of
-  the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
-  REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
-  reference verifier accepts both; `expected.json` records that as a known deviation and
-  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
-  the existing vectors are unchanged.
 
 ### Changed
 
