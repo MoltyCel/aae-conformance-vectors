@@ -29,8 +29,9 @@ TS_CLI = os.path.join(ROOT, "runner", "ts", "dist", "cli.js")
 PY = shlex.quote(sys.executable)
 
 
-def run(impl: str, *args: str, timeout: float = 300):
-    env = dict(os.environ, PYTHONPATH=RUNNER_PATH)
+def run(impl: str, *args: str, timeout: float = 300, extra_path: str | None = None):
+    path = os.pathsep.join([RUNNER_PATH] + ([extra_path] if extra_path else []))
+    env = dict(os.environ, PYTHONPATH=path)
     proc = subprocess.run([sys.executable, "-m", "aae_conformance", "--impl", impl, *args],
                           capture_output=True, text=True, env=env, cwd=ROOT, timeout=timeout)
     return proc.returncode, proc.stdout, proc.stderr
@@ -100,6 +101,25 @@ def test_wrong_step_fails_native():
     assert code == 1
     assert summary(out) == "0/21 passed"
     assert "verification_step 8, expected 7" in out
+
+
+def test_native_family_catches_a_verifier_that_ignores_revoked():
+    # The adapter queries the status of the presented AAE and ignores `revoked: true`.
+    # Vector 04 (HTTP 503) and vector 11 (a revoked ancestor) do not see that; vector 26
+    # does. Reported by Xinghua Zhao for the pair R07 / R08.
+    code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "native")
+    failed = [line.split()[2] for line in out.splitlines() if line.startswith("FAIL")]
+    assert failed == ["26-revoked-single-use-unconsumed.json"], out
+    assert code == 1
+
+
+def test_resume_family_catches_a_verifier_that_ignores_revoked():
+    # R07 and R08 both stop at step 5, so they pass. R02 and R06 reach step 8 and fail.
+    code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "resume")
+    failed = {line.split()[2][:3] for line in out.splitlines() if line.startswith("FAIL")}
+    assert failed == {"R02", "R06"}, out
+    assert code == 1
+    assert summary(out) == "36/42 passed"
 
 
 def test_wrong_digest_fails_every_record():
@@ -173,6 +193,24 @@ def test_missing_executable():
     code, out, _ = run("/nonexistent/aae-impl", "--vector", "aae-vector-01")
     assert code == 1
     assert "could not start the implementation" in out
+
+
+# --------------------------------------------------------------------- missing packages
+
+@pytest.mark.parametrize("package,vector", [
+    ("jcs", "aae-resume-R05-P1"),
+    ("cryptography", "aae-vector-01"),
+])
+def test_reference_adapter_names_a_missing_package(tmp_path, package, vector):
+    # A module of the same name that fails on import stands in for "not installed".
+    (tmp_path / f"{package}.py").write_text(
+        f"raise ModuleNotFoundError(\"No module named '{package}'\", name='{package}')\n")
+    code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--vector", vector,
+                       extra_path=str(tmp_path))
+    assert code == 1
+    assert f"implementation returned an error: Python package '{package}' is not installed" in out
+    assert "pip install './runner/python[reference]'" in out
+    assert "exited with status" not in out
 
 
 # --------------------------------------------------------------------- usage errors
