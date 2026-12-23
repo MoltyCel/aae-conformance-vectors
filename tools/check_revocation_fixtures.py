@@ -74,7 +74,7 @@ def load_verifier():
 
 
 def source() -> dict:
-    return json.loads((ROOT / SOURCE_VECTOR).read_text())
+    return json.loads((ROOT / SOURCE_VECTOR).read_text(encoding="utf-8"))
 
 
 def build_context(base: dict, aae_id: str, entry) -> dict:
@@ -94,6 +94,11 @@ def aae_id(jws: str) -> str:
     return json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))["id"]
 
 
+def write_json(path: Path, obj, **kwargs) -> None:
+    """Same bytes on every platform: UTF-8 and LF, never the platform defaults."""
+    path.write_bytes((json.dumps(obj, indent=2, **kwargs) + "\n").encode("utf-8"))
+
+
 def write(pv) -> None:
     vec = source()
     jws = vec["input"]["secured_aae"]
@@ -103,20 +108,21 @@ def write(pv) -> None:
     cases = []
     for cid, group, entry, note, expected in CASES:
         ctx = build_context(vec["input"]["context"], vid, entry)
-        (FIX / "cases" / f"{cid}.json").write_text(json.dumps(ctx, indent=2) + "\n")
+        write_json(FIX / "cases" / f"{cid}.json", ctx)
         observed = run(pv, jws, ctx)
         cases.append({"id": cid, "group": group, "context": f"cases/{cid}.json",
                       "note": note, "expected": expected, "observed": observed,
                       "known_deviation": observed != expected})
-    (FIX / "expected.json").write_text(json.dumps(
-        {"fixture": "revocation-report-without-lookup-v1", "aae": "aae.jws",
-         "observed_by": "examples/python-verify.py verify()", "cases": cases}, indent=2) + "\n")
+    write_json(FIX / "expected.json", {
+        "fixture": "revocation-report-without-lookup-v1", "aae": "aae.jws",
+        "observed_by": "examples/python-verify.py verify()", "cases": cases})
     rels = ["aae.jws", "expected.json"] + [f"cases/{c[0]}.json" for c in CASES]
-    manifest = json.loads((FIX / "manifest.json").read_text()) if (FIX / "manifest.json").exists() else {}
+    manifest = (json.loads((FIX / "manifest.json").read_text(encoding="utf-8"))
+                if (FIX / "manifest.json").exists() else {})
     manifest["known_deviations"] = [c["id"] for c in cases if c["known_deviation"]]
     manifest["sha256"] = {r: hashlib.sha256((FIX / r).read_bytes()).hexdigest()
                           for r in sorted(rels)}
-    (FIX / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    write_json(FIX / "manifest.json", manifest, ensure_ascii=False)
 
 
 def fmt(r: dict) -> str:
@@ -125,20 +131,20 @@ def fmt(r: dict) -> str:
 
 
 def check(pv, strict: bool) -> int:
-    manifest = json.loads((FIX / "manifest.json").read_text())
+    manifest = json.loads((FIX / "manifest.json").read_text(encoding="utf-8"))
     fails = 0
     for rel, want in manifest["sha256"].items():
         got = hashlib.sha256((FIX / rel).read_bytes()).hexdigest()
         if got != want:
             print(f"FAIL  {rel}: sha256 {got} != manifest {want}")
             fails += 1
-    data = json.loads((FIX / "expected.json").read_text())
-    jws = (FIX / data["aae"]).read_text()
+    data = json.loads((FIX / "expected.json").read_text(encoding="utf-8"))
+    jws = (FIX / data["aae"]).read_text(encoding="utf-8")
     by_id = {c["id"]: c for c in data["cases"]}
     deviations = 0
     for cid, group, entry, _, expected in CASES:
         case = by_id[cid]
-        ctx = json.loads((FIX / case["context"]).read_text())
+        ctx = json.loads((FIX / case["context"]).read_text(encoding="utf-8"))
         if case["expected"] != expected or ctx.get("revocation_responses") != (
                 {} if entry is None else {aae_id(jws): entry}):
             print(f"FAIL  {cid}: committed case differs from the definition in this script")
