@@ -457,7 +457,7 @@ def main() -> int:
             if os.path.join(d, name) not in files:
                 os.remove(os.path.join(d, name))
     for path, text in files.items():
-        with open(path, "w", encoding="utf-8") as fh:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
     n_deny = sum(1 for p in files if os.sep + "aer" + os.sep in p)
     print(f"wrote 56 ete vectors to vectors/ete/, MATRIX.md, and {n_deny} AER records "
