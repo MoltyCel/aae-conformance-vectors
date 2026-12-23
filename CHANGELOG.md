@@ -14,6 +14,14 @@ described under "Release history" in [README.md](README.md#versioning).
   (`cryptography`, `jcs==0.3.0`). The guide gives `pip install cryptography jcs==0.3.0`,
   and the adapter answers a missing package with one line that names it and this command.
   The runner itself still needs no packages.
+- On Windows the four vector builders wrote with the platform defaults: CRLF line endings,
+  and cp1252 in the enforce and the composition builder. A rebuild listed 101 files under
+  `vectors/` and `interop/` as changed. All four builders now set `newline="\n"`, and the
+  two that named no encoding for non-ASCII output set `encoding="utf-8"`. With
+  `core.autocrlf=false` a rebuild on Windows leaves both directories unchanged (#36).
+- `npm test` in `runner/ts` failed on Windows (7 passed, 13 failed) because the tests
+  passed unquoted paths to `--impl`, which is split by POSIX rules. The tests now quote
+  them (#37). The runner is unchanged.
 
 ### Added
 
@@ -54,6 +62,7 @@ described under "Release history" in [README.md](README.md#versioning).
 The missing `jcs` declaration and the R07 / R08 pair were reported by Xinghua Zhao
 (SynomosAI) on
 [public-agentprotocol](https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0041.html).
+Xinghua Zhao also reported both Windows defects and fixed them in #36 and #37.
 
 ## 1.9.0
 
