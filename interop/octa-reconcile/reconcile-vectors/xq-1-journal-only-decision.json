@@ -29,7 +29,7 @@
     "decision_seq": 1
   },
   "expected": {
-    "finding": "lookup_verified",
+    "finding": "lookup_not_verified",
     "never": "none_attempted"
   },
   "rationale": "The production shape this reproduces: OCTA's nightly reconcile names a decision present in the journal with no matching witness record (claimed_not_witnessed). The journal chain alone proves its own integrity, not that the independent check happened; only the witness's record can verify that. Reported as lookup_not_verified in both the skipped and record-unavailable histories, because the two are indistinguishable from this evidence."
