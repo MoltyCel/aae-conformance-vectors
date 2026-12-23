@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Reference AAE verifier + conformance-vector harness.
 
-Implements the draft-kroehl-agentic-trust-aae-00 Section 5 verification
-algorithm and runs it against vectors/*.json, comparing each result against the
-vector's expected field.
+Implements the draft-kroehl-agentic-trust-aae-03 Section 5 verification
+algorithm for AAEs that authorize through mandate.actions and runs it against
+vectors/*.json, comparing each result against the vector's expected field. It
+does not evaluate grants (Section 2.2.1); no native vector carries any.
 
 This is a reference implementation skeleton, not production code. It exists to
 show one correct interpretation of the algorithm and to give implementers an
@@ -556,7 +557,7 @@ def main() -> int:
     print(f"\n{passed}/{total} vectors passed  "
           f"({mode_counts['runtime']} runtime, {mode_counts['structural']} structural)")
     if failures:
-        print("\nTo claim AAE conformance against draft-kroehl-agentic-trust-aae-00, all vectors must pass.")
+        print("\nTo claim AAE conformance against draft-kroehl-agentic-trust-aae-03, all vectors must pass.")
         return 1
     return 0
 

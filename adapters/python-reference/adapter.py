@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reference adapter: the two reference verifiers behind the runner protocol.
 
-Wraps examples/python-verify.py (native vectors, draft -00 Section 5) and
-examples/enforce-verify.py (enforce vectors, draft -02 enforce kernel 3.0) without
+Wraps examples/python-verify.py (native vectors, draft -03 Section 5) and
+examples/enforce-verify.py (enforce vectors, draft -03 enforce kernel 3.0) without
 changing either. Reads one request from stdin, writes one response to stdout; see
 docs/RUNNER-PROTOCOL.md.
 

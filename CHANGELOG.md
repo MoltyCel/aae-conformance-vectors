@@ -3,6 +3,42 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
+## 1.11.0
+
+### Changed
+
+- Every `section_ref` that cites the draft names draft-kroehl-agentic-trust-aae-03, published
+  2026-11-15, with the section number valid there. Before, the native and composition
+  vectors cited -00 and the enforce, resume and ete vectors -02. The enforce vectors, the ete
+  vectors and R05 now name a section as well. No input, no expected result and no core digest changed.
+- Native vector 11 cites §7.5 (Delegation Revocation), which was §6.5 in -00. Its rationale
+  quotes the -03 rule: a relying party that has determined that a parent is revoked MUST treat
+  the descendants as invalid.
+- Native vector 04 is marked as a vector for a deferred capability. -03 §5.2 defers the
+  revocation lookup, and a relying party that cannot perform it rejects at the same step, so
+  the expected REJECT at step 8 stays. The decision and its reason are in the vector's
+  `rationale`. Vector 26 and the resume vectors R02, R03 and R06 say what the deferral means
+  for them.
+- The rationale of vector 25 quotes step 9 of -03, which performs steps 1 and 2 over every
+  ancestor.
+- The reserved-names guard treats -03 as published.
+
+### Added
+
+- README: the pinned draft revision with its publication date, a table of the vectors that
+  rest on the deferred lookup, and the coverage of three delegation cases. One case has no
+  vector: a parent whose status cannot be determined.
+- `tools/check_section_refs.py` fails when a `section_ref` names another revision than the
+  README pins, or a section that revision does not have. `tests/test_check_section_refs.py`
+  runs it in CI.
+
+### Known limits
+
+- The native reference verifier does not evaluate grants and does not reject an AAE carrying
+  them, which -03 §2.2.1 requires. No native vector carries grants.
+- A verifier that rejects every AAE carrying `revocation_check` under §5.2 answers the three
+  R03 resume vectors with REJECT at step 8, where they expect ACCEPT.
+
 ## 1.10.0
 
 ### Fixed

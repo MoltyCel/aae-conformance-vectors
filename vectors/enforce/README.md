@@ -1,6 +1,6 @@
 # Enforce vectors
 
-Vectors against the enforce kernel of `draft-kroehl-agentic-trust-aae-02`: grants with
+Vectors against the enforce kernel of `draft-kroehl-agentic-trust-aae-03`: grants with
 `type_fields`, the closed constraint language, the verdict vocabulary, and ratification.
 Governed by [`../../schema/enforce-vector-schema.json`](../../schema/enforce-vector-schema.json)
 and validated by [`../../tools/validate_enforce_schema.py`](../../tools/validate_enforce_schema.py).

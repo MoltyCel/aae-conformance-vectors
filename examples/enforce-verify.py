@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference verifier for the enforce vectors under vectors/enforce/.
 
-Implements the enforce kernel of draft-kroehl-agentic-trust-aae-02 from the draft text:
+Implements the enforce kernel of draft-kroehl-agentic-trust-aae-03 from the draft text:
 Section 2.2.1 (grants), 2.2.2 (action binding and the type form), 2.2.3 (grant
 evaluation), 2.5 (the closed constraint language and the predicate trace), 6.1 (the
 verdict vocabulary) and 6.3/6.4 (ratification and its guards).

@@ -98,7 +98,7 @@ NB = "2026-07-29T08:00:00Z"
 NA = "2026-07-29T09:00:00Z"
 NOW = "2026-07-29T08:30:00Z"
 
-AAE_DRAFT = "draft-kroehl-agentic-trust-aae-00"
+AAE_DRAFT = "draft-kroehl-agentic-trust-aae-03"
 
 
 def load_fixture() -> dict:

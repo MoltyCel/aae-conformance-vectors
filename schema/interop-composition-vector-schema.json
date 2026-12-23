@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MoltyCel/aae-conformance-vectors/schema/interop-composition-vector-schema.json",
   "title": "AAE cross-profile composition vector",
-  "description": "Schema for a composition vector that pairs one AAE (draft-kroehl-agentic-trust-aae-00) with one artifact from another profile and states the composed verdict. This schema EXTENDS the vector set; it does not replace schema/vector-schema.json, which continues to govern the 15 AAE-native vectors in vectors/ unchanged. A composition vector carries two join axes: join_what (the shared action digest) and join_who (the principal resolution). Both must hold for AUTHORIZED.",
+  "description": "Schema for a composition vector that pairs one AAE (draft-kroehl-agentic-trust-aae-03) with one artifact from another profile and states the composed verdict. This schema EXTENDS the vector set; it does not replace schema/vector-schema.json, which continues to govern the 15 AAE-native vectors in vectors/ unchanged. A composition vector carries two join axes: join_what (the shared action digest) and join_who (the principal resolution). Both must hold for AUTHORIZED.",
   "type": "object",
   "required": [
     "id",
@@ -168,7 +168,7 @@
         },
         "join_who": {
           "type": "object",
-          "description": "Axis 2 — the principal resolution. SUPPLIED, NOT DERIVED. Neither draft-kroehl-agentic-trust-aae-00 nor draft-yossif-psea-02 fixes a shared principal identifier space: AAE names a principal with a DID in mandate.principal_did, the counterpart profile binds a kid to a deployment-issued label it does not specify. This table is the DECLARED mapping of both identifier forms onto one canonical space. It is data in the vector, never inferred by a verifier at run time. The counterpart profile confirmed the mapping at head 8bed788, which is agreement that the correspondence is the intended one rather than a recomputation; nothing here is derivable from either specification.",
+          "description": "Axis 2 — the principal resolution. SUPPLIED, NOT DERIVED. Neither draft-kroehl-agentic-trust-aae-03 nor draft-yossif-psea-02 fixes a shared principal identifier space: AAE names a principal with a DID in mandate.principal_did, the counterpart profile binds a kid to a deployment-issued label it does not specify. This table is the DECLARED mapping of both identifier forms onto one canonical space. It is data in the vector, never inferred by a verifier at run time. The counterpart profile confirmed the mapping at head 8bed788, which is agreement that the correspondence is the intended one rather than a recomputation; nothing here is derivable from either specification.",
           "required": [
             "status",
             "canonical_space",

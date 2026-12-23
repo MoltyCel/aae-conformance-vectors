@@ -23,6 +23,20 @@ Where -02 gives no answer for a cell, the cell says **not specified** and names 
 The gaps are listed in [LUECKEN.md](LUECKEN.md). Both files describe -02 as published;
 neither proposes text for the draft.
 
+## Revision -03
+
+The vectors cite draft-kroehl-agentic-trust-aae-03 since vector set 1.11.0, and the reading
+below holds for it without a change to any cell. Compared section by section with the text of -03
+(`.txt` from the IETF archive, SHA-256
+`e7002da6424562bd945406a39a5affeb8abb021a5af8bd8db3668432341ffbb5`):
+
+- §2.2.2, §2.2.3, §2.3, §2.4, §2.5.1, §4, §5.2, §6.1, §6.2, §6.4, §7.1, §7.5 and §9 are word
+  for word the same in both revisions, and so are steps 3, 5 and 8 of §5.
+- §2.2.1 no longer requires `actions` next to `grants`. The three R05 vectors carry grants
+  alone, a form that conforms since -03.
+- §2.5.3 and §6.3 fix version strings and what the core members hold. They add no effect
+  record (L5) and no time bound for a ratification (L9).
+
 ## Sources
 
 | Source | Identifier | Retrieved | SHA-256 |

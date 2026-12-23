@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference composition checker for interop/psea composition vectors.
 
-Composes an AAE (draft-kroehl-agentic-trust-aae-00) with one artifact from
+Composes an AAE (draft-kroehl-agentic-trust-aae-03) with one artifact from
 another profile and reports a STAGED result. It calls the unmodified AAE
 reference verifier, python-verify.py, as a building block; that file is not
 touched and its Section 5 behaviour is not reimplemented here.
