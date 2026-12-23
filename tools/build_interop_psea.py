@@ -548,7 +548,7 @@ def main() -> int:
 
 
 def write_json(path: str, obj) -> None:
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(obj, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 
