@@ -13,12 +13,17 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const CLI = path.join(ROOT, "runner", "ts", "dist", "cli.js");
-const PY = process.env.PYTHON ?? "python3";
-const REFERENCE = `${PY} ${path.join(ROOT, "adapters", "python-reference", "adapter.py")}`;
+// The runner splits --impl with POSIX quoting, so an unquoted Windows path loses its
+// backslashes to escape processing before the child is started, and the first token is the
+// interpreter. Quote every path handed to --impl; quoting is correct on POSIX too, and the
+// unterminated-quote test below stays as it is.
+const q = (p) => `"${p}"`;
+const PY = q(process.env.PYTHON ?? "python3");
+const REFERENCE = `${PY} ${q(path.join(ROOT, "adapters", "python-reference", "adapter.py"))}`;
 const FAULTY = path.join(ROOT, "runner", "test-adapters", "faulty.py");
 const SKELETON_JS = path.join(ROOT, "adapters", "skeleton-js", "adapter.mjs");
 
-const faulty = (mode) => `${PY} ${FAULTY} ${mode}`;
+const faulty = (mode) => `${PY} ${q(FAULTY)} ${mode}`;
 
 function run(impl, ...args) {
   const r = spawnSync(process.execPath, [CLI, "--impl", impl, ...args],
@@ -137,7 +142,7 @@ test("unterminated quote is a usage error", () => {
 });
 
 test("the JS skeleton fails cleanly", () => {
-  const { code, out } = run(`${process.execPath} ${SKELETON_JS}`);
+  const { code, out } = run(`${q(process.execPath)} ${q(SKELETON_JS)}`);
   assert.equal(code, 1);
   assert.equal(summary(out), "0/90 passed");
   assert.ok(out.includes("implementation returned an error: not implemented"));
