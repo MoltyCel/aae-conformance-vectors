@@ -6,9 +6,10 @@ examples/enforce-verify.py (enforce vectors, draft -02 enforce kernel 3.0) witho
 changing either. Reads one request from stdin, writes one response to stdout; see
 docs/RUNNER-PROTOCOL.md.
 
-Requires `cryptography` and `jcs`:
+Requires `cryptography` and `jcs`. From the repository root:
 
-    python -m aae_conformance --impl "python3 adapters/python-reference/adapter.py"
+    pip install cryptography jcs==0.3.0
+    PYTHONPATH=runner/python python3 -m aae_conformance --impl "python3 adapters/python-reference/adapter.py"
 """
 from __future__ import annotations
 
@@ -16,6 +17,10 @@ import importlib.util
 import json
 import os
 import sys
+
+# The same list as the extra `reference` in runner/python/pyproject.toml; a test compares them.
+REQUIREMENTS = ("cryptography", "jcs==0.3.0")
+PACKAGES = tuple(r.split("==")[0] for r in REQUIREMENTS)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -61,12 +66,18 @@ def handle_enforce(req: dict) -> dict:
 
 def main() -> int:
     req = json.loads(sys.stdin.read())
-    if req.get("family") == "native":
-        resp = handle_native(req)
-    elif req.get("family") == "enforce":
-        resp = handle_enforce(req)
-    else:
-        resp = {"error": f"unknown family {req.get('family')!r}"}
+    try:
+        if req.get("family") == "native":
+            resp = handle_native(req)
+        elif req.get("family") == "enforce":
+            resp = handle_enforce(req)
+        else:
+            resp = {"error": f"unknown family {req.get('family')!r}"}
+    except ModuleNotFoundError as exc:
+        if exc.name not in PACKAGES:
+            raise
+        resp = {"error": f"Python package '{exc.name}' is not installed; run: "
+                         f"pip install {' '.join(REQUIREMENTS)}"}
     json.dump(resp, sys.stdout)
     sys.stdout.write("\n")
     return 0

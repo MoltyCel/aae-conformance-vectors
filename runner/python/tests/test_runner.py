@@ -3,13 +3,14 @@ for its parity with the TypeScript runner).
 
 Run from the repository root:
 
-    pip install cryptography jcs pytest
+    pip install cryptography jcs==0.3.0 pytest
     python3 -m pytest runner/python/tests/
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -29,8 +30,9 @@ TS_CLI = os.path.join(ROOT, "runner", "ts", "dist", "cli.js")
 PY = shlex.quote(sys.executable)
 
 
-def run(impl: str, *args: str, timeout: float = 300):
-    env = dict(os.environ, PYTHONPATH=RUNNER_PATH)
+def run(impl: str, *args: str, timeout: float = 300, extra_path: str | None = None):
+    path = os.pathsep.join([RUNNER_PATH] + ([extra_path] if extra_path else []))
+    env = dict(os.environ, PYTHONPATH=path)
     proc = subprocess.run([sys.executable, "-m", "aae_conformance", "--impl", impl, *args],
                           capture_output=True, text=True, env=env, cwd=ROOT, timeout=timeout)
     return proc.returncode, proc.stdout, proc.stderr
@@ -46,23 +48,23 @@ def summary(stdout: str) -> str:
 
 # --------------------------------------------------------------------- the passing case
 
-def test_reference_adapter_passes_all_89(tmp_path):
+def test_reference_adapter_passes_all_90(tmp_path):
     report = tmp_path / "report.json"
     code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--json", str(report))
     assert code == 0, out
-    assert summary(out) == "89/89 passed"
-    assert "native   21/21 passed" in out
+    assert summary(out) == "90/90 passed"
+    assert "native   22/22 passed" in out
     assert "enforce  26/26 passed" in out
     assert "resume   42/42 passed" in out
     data = json.loads(report.read_text())
     assert data["ok"] is True
-    assert data["families"] == {"native": {"passed": 21, "total": 21},
+    assert data["families"] == {"native": {"passed": 22, "total": 22},
                                 "enforce": {"passed": 26, "total": 26},
                                 "resume": {"passed": 42, "total": 42}}
     assert all(r["status"] == "PASS" for r in data["results"])
 
 
-@pytest.mark.parametrize("family,count", [("native", 21), ("enforce", 26), ("resume", 42)])
+@pytest.mark.parametrize("family,count", [("native", 22), ("enforce", 26), ("resume", 42)])
 def test_family_filter(family, count):
     code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--family", family)
     assert code == 0
@@ -75,7 +77,7 @@ def test_wrong_result_fails_every_vector(tmp_path):
     report = tmp_path / "report.json"
     code, out, _ = run(faulty("wrong-result"), "--json", str(report))
     assert code == 1
-    assert summary(out) == "0/89 passed"
+    assert summary(out) == "0/90 passed"
     assert 'result "REJECT", expected "ACCEPT"' in out
     assert 'verdict "DENY", expected "PERMIT"' in out
     data = json.loads(report.read_text())
@@ -98,8 +100,27 @@ def test_resume_vectors_go_out_as_native_and_enforce_requests():
 def test_wrong_step_fails_native():
     code, out, _ = run(faulty("wrong-step"), "--family", "native")
     assert code == 1
-    assert summary(out) == "0/21 passed"
+    assert summary(out) == "0/22 passed"
     assert "verification_step 8, expected 7" in out
+
+
+def test_native_family_catches_a_verifier_that_ignores_revoked():
+    # The adapter queries the status of the presented AAE and ignores `revoked: true`.
+    # Vector 04 (HTTP 503) and vector 11 (a revoked ancestor) do not see that; vector 26
+    # does. Reported by Xinghua Zhao for the pair R07 / R08.
+    code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "native")
+    failed = [line.split()[2] for line in out.splitlines() if line.startswith("FAIL")]
+    assert failed == ["26-revoked-single-use-unconsumed.json"], out
+    assert code == 1
+
+
+def test_resume_family_catches_a_verifier_that_ignores_revoked():
+    # R07 and R08 both stop at step 5, so they pass. R02 and R06 reach step 8 and fail.
+    code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "resume")
+    failed = {line.split()[2][:3] for line in out.splitlines() if line.startswith("FAIL")}
+    assert failed == {"R02", "R06"}, out
+    assert code == 1
+    assert summary(out) == "36/42 passed"
 
 
 def test_wrong_digest_fails_every_record():
@@ -175,6 +196,35 @@ def test_missing_executable():
     assert "could not start the implementation" in out
 
 
+# --------------------------------------------------------------------- missing packages
+
+@pytest.mark.parametrize("package,vector", [
+    ("jcs", "aae-resume-R05-P1"),
+    ("cryptography", "aae-vector-01"),
+])
+def test_reference_adapter_names_a_missing_package(tmp_path, package, vector):
+    # A module of the same name that fails on import stands in for "not installed".
+    (tmp_path / f"{package}.py").write_text(
+        f"raise ModuleNotFoundError(\"No module named '{package}'\", name='{package}')\n")
+    code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--vector", vector,
+                       extra_path=str(tmp_path))
+    assert code == 1
+    assert f"implementation returned an error: Python package '{package}' is not installed" in out
+    assert "run: pip install cryptography jcs==0.3.0" in out
+    assert "exited with status" not in out
+
+
+def test_reference_extra_and_adapter_name_the_same_packages():
+    with open(os.path.join(RUNNER_PATH, "pyproject.toml"), encoding="utf-8") as fh:
+        pyproject = fh.read()
+    with open(REFERENCE, encoding="utf-8") as fh:
+        adapter = fh.read()
+    extra = re.search(r"^reference = \[(.*)\]$", pyproject, re.M).group(1)
+    named = re.search(r"^REQUIREMENTS = \((.*)\)$", adapter, re.M).group(1)
+    assert extra == named
+    assert re.search(r"^dependencies = \[\]$", pyproject, re.M), "the runner is stdlib only"
+
+
 # --------------------------------------------------------------------- usage errors
 
 @pytest.mark.parametrize("args,message", [
@@ -199,7 +249,7 @@ def test_unterminated_quote_is_a_usage_error():
 def test_python_skeleton_fails_cleanly():
     code, out, _ = run(f"{PY} {shlex.quote(SKELETON_PY)}")
     assert code == 1
-    assert summary(out) == "0/89 passed"
+    assert summary(out) == "0/90 passed"
     assert "implementation returned an error: not implemented" in out
     assert "exited with status" not in out
 
@@ -208,7 +258,7 @@ def test_python_skeleton_fails_cleanly():
 def test_js_skeleton_fails_cleanly():
     code, out, _ = run(f"node {shlex.quote(SKELETON_JS)}")
     assert code == 1
-    assert summary(out) == "0/89 passed"
+    assert summary(out) == "0/90 passed"
     assert "implementation returned an error: not implemented" in out
     assert "exited with status" not in out
 

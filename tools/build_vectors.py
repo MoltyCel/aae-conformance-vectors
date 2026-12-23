@@ -730,6 +730,37 @@ def vectors():
         "rationale": "The presented AAE is well formed. Its parent, the root, omits the REQUIRED not_after (§2.4). Section 5 step 9 requires every ancestor in the chain to be verified and applies the signature, payload-and-schema, temporal-validity and revocation checks to each ancestor AAE. The ancestor fails step 2, which rejects the chain at step 9.",
     })
 
+    # 26 — revoked: true decides, single use required and not consumed. The endpoint
+    # answers 200 (04 covers 503) and the revoked AAE is the presented one (11 covers an
+    # ancestor). The consumed-id set holds another id, so step 5 is evaluated and passes.
+    rv_id = "urn:uuid:0000001a-0000-4000-8000-00000000001a"
+    other_id = "urn:uuid:0000001a-0000-4000-8000-0000000000ff"
+    aae_rv = {
+        "mandate": root_mandate(["read", "book", "pay"]),
+        "constraints": {"max_transaction_value": max_tx(500, "USD")},
+        "validity": {
+            "not_before": NB, "not_after": NA, "single_use": True,
+            "revocation_check": "https://api.example.com/aae/revocation/{id}",
+        },
+    }
+    jws = sign_jws(vc(rv_id, REGISTRY, AGENT_001, aae_rv), REGISTRY_KEY)
+    out.append({
+        "id": "aae-vector-26",
+        "name": "Revoked AAE, single use not consumed — reject",
+        "description": "Single-use AAE whose id is not in the consumed-id set, with a revocation endpoint that answers HTTP 200 and revoked: true. Every other check passes.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (revocation_check), §5 step 8",
+        "input": {"secured_aae": jws, "context": {
+            "current_time": NOON,
+            "requested_action": "book",
+            "action_context": {"amount": 300, "currency": "USD"},
+            "subject_binding": {"challenge_response_valid": True},
+            "consumed_ids": [other_id],
+            "revocation_responses": {rv_id: {"http_status": 200, "id": rv_id, "revoked": True}},
+        }},
+        "expected": {"result": "REJECT", "verification_step": 8, "rejection_reason": "revoked"},
+        "rationale": "The consumed-id set holds a different id, so the single-use check at §5 step 5 passes and steps 6 and 7 pass as well. The endpoint named by revocation_check returns a determinate status, revoked: true. Section 2.4 requires the relying party to reject the AAE if the endpoint indicates revoked: true, and §5 step 8 applies that rule. Revocation alone decides the result: a verifier that does not read the status, or reads it and ignores the revoked member, accepts this AAE.",
+    })
+
     return out
 
 
@@ -757,6 +788,7 @@ def main() -> None:
         "aae-vector-19": "19-delegation-self-parent.json",
         "aae-vector-24": "24-delegation-no-not-after.json",
         "aae-vector-25": "25-delegation-ancestor-no-not-after.json",
+        "aae-vector-26": "26-revoked-single-use-unconsumed.json",
     }
     # verification_mode (#2, enum runtime|structural). Rule: runtime = the
     # determining check consults live external state (clock for §2.4 validity,
@@ -785,6 +817,7 @@ def main() -> None:
         "aae-vector-19": "structural",  # step 9 cycle — visited-id set over path documents
         "aae-vector-24": "structural",  # step 2 required not_after absent — document shape
         "aae-vector-25": "structural",  # step 9 ancestor lacks required not_after — document shape
+        "aae-vector-26": "runtime",     # step 8 revoked — needs revocation lookup
     }
     for v in vectors():
         v["verification_mode"] = mode[v["id"]]
