@@ -18,9 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 #: The line ending is still required.
 ASCII_OUTPUT = {"tools/build_vectors.py"}
 
-#: Contributed with #33 and kept as contributed.
-CONTRIBUTED = {"interop/octa-reconcile/build_fixture.py"}
-
 SOURCES = sorted(p.relative_to(ROOT).as_posix()
                  for d in ("tools", "interop") for p in (ROOT / d).rglob("*.py"))
 
@@ -64,7 +61,7 @@ def unpinned_writes(source: str) -> list:
     return sorted(found)
 
 
-@pytest.mark.parametrize("path", [p for p in SOURCES if p not in CONTRIBUTED])
+@pytest.mark.parametrize("path", SOURCES)
 def test_writes_name_encoding_and_newline(path):
     found = unpinned_writes((ROOT / path).read_text(encoding="utf-8"))
     if path in ASCII_OUTPUT:

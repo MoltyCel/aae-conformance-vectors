@@ -23,7 +23,8 @@ def chain(records):
     return records
 
 def write(name, records):
-    with open(name, "w") as f:
+    # Changed here after #33: encoding and newline are named, so Windows gives the same bytes.
+    with open(name, "w", encoding="utf-8", newline="\n") as f:
         for r in records:
             f.write(canon(r) + "\n")
     print(name, sha(open(name, "rb").read()))

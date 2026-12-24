@@ -27,7 +27,7 @@ One independent recomputation exists. Arjun Garg implemented his own adapter fro
 | `verify_reconcile.py` | stdlib checker: recomputes both chains, reconciles, checks the expected findings (exit 0 / 1 / 2) |
 | `build_fixture.py` | deterministic generator of the two `.jsonl` files (stdlib, no randomness) |
 
-All files are byte-identical to `examples/octa-reconcile-vectors/` in [MattyIceMatrix/vlc-1](https://github.com/MattyIceMatrix/vlc-1/tree/main/examples/octa-reconcile-vectors), the fixture commit Arjun's comparison pinned (`5766a2e`):
+The four files below and `verify_reconcile.py` are byte-identical to `examples/octa-reconcile-vectors/` in [MattyIceMatrix/vlc-1](https://github.com/MattyIceMatrix/vlc-1/tree/main/examples/octa-reconcile-vectors), the fixture commit Arjun's comparison pinned (`5766a2e`). `build_fixture.py` was changed here after the contribution: it names the encoding and the line ending when it writes, so a rebuild on Windows gives the same bytes.
 
 | file | SHA-256 |
 |---|---|
