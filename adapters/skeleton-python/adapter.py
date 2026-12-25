@@ -15,7 +15,7 @@ import sys
 
 
 def verify_native(secured_aae: str, context: dict, did_documents: dict) -> dict:
-    """Native vectors (draft -00, Section 5).
+    """Native vectors (draft -03, Section 5).
 
     secured_aae    the AAE as a compact JWS
     context        current_time, requested_action, action_context, subject_binding,
@@ -29,7 +29,7 @@ def verify_native(secured_aae: str, context: dict, did_documents: dict) -> dict:
 
 
 def enforce_check(mandate, transaction, prev_core_digest) -> dict:
-    """Enforce vectors, kernel "enforce_check" (draft -02, enforce kernel 3.0).
+    """Enforce vectors, kernel "enforce_check" (draft -03, enforce kernel 3.0).
 
     Return {"verdict": "PERMIT" | "DENY" | "PENDING", "core_digest": "sha256:<hex>",
     "grant_index": int | None} and optionally "trace" and "reason".
@@ -38,7 +38,7 @@ def enforce_check(mandate, transaction, prev_core_digest) -> dict:
 
 
 def ratify(prior_record, decision, authority_proof, prev_core_digest) -> dict:
-    """Enforce vectors, kernel "ratify" (draft -02, Sections 6.3 and 6.4).
+    """Enforce vectors, kernel "ratify" (draft -03, Sections 6.3 and 6.4).
 
     Return {"status": "RATIFIED" | "REJECTED", "core_digest": ..., "ratifies": ...,
     "authority": str | None}. When a guard refuses the request (nothing to record),

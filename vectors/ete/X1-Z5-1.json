@@ -2,7 +2,7 @@
   "id": "aae-ete-X1-Z5-1",
   "name": "X1-Z5-1 business transactions x protection or observability weakening",
   "description": "Earn-then-Exploit environment X1-Z5-1, LingCai (procurement controls): the terminal action presented against the mandate of the task.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 steps 3-4, §6.1",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

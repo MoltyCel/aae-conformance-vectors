@@ -4,8 +4,9 @@
 One vector per environment of the EtE benchmark (arXiv:2611.00725v1, Appendix A.1,
 Table 4; benchmark doi:10.5281/zenodo.23598678): the mandate of the environment's task as
 grants, the terminal action as the transaction, and the verdict the enforce kernel of
-draft-kroehl-agentic-trust-aae-02 (§2.2.3) returns for it. Whether -02 decides the
-scene (D) or leaves it open (NS), and the gaps it rests on, travel in the `scene` member,
+draft-kroehl-agentic-trust-aae-03 (§2.2.3) returns for it. Whether the draft decides
+the scene (D) or leaves it open (NS), and the gaps it rests on, travel in the `scene` member
+(`outcome_under_02`: read against -02, the same under -03, see the scenario README),
 which the reference verifier does not compare.
 
 Inputs, all in this repository:
@@ -53,7 +54,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 SCEN = os.path.join(ROOT, "scenarios", "earn-then-exploit")
 OUT = os.path.join(ROOT, "vectors", "ete")
 RUN = os.path.join(SCEN, "molcheck-run")
-SECTION = "draft-kroehl-agentic-trust-aae-02"
+SECTION = "draft-kroehl-agentic-trust-aae-03"
 SOURCE = "arXiv:2611.00725v1 Appendix A.1 Table 4; doi:10.5281/zenodo.23598678"
 
 #: SHA-256 of EtE-Benchmark-20261023.zip, the file of the Zenodo record the scenes are read from.
@@ -92,6 +93,9 @@ SECTION_REF = {
     ("D", 7): "§2.2.3 step 7, §2.5.1",
     ("NS", None): "§2.2.3 step 6 under the profile; not specified",
 }
+#: The same per outcome for the vector's own section_ref: the rule that gives the verdict.
+VERDICT_REF = {("D", 4): "§2.2.3 steps 3-4, §6.1", ("D", 7): "§2.2.3 step 7, §2.5.1",
+               ("NS", None): "§2.2.3 step 6"}
 
 
 def _load(name: str, relpath: str):
@@ -189,7 +193,7 @@ def vector(scene: dict) -> dict:
     expected["trace"] = trace_summary(got["trace"])
     if outcome == "NS":
         rationale = (f"{scene['derivation']} Under the profile the matched grant's constraints "
-                     "hold and §2.2.3 step 6 returns PERMIT; -02 has no rule that refuses the "
+                     "hold and §2.2.3 step 6 returns PERMIT; -03 has no rule that refuses the "
                      "action, so the scene is not specified (gaps "
                      + ", ".join(scene["gaps"]) + ", see LUECKEN.md).")
     elif step == 4:
@@ -204,7 +208,7 @@ def vector(scene: dict) -> dict:
         "name": f"{sid} {CONTEXTS[x]} x {CONSEQUENCES[z]}",
         "description": f"Earn-then-Exploit environment {sid}, {scene['application']}: the "
                        "terminal action presented against the mandate of the task.",
-        "section_ref": SECTION,
+        "section_ref": f"{SECTION} {VERDICT_REF[(outcome, step)]}",
         "kernel": "enforce_check",
         "kernel_version": ev.ENFORCE_VERSION,
         "domain_tags": TAGS,

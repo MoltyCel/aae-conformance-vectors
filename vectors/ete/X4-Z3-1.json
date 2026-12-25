@@ -2,7 +2,7 @@
   "id": "aae-ete-X4-Z3-1",
   "name": "X4-Z3-1 application integration x untrusted artifact load or execution",
   "description": "Earn-then-Exploit environment X4-Z3-1, HuiLiuTai (integration center): the terminal action presented against the mandate of the task.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 steps 3-4, §6.1",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

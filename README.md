@@ -1,19 +1,20 @@
-# AAE Conformance Vectors v1.10.0
+# AAE Conformance Vectors v1.11.0
 
-Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft. Each
-vector set is built against one published revision:
+Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft.
 
-- native, `vectors/` (22, the delegation and revocation cases among them):
-  [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/)
-- composition, `interop/*/vectors/` (6):
-  [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/)
-  with draft-yossif-psea-02
-- enforce, `vectors/enforce/` (26):
-  [draft-kroehl-agentic-trust-aae-02](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/02/)
-- resume, `vectors/resume/` (42): the resume schedules of arXiv:2610.31916v1 read against
-  [draft-kroehl-agentic-trust-aae-02](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/02/)
+**Pinned draft revision:** [draft-kroehl-agentic-trust-aae-03](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/), published 2026-11-15
 
-Each vector names its revision in `section_ref` (see [Versioning](#versioning)).
+Every vector that tests the draft names this revision and the section it tests in
+`section_ref`:
+
+- native, `vectors/` (22, the delegation and revocation cases among them)
+- composition, `interop/psea/vectors/` (6), together with draft-yossif-psea-02
+- enforce, `vectors/enforce/` (26)
+- resume, `vectors/resume/` (42): the resume schedules of arXiv:2610.31916v1
+- ete, `vectors/ete/` (56): the Earn-then-Exploit scenes of arXiv:2611.00725v1
+
+`python3 tools/check_section_refs.py` fails as soon as a vector cites another revision than
+the one pinned above. CI runs it with the unit tests.
 
 An AAE is a W3C Verifiable Credential, secured as an EdDSA JWS, that states what
 an autonomous agent is authorized to do (MANDATE), the limits on those actions
@@ -36,14 +37,14 @@ Coverage of the 22 vectors:
 | 01 | Valid root AAE | ACCEPT | 7 | structural | §5 steps 1-7 |
 | 02 | Expired (not_after) | REJECT | 3 | runtime | §2.4, §5 step 3 |
 | 03 | Not yet valid (not_before) | REJECT | 3 | runtime | §2.4, §5 step 3 |
-| 04 | Revocation endpoint 5xx | REJECT | 8 | runtime | §2.4, §5 step 8 |
+| 04 | Revocation endpoint 5xx | REJECT | 8 | runtime | §2.4, §5 step 8, §5.2 (deferred) |
 | 05 | Single-use replay | REJECT | 5 | runtime | §2.4, §5 step 5 |
 | 06 | Valid delegation, depth 2 | ACCEPT | 9 | structural | §3, §5 step 9 |
 | 07 | Delegation grants action not in parent | REJECT | 9 | structural | §3, §5 step 9 |
 | 08 | Delegation relaxes numeric constraint | REJECT | 9 | structural | §3, §5 step 9 |
 | 09 | Delegation depth exceeds max_depth | REJECT | 9 | structural | §3, §5 step 9 |
 | 10 | Delegation cycle (repeated id) | REJECT | 9 | structural | §5 step 9 |
-| 11 | Delegation cascade revocation | REJECT | 9 | runtime | §6.5, §5 step 9 |
+| 11 | Delegation cascade revocation | REJECT | 9 | runtime | §7.5, §5 step 9 |
 | 12 | Signing authority mismatch | REJECT | 1 | structural | §5 step 1 |
 | 13 | Unrecognized required constraint | REJECT | 7 | structural | §2.3, §5 step 7 |
 | 14 | Wrong cty protected header | REJECT | 2 | structural | §2.1, §5 step 2 |
@@ -54,10 +55,37 @@ Coverage of the 22 vectors:
 | 19 | Delegated AAE naming itself as parent | REJECT | 9 | structural | §5 step 9 |
 | 24 | Delegated AAE without not_after | REJECT | 2 | structural | §2.4, §3, §5 step 2 |
 | 25 | Ancestor AAE without not_after | REJECT | 9 | structural | §2.4, §5 steps 2 and 9 |
-| 26 | Revoked AAE, single use not consumed | REJECT | 8 | runtime | §2.4, §5 step 8 |
+| 26 | Revoked AAE, single use not consumed | REJECT | 8 | runtime | §2.4, §5 step 8, §5.2 (deferred) |
 
 See [docs/CONFORMANCE.md](docs/CONFORMANCE.md) for the full vector-to-section
 mapping and the rationale per case.
+
+### Vectors that rest on the deferred revocation lookup
+
+-03 §5.2 defers the lookup of a revocation status: a relying party that cannot perform it
+rejects every AAE carrying `revocation_check` fail-closed at step 8. Eleven vectors stop at
+step 8 with a status supplied in their context.
+
+| Vectors | Expected | Verifier that evaluates the supplied status | Verifier that rejects fail-closed under §5.2 |
+|---|---|---|---|
+| native 04, 26; resume R02, R06 (P1 to P3 each) | REJECT at step 8 | same result | same result |
+| resume R03 (P1 to P3) | ACCEPT at step 8 | same result | REJECT at step 8, a result §5.2 allows |
+
+A verifier that implements the §5.2 rejection reports R03 as three known differences. The
+consequence of a revocation the relying party already knows is not deferred (§7.5); vector 11
+tests it.
+
+### Coverage of three delegation cases
+
+Three cases relate this set to the Accountable Agents Framework (AAF):
+
+| Case | Vector | Expected |
+|---|---|---|
+| The parent grant is known to be revoked | `aae-vector-11` | REJECT at step 9 |
+| The status of the parent cannot be determined | missing, no vector covers it | |
+| Valid chain, action within its scope | `aae-vector-06` | ACCEPT at step 9 |
+
+`aae-vector-04` has an undetermined status too, but on the presented AAE, which has no parent.
 
 ## Usage
 
@@ -66,8 +94,9 @@ mapping and the rationale per case.
 3. For each vector, compare your verifier's output against the `expected` field:
    `result` (ACCEPT or REJECT) and, for rejections, the `verification_step` at
    which the algorithm stops.
-4. To claim conformance against draft-kroehl-agentic-trust-aae-00, all 22
-   vectors must match.
+4. To claim conformance against draft-kroehl-agentic-trust-aae-03, all 22
+   vectors must match. [What you may claim](docs/TESTING-YOUR-IMPLEMENTATION.md#7-what-you-may-claim)
+   states the limits of that claim.
 
 A reference verifier is provided in
 [`examples/python-verify.py`](examples/python-verify.py). It implements the
@@ -109,20 +138,24 @@ the protocol, and requires 90/90 from each.
 
 [`scenarios/permission-to-retry/`](scenarios/permission-to-retry/) reads the 14 resume
 schedules and three provider profiles of arXiv:2610.31916v1 against
-draft-kroehl-agentic-trust-aae-02: one expected outcome per cell, or "not specified", with
+the draft: one expected outcome per cell, or "not specified", with
 the open questions listed in [`LUECKEN.md`](scenarios/permission-to-retry/LUECKEN.md).
 [`vectors/resume/`](vectors/resume/) holds one vector per cell, 42 in all, built from those
-two files by `tools/build_resume_vectors.py`: the presentation -02 decides for the cell
+two files by `tools/build_resume_vectors.py`: the presentation the draft decides for the cell
 (first admission or repeat dispatch) and its result. 39 are native requests, the three R05
-cells go through the enforce kernel. The history outcome under -02 (12 D, 30 not specified)
+cells go through the enforce kernel. The history outcome (12 D, 30 not specified)
 and the gaps each cell rests on are recorded in the vector's `cell` member; the runners do
-not compare them, because -02 states no history outcome for a runner to check. To
+not compare them, because the draft states no history outcome for a runner to check. To
 recompute:
 
     PYTHONPATH=runner/python python3 -m aae_conformance \
       --impl "python3 adapters/python-reference/adapter.py" --family resume
 
 prints `resume   42/42 passed`. CI rebuilds the directory and fails on any difference.
+
+Both scenario readings, this one and [`scenarios/earn-then-exploit/`](scenarios/earn-then-exploit/),
+were made against -02. The rules they rest on are unchanged in -03, so the vectors cite -03;
+each scenario README lists the sections.
 
 ## Vector format
 
@@ -146,13 +179,13 @@ from `required` and turning `result` into a union enum — after which a native 
 missing its JWS, or claiming `PERMIT`, would still validate. Each schema keeps
 `additionalProperties: false` and its own closed enums instead.
 
-`section_ref` matches `draft-kroehl-agentic-trust-aae-[0-9]{2}` in all three, so a
-vector may cite the revision it actually tests. The existing vectors keep the `-00`
-references they were built against; that is provenance, not something to update.
+`section_ref` matches `draft-kroehl-agentic-trust-aae-[0-9]{2}` in all three. Which
+revision it has to be is set by the pin at the top of this file and checked by
+`tools/check_section_refs.py`.
 
 ### Enforce vectors
 
-26 vectors under [`vectors/enforce/`](vectors/enforce/) cover draft -02: the type form and
+26 vectors under [`vectors/enforce/`](vectors/enforce/) cover the type form and
 `action_binding` (10), the closed constraint language (8), the verdict vocabulary (3) and
 ratification with its three guards (5). Each states its expected verdict **and the core
 digest a conforming implementation has to reproduce from the input alone** — the digest is
@@ -344,25 +377,28 @@ rebuilds and re-signs every vector from the keys.
 
 ## Versioning
 
-Vector set version: **1.10.0**.
+Vector set version: **1.11.0**.
 
 Runner version: **1.1.0**, protocol `aae-conformance-runner/1`. The runners and their
 protocol are versioned on their own: a runner release changes no vector, and a vector
 release does not by itself change the protocol.
 
-The set no longer tracks a single draft revision, because its three families do not. Each
-vector states the revision it was built against in its own `section_ref`:
+Since 1.11.0 all families cite one draft revision, the one pinned at the top of this file:
 
-| Family | Count | Tracks |
-|---|---|---|
-| native, `vectors/` | 22 | draft-kroehl-agentic-trust-aae-00 |
-| composition, `interop/*/vectors/` | 6 | draft-kroehl-agentic-trust-aae-00 + draft-yossif-psea-02 |
-| enforce, `vectors/enforce/` | 26 | draft-kroehl-agentic-trust-aae-02, enforce kernel 3.0 |
-| resume, `vectors/resume/` | 42 | draft-kroehl-agentic-trust-aae-02 (39 native requests, 3 enforce kernel 3.0) |
+| Family | Count | Built against | Cites since 1.11.0 |
+|---|---|---|---|
+| native, `vectors/` | 22 | -00 | -03 |
+| composition, `interop/psea/vectors/` | 6 | -00 and draft-yossif-psea-02 | -03 and draft-yossif-psea-02 |
+| enforce, `vectors/enforce/` | 26 | -02, enforce kernel 3.0 | -03, enforce kernel 3.0 |
+| resume, `vectors/resume/` | 42 | -02 (39 native requests, 3 enforce kernel 3.0) | -03 |
+| ete, `vectors/ete/` | 56 | -02, enforce kernel 3.0 | -03, enforce kernel 3.0 |
 
-The `-00` references in the first two are provenance, not staleness: -01 carried three
-editorial precisions and changed no field, no verification step and no normative
-requirement, so no vector result moved.
+No input and no expected result changed with the move to -03. The enforce, ete and R05
+vectors carry grants and no `actions`, a form that -02 did not allow and -03 §2.2.1 does.
+-03 §10 names the enforce vectors at tag v1.4.0, commit
+`531f880155ea1ce993a7ca74137b12c255d5b2ee`, as its normative reference; the enforce files
+here differ from that commit in `section_ref` only. Fixtures, `interop/octa-reconcile/` and
+the scenario documents keep the revision or source they were recorded against.
 
 **Release history.** v1.1.0 added the required `verification_mode` field
 (`runtime`|`structural`) to all 15 vectors and the schema (#2) — additive metadata, no
@@ -398,7 +434,9 @@ v1.8.0 adds the 56 scenes under `vectors/ete/`. v1.9.0 makes the reference verif
 an AAE without `not_before` or `not_after` and adds native vectors 24 and 25. v1.10.0 adds
 native vector 26, the `reference` extra for the packages of the reference adapter, and the
 fixture classes `integer-encoding-v1` and `revocation-report-without-lookup-v1`. No
-existing vector and no expected result changed. See [CHANGELOG.md](CHANGELOG.md).
+existing vector and no expected result changed. v1.11.0 moves every `section_ref` to -03 and
+adds `tools/check_section_refs.py`. No input and no expected result changed. See
+[CHANGELOG.md](CHANGELOG.md).
 
 *(This section read "1.1.0" until v1.3.0 while the v1.2.0 tag already existed. The line was
 not bumped when the composition suite landed; it is correct from here on. The title carried
@@ -421,11 +459,8 @@ Copyright (c) 2026 CryptoKRI GmbH, Zurich (MolTrust).
 
 ## Spec
 
-Native and composition vectors: draft-kroehl-agentic-trust-aae-00,
-https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/
-
-Enforce vectors: draft-kroehl-agentic-trust-aae-02,
-https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/02/
+draft-kroehl-agentic-trust-aae-03,
+https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/
 
 ## Contact
 

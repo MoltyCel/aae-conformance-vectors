@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-03",
   "name": "Type field missing from the action — deny",
   "description": "The grant names verb, asset and chain; the action omits chain.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.2, §2.2.3 step 2",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

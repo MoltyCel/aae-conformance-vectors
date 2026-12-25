@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-12",
   "name": "exact fails on a vanity prefix — deny",
   "description": "The transaction's `to` shares the first 38 characters with the expected address.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.5.1 (exact)",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

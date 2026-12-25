@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-01",
   "name": "Type form matches — permit",
   "description": "The action carries exactly the grant's type_fields and every constraint holds.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.2, §2.2.3 step 6",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

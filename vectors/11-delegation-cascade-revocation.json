@@ -1,8 +1,8 @@
 {
   "id": "aae-vector-11",
   "name": "Delegation cascade revocation \u2014 revoked parent invalidates child",
-  "description": "Depth-1 delegated AAE whose parent (root) AAE is revoked at its revocation endpoint.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-00 \u00a76.5 (Delegation Revocation), \u00a75 step 9 (+ step 8 per ancestor)",
+  "description": "Depth-1 delegated AAE whose parent (root) AAE is known to be revoked.",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 \u00a77.5 (Delegation Revocation), \u00a75 step 9",
   "input": {
     "secured_aae": "eyJhbGciOiJFZERTQSIsImN0eSI6ImFhZStqc29uIiwia2lkIjoiZGlkOndlYjpleGFtcGxlLmNvbTphZ2VudC1hI2tleS0xIn0.eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvbnMvY3JlZGVudGlhbHMvdjIiLCJodHRwczovL21vbHRydXN0LmNoL2NvbnRleHRzL2FhZS92MSJdLCJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIiwiQWdlbnRBdXRob3JpemF0aW9uRW52ZWxvcGUiXSwiaWQiOiJ1cm46dXVpZDowMDAwMDAwYi0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYjEiLCJpc3N1ZXIiOiJkaWQ6d2ViOmV4YW1wbGUuY29tOmFnZW50LWEiLCJ2YWxpZEZyb20iOiIyMDI2LTA1LTIwVDA4OjAwOjAwWiIsImNyZWRlbnRpYWxTdWJqZWN0Ijp7ImlkIjoiZGlkOndlYjpleGFtcGxlLmNvbTphZ2VudC1iIiwiYWFlIjp7Im1hbmRhdGUiOnsiYWN0aW9ucyI6WyJyZWFkIl0sImRlbGVnYXRpb24iOnsiZGVsZWdhdG9yX2RpZCI6ImRpZDp3ZWI6ZXhhbXBsZS5jb206YWdlbnQtYSIsImRlbGVnYXRvcl9hYWVfaWQiOiJ1cm46dXVpZDowMDAwMDAwYi0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTAiLCJkZWxlZ2F0b3JfYWFlX3VyaSI6Imh0dHBzOi8vYWFlLmV4YW1wbGUvcC91cm46dXVpZDowMDAwMDAwYi0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTAiLCJkZWxlZ2F0b3JfYWFlX2hhc2giOiJzaGEtMjU2OmM5VTFvVnpKeUMtbzdwT0ItekptZE5qcWk0Tk5CMWxYYmJ5VFhram1rMFEiLCJkZXB0aCI6MSwibWF4X2RlcHRoIjoyfX0sImNvbnN0cmFpbnRzIjp7Im1heF90cmFuc2FjdGlvbl92YWx1ZSI6eyJ2YWx1ZSI6MzAwLCJjdXJyZW5jeSI6IlVTRCIsInJlcXVpcmVkIjp0cnVlfX0sInZhbGlkaXR5Ijp7Im5vdF9iZWZvcmUiOiIyMDI2LTA1LTIwVDA4OjAwOjAwWiIsIm5vdF9hZnRlciI6IjIwMjYtMDUtMjBUMTY6MDA6MDBaIiwic2luZ2xlX3VzZSI6ZmFsc2V9fX19.vsoTrPxr0g2GAH78V7QSIV09MYAnOI7PNrIgiT9Y2kWu9Wdv0jy_quAGbS9LJfv4q_VLkq3Evhz6T9uHA8p5Bg",
     "context": {
@@ -30,6 +30,6 @@
     "verification_step": 9,
     "rejection_reason": "ancestor_revoked"
   },
-  "rationale": "Section 5 step 9 applies the revocation check to each ancestor AAE, and \u00a76.5 states a relying party that determines a parent AAE has been revoked SHOULD treat all descendants as invalid. The parent endpoint reports revoked:true, so the descendant is rejected at step 9.",
+  "rationale": "Section 7.5 states that a relying party that has determined that a parent AAE in a delegation chain is revoked MUST treat every descendant AAE in that chain as invalid. The context supplies the parent's status, revoked: true, as a fact the relying party already holds, so no lookup is needed: \u00a75.2 defers the discovery of a revocation and leaves its consequence in force. The descendant is rejected at step 9.",
   "verification_mode": "runtime"
 }
