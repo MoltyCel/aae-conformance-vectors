@@ -14,12 +14,10 @@
     "found_on": "2026-12-15",
     "rebuilt_on": "2026-12-21, against d39776f4018788d0a75d36f21e7cc6c4c5a77790; examples/python-verify.py is unchanged between the two commits",
     "related": "interop/octa-reconcile/ (added 2026-12-19) covers a report without a recorded lookup for a hash-chained journal against a witness log; it does not exercise step 8 of the AAE verifier",
-    "copied_from_source": "nothing from outside this repository; the AAE and base context are those of vector 04"
+    "copied_from_source": "nothing from outside this repository; the AAE and base context are those of vector 04",
+    "fixed_on": "2026-12-25: check_revocation rejects an entry without http_status as revocation_status_indeterminate unless it reports revoked true; expected.json rebuilt with that verifier, the observed results of R01 and R02 changed, no input and no expected result did"
   },
-  "known_deviations": [
-    "R01",
-    "R02"
-  ],
+  "known_deviations": [],
   "sha256": {
     "aae.jws": "7481dfaf7d5424749d7477b3af6f7ec4a7591c539f921a6353c80730ff25abc8",
     "cases/C01.json": "4e5d821414d1e342cef316a21438479f04607163d90252e342f29de1b1e58228",
@@ -29,6 +27,6 @@
     "cases/R01.json": "be04dceb1475eb3318af2c1d3177606aa13401c791fd9a2c18cf6573915365aa",
     "cases/R02.json": "8dda71d5a9dc8da2fc2065dfe0a725b36a1b81ca6db11b55b9d9227771322935",
     "cases/R03.json": "839e8554c5a08e0a476172f6e3947988db6b3814321c6a0a0bb54d193058b970",
-    "expected.json": "a66b234b6ff8c51a6865511ebc589667613bdb7695578dfe0a4c5a181d274590"
+    "expected.json": "07b19dd5bb53efd0c18906108f69a2038d7c7373a1ca5c4ce235a7e3b7503360"
   }
 }

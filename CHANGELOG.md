@@ -37,15 +37,20 @@ described under "Release history" in [README.md](README.md#versioning).
   vector 04. Three send a revocation status report without `http_status`, so no lookup of
   the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
   REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
-  reference verifier accepts both; `expected.json` records that as a known deviation and
-  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
-  the existing vectors are unchanged.
+  reference verifier accepted both until #45, see "Changed". CI runs
+  `tools/check_revocation_fixtures.py --strict`, which compares against the expected
+  results only. The existing vectors are unchanged.
 - `interop/octa-reconcile/`: two proposed cross-spec vectors, for a decision in a gateway
   journal with and without a matching witness record.
 
 ### Changed
 
 - CI installs the `reference` extra in place of a separate package list.
+- `examples/python-verify.py` read a revocation entry without `http_status` as an answer
+  with status 200, so `{"revoked": false}` and `{}` passed step 8 with no lookup recorded.
+  Such an entry now rejects with `revocation_status_indeterminate`, like a missing one, for
+  the presented AAE and for ancestors. `revoked: true` without `http_status` still rejects
+  as revoked, as vector 11 expects (#45).
 - Vectors 01 to 19, 24 and 25, the enforce and resume vectors, and their expected results
   are unchanged.
 

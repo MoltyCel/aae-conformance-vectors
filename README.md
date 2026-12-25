@@ -330,10 +330,10 @@ prints `13/13 integer-encoding fixtures passed`.
 runs the AAE of vector 04 against revocation status reports that carry no `http_status`, so
 no lookup of the endpoint is recorded. The expected result for `{"revoked": false}` and `{}`
 is REJECT at step 8 with `revocation_status_indeterminate`, as for a missing entry. The
-reference verifier accepts both; the fixture records this as a known deviation.
+reference verifier gives this result.
 
-    python3 tools/check_revocation_fixtures.py           # 7/7 recorded results, 2 known deviations
-    python3 tools/check_revocation_fixtures.py --strict  # 5/7 expected results, exit 1
+    python3 tools/check_revocation_fixtures.py           # 7/7 recorded results, 0 known deviations
+    python3 tools/check_revocation_fixtures.py --strict  # 7/7 expected results
 
 ## Test keys
 
