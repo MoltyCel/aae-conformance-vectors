@@ -160,12 +160,12 @@ the draft directly.
 | 5 single-use | Full | Check-and-record keyed by id, serialized with an advisory transaction lock. |
 | 6 action check | Gap | Action-membership against `mandate.actions` not enforced. |
 | 7 constraints | Full | `required`-default-true taxonomy, currency match, integer-minor-unit hardening, exact-domain match, windowed rate limit, unknown-required rejection. |
-| 8 revocation | Divergent (fail-closed) | Presence of `revocation_check` causes a fail-closed reject; live endpoint query deferred to an egress-proxy component. |
-| 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). Deferred with the egress proxy: retrieval over `delegator_aae_uri` and the step-8 revocation query for ancestors. |
+| 8 revocation | Full | `revocation_check` is queried over HTTPS at every evaluation; anything but a readable `revoked: false` for the same id is a reject. |
+| 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). The `revocation_check` of every ancestor on the path is queried at submit and again at every evaluation; an ancestor that is revoked, or whose status cannot be determined, rejects the chain. A delegated envelope stored without a record of its ancestors is denied. Not implemented: retrieval over `delegator_aae_uri`. |
 
-Summary: steps 2, 3, 5, 7 align fully; step 9 aligns for chains supplied inline;
-step 1 aligns for the non-delegated `did:moltrust` path; steps 4 and 8 diverge but
-fail closed; step 6 is a gap. Running the public vectors directly is additionally blocked because this
+Summary: steps 2, 3, 5, 7, 8 align fully; step 9 aligns for chains supplied inline;
+step 1 aligns for the non-delegated `did:moltrust` path; step 4 diverges but
+fails closed; step 6 is a gap. Running the public vectors directly is additionally blocked because this
 component resolves only `did:moltrust` issuers registered in its `agents` table,
 whereas the vectors use `did:web` test issuers.
 
@@ -188,8 +188,7 @@ separate work item, out of scope for vector set v1.0.0:
 - Action-membership enforcement (step 6).
 - Server-minted-nonce challenge-response for subject binding (step 4).
 - Delegation chain verification (step 9): done for inline ancestors, see the step-9
-  row above; ancestor retrieval over `delegator_aae_uri` waits on the egress proxy.
-- Live revocation endpoint query behind the egress proxy (step 8).
+  row above; ancestor retrieval over `delegator_aae_uri` is not implemented.
 
 When a production verifier passes the vectors, its status is recorded here and in
 the release notes. Until then, the reference verifier is the only documented
