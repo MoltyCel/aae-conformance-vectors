@@ -19,11 +19,10 @@ report with no recorded lookup. These fixtures run the AAE of vector 04 against 
 Expected result for a report with no recorded lookup that would let the AAE pass: REJECT at
 step 8, revocation_status_indeterminate, the result the reference verifier already gives
 when the entry is missing. A report of revoked without a recorded lookup is rejected as
-revoked, as vector 11 expects for an ancestor. The reference verifier at the build commit
-accepts two of the report cases;
-expected.json records that as "observed" with known_deviation true. The default run checks
-the observed result, so it stays green and turns red when the verifier changes. --strict
-shows the deviation.
+revoked, as vector 11 expects for an ancestor. Until 2026-12-25 the reference verifier
+accepted R01 and R02; it now gives the expected result for every case. The default run
+checks the result recorded as "observed" in expected.json. CI also runs --strict, so a new
+deviation fails there even after a rebuild with --write.
 
 Requires `cryptography`, as examples/python-verify.py does.
 """

@@ -199,11 +199,15 @@ def check_revocation(vc: dict, ctx: dict, step: int, revoked_reason: str = "revo
     if resp is None:
         # MUST query; if status cannot be determined, fail closed
         raise Reject(step, "revocation_status_indeterminate")
-    status = resp.get("http_status", 200)
-    if status >= 500 or resp.get("unparseable"):
+    status = resp.get("http_status")
+    looked_up = isinstance(status, int) and not isinstance(status, bool)
+    if resp.get("unparseable") or (looked_up and status >= 500):
         raise Reject(step, "revocation_status_indeterminate")
     if resp.get("revoked") is True:
         raise Reject(step, revoked_reason)
+    if not looked_up:
+        # no http_status: nothing records that the endpoint was queried
+        raise Reject(step, "revocation_status_indeterminate")
 
 
 def check_constraint_value_shapes(constraints: dict, step: int, node: int | None = None) -> None:

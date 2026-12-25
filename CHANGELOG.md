@@ -14,6 +14,11 @@ described under "Release history" in [README.md](README.md#versioning).
   (`cryptography`, `jcs==0.3.0`). The guide gives `pip install cryptography jcs==0.3.0`,
   and the adapter answers a missing package with one line that names it and this command.
   The runner itself still needs no packages.
+- `examples/python-verify.py` read a revocation entry without `http_status` as an answer
+  with status 200, so `{"revoked": false}` and `{}` passed step 8 with no lookup recorded.
+  Such an entry now rejects with `revocation_status_indeterminate`, like a missing one, for
+  the presented AAE and for ancestors. `revoked: true` without `http_status` still rejects
+  as revoked, as vector 11 expects (#45).
 
 ### Added
 
@@ -37,9 +42,9 @@ described under "Release history" in [README.md](README.md#versioning).
   vector 04. Three send a revocation status report without `http_status`, so no lookup of
   the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
   REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
-  reference verifier accepts both; `expected.json` records that as a known deviation and
-  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
-  the existing vectors are unchanged.
+  reference verifier accepted both until the fix above. CI runs
+  `tools/check_revocation_fixtures.py --strict`, which compares against the expected
+  results only. The existing vectors are unchanged.
 - `interop/octa-reconcile/`: two proposed cross-spec vectors, for a decision in a gateway
   journal with and without a matching witness record.
 
