@@ -4,7 +4,7 @@ This document maps each vector to the draft section it exercises and records the
 conformance status of known AAE implementations.
 
 Spec: [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
-The 19 vectors mapped below are built against this published revision.
+The 22 vectors mapped below are built against this published revision.
 
 ## Verification algorithm (Section 5)
 
@@ -52,13 +52,15 @@ rejection occurs, or the last step reached for an acceptance.
 | 21-delegation-rate-limit-relaxation | REJECT | 9 | §3, §5.9 | A delegated `rate_limit` value above the parent's, in the same window, is rejected. |
 | 22-delegation-required-downgraded | REJECT | 9 | §3, §5.9 | A required parent constraint kept in the child but marked `required:false` is rejected. |
 | 23-delegation-unrecognized-differs-intermediate | REJECT | 9 | §3, §5.9 | In a three-link chain, an unrecognized constraint value that changes only on the middle link is rejected. Every link is checked, not only the presented one. |
+| 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
+| 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
+| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
 
 ## Reference implementation
 
 `examples/python-verify.py` implements the Section 5 algorithm, including real
-EdDSA signature verification against the DID-document fixtures. It passes all 23
-vectors (`23/23`). Its `19/19` on vectors 01-19 is the reference-implementation
-pass for vector set v1.7.0.
+EdDSA signature verification against the DID-document fixtures. It passes all 26
+vectors (`26/26`).
 
 Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows
@@ -87,7 +89,7 @@ that implementations can map their own diagnostics onto it.
 | Step | Codes |
 |------|-------|
 | 1 | `malformed_jws`, `malformed_header`, `alg_not_eddsa`, `kid_not_did_url`, `signing_did_unresolvable`, `vm_not_authorized_assertionMethod`, `verification_method_absent`, `key_not_ed25519`, `invalid_signature`, `payload_not_json`, `signing_authority_mismatch` |
-| 2 | `cty_not_aae_json`, `payload_not_object`, `missing_id_or_issuer`, `missing_credentialSubject`, `missing_aae_blocks` |
+| 2 | `cty_not_aae_json`, `payload_not_object`, `missing_id_or_issuer`, `missing_credentialSubject`, `missing_aae_blocks`, `missing_validity_bounds` |
 | 3 | `not_yet_valid_not_before`, `expired_not_after` |
 | 4 | `subject_binding_failed` |
 | 5 | `single_use_already_consumed` |
@@ -108,6 +110,18 @@ step 9: "if no supplied ancestor carries that id, the verdict is DENY").
 `delegation_cycle_detected` (vectors 10, 18 and 19) also covers a parent id that
 more than one supplied AAE carries: -02 §5 step 9 requires rejecting such an
 ambiguous chain rather than picking one.
+
+`missing_validity_bounds` (vectors 24 and 25) — `validity.not_before` or
+`validity.not_after` is absent, not a string, or not a date-time with a UTC offset.
+Both members are REQUIRED (-00 and -02 §2.4: "not_after: REQUIRED. An RFC 3339
+[RFC3339] date-time, expressed in UTC with the "Z" offset."), and step 2 rejects an AAE
+whose required member "is absent, has the wrong JSON type, or otherwise violates the
+structural requirements of this document" (-00 and -02 §5 step 2). The rule applies to
+every AAE, root or delegated; a delegated AAE does not inherit its parent's `not_after`.
+For an ancestor the code is reported at step 9, since -00 §5 step 9 applies the
+payload-and-schema check to each ancestor. Until this release the verifier accepted such an AAE; a
+delegated one stayed bounded by its parent's window, which the verifier checks per
+ancestor at step 9.
 
 Codes not used by any vector:
 
@@ -161,12 +175,12 @@ the draft directly.
 | 5 single-use | Full | Check-and-record keyed by id, serialized with an advisory transaction lock. |
 | 6 action check | Gap | Action-membership against `mandate.actions` not enforced. |
 | 7 constraints | Full | `required`-default-true taxonomy, currency match, integer-minor-unit hardening, exact-domain match, windowed rate limit, unknown-required rejection. |
-| 8 revocation | Divergent (fail-closed) | Presence of `revocation_check` causes a fail-closed reject; live endpoint query deferred to an egress-proxy component. |
-| 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). Deferred with the egress proxy: retrieval over `delegator_aae_uri` and the step-8 revocation query for ancestors. |
+| 8 revocation | Full | `revocation_check` is queried over HTTPS at every evaluation; anything but a readable `revoked: false` for the same id is a reject. |
+| 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). The `revocation_check` of every ancestor on the path is queried at submit and again at every evaluation; an ancestor that is revoked, or whose status cannot be determined, rejects the chain. A delegated envelope stored without a record of its ancestors is denied. Not implemented: retrieval over `delegator_aae_uri`. |
 
-Summary: steps 2, 3, 5, 7 align fully; step 9 aligns for chains supplied inline;
-step 1 aligns for the non-delegated `did:moltrust` path; steps 4 and 8 diverge but
-fail closed; step 6 is a gap. Running the public vectors directly is additionally blocked because this
+Summary: steps 2, 3, 5, 7, 8 align fully; step 9 aligns for chains supplied inline;
+step 1 aligns for the non-delegated `did:moltrust` path; step 4 diverges but
+fails closed; step 6 is a gap. Running the public vectors directly is additionally blocked because this
 component resolves only `did:moltrust` issuers registered in its `agents` table,
 whereas the vectors use `did:web` test issuers.
 
@@ -189,8 +203,7 @@ separate work item, out of scope for vector set v1.0.0:
 - Action-membership enforcement (step 6).
 - Server-minted-nonce challenge-response for subject binding (step 4).
 - Delegation chain verification (step 9): done for inline ancestors, see the step-9
-  row above; ancestor retrieval over `delegator_aae_uri` waits on the egress proxy.
-- Live revocation endpoint query behind the egress proxy (step 8).
+  row above; ancestor retrieval over `delegator_aae_uri` is not implemented.
 
 When a production verifier passes the vectors, its status is recorded here and in
 the release notes. Until then, the reference verifier is the only documented

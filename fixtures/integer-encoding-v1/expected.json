@@ -1,0 +1,196 @@
+{
+  "fixture": "integer-encoding-v1",
+  "cases": [
+    {
+      "id": "P01",
+      "group": "payload",
+      "input": "payload/P01.json",
+      "token": "250000",
+      "note": "integer in plain form",
+      "expected": {
+        "result": "accept",
+        "canonical": "{\"amount_minor\":250000,\"currency\":\"CHF\"}",
+        "action_digest_hex": "efcd726fbb8431f591cc0004dbeb6f85156b39be75867ddc1ad03100c65ea222"
+      }
+    },
+    {
+      "id": "P02",
+      "group": "payload",
+      "input": "payload/P02.json",
+      "token": "250000.0",
+      "note": "same value with a zero fraction",
+      "expected": {
+        "result": "refuse",
+        "reason": "payload_not_i_json",
+        "detail": "non-integer number"
+      }
+    },
+    {
+      "id": "P03",
+      "group": "payload",
+      "input": "payload/P03.json",
+      "token": "2.5e5",
+      "note": "same value in exponent notation",
+      "expected": {
+        "result": "refuse",
+        "reason": "payload_not_i_json",
+        "detail": "non-integer number"
+      }
+    },
+    {
+      "id": "P04",
+      "group": "payload",
+      "input": "payload/P04.json",
+      "token": "9007199254740991",
+      "note": "largest safe integer, 2^53 - 1",
+      "expected": {
+        "result": "accept",
+        "canonical": "{\"amount_minor\":9007199254740991,\"currency\":\"CHF\"}",
+        "action_digest_hex": "8d86e3548ad1e84a3eb3613b533321b4dd4369190dc86e87b564d5d310005332"
+      }
+    },
+    {
+      "id": "P05",
+      "group": "payload",
+      "input": "payload/P05.json",
+      "token": "9007199254740992",
+      "note": "2^53, first integer outside the safe range",
+      "expected": {
+        "result": "refuse",
+        "reason": "payload_not_i_json",
+        "detail": "number outside the safe integer range"
+      }
+    },
+    {
+      "id": "P06",
+      "group": "payload",
+      "input": "payload/P06.json",
+      "token": "9007199254740993",
+      "note": "2^53 + 1, which a double reads as 2^53",
+      "expected": {
+        "result": "refuse",
+        "reason": "payload_not_i_json",
+        "detail": "number outside the safe integer range"
+      }
+    },
+    {
+      "id": "P07",
+      "group": "payload",
+      "input": "payload/P07.json",
+      "token": "-0",
+      "note": "negative zero",
+      "expected": {
+        "result": "accept",
+        "canonical": "{\"amount_minor\":0,\"currency\":\"CHF\"}",
+        "action_digest_hex": "10cf582886f366411abf553aa5f6cf16cb4c972af16753828b85ee6dda94632c"
+      }
+    },
+    {
+      "id": "P08",
+      "group": "payload",
+      "input": "payload/P08.json",
+      "token": "\"250000\"",
+      "note": "the digits as a JSON string",
+      "expected": {
+        "result": "accept",
+        "canonical": "{\"amount_minor\":\"250000\",\"currency\":\"CHF\"}",
+        "action_digest_hex": "1b6a7ec04aea8ef5ebd7470e4d9524aa6f3a526b619a8aadb5c3f99a21863641"
+      }
+    },
+    {
+      "id": "E01",
+      "group": "enforce",
+      "input": "enforce/E01.json",
+      "token": "1000",
+      "note": "integer at the upper bound",
+      "expected": {
+        "verdict": "PERMIT",
+        "core_digest": "sha256:add761ca117ce6ebad7dbac686cde51de97680b4bf1828efd2b7905e58c5fbde",
+        "transaction_digest": "sha256:db2d7683efee63ebf46b89dfc56eb4b795310e266898c51df30a3c3a18ab347d",
+        "trace": [
+          {
+            "predicate": "range",
+            "field": "amount",
+            "result": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "group": "enforce",
+      "input": "enforce/E02.json",
+      "token": "1000.0",
+      "note": "same value with a zero fraction",
+      "expected": {
+        "verdict": "DENY",
+        "core_digest": "sha256:3e943f1857a0a657c2b5dc110b2cf628f83403e3cd912593a0cb94c9e15d29a7",
+        "transaction_digest": "sha256:db2d7683efee63ebf46b89dfc56eb4b795310e266898c51df30a3c3a18ab347d",
+        "trace": [
+          {
+            "predicate": "range",
+            "field": "amount",
+            "result": "FAIL"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "group": "enforce",
+      "input": "enforce/E03.json",
+      "token": "1e3",
+      "note": "same value in exponent notation",
+      "expected": {
+        "verdict": "DENY",
+        "core_digest": "sha256:3e943f1857a0a657c2b5dc110b2cf628f83403e3cd912593a0cb94c9e15d29a7",
+        "transaction_digest": "sha256:db2d7683efee63ebf46b89dfc56eb4b795310e266898c51df30a3c3a18ab347d",
+        "trace": [
+          {
+            "predicate": "range",
+            "field": "amount",
+            "result": "FAIL"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "group": "enforce",
+      "input": "enforce/E04.json",
+      "token": "-0",
+      "note": "negative zero against lo 0",
+      "expected": {
+        "verdict": "PERMIT",
+        "core_digest": "sha256:79c467b5163e8b78eebd478c0c57c2486a37a39e8795ee25597088d04f94d9c9",
+        "transaction_digest": "sha256:404857555b25991a7e56621eec44d194d87fdba5f294565437a63d781d214f0a",
+        "trace": [
+          {
+            "predicate": "range",
+            "field": "amount",
+            "result": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "group": "enforce",
+      "input": "enforce/E05.json",
+      "token": "9007199254740993",
+      "note": "2^53 + 1, outside the kernel bound",
+      "expected": {
+        "verdict": "DENY",
+        "core_digest": null,
+        "transaction_digest": null,
+        "trace": [
+          {
+            "predicate": "range",
+            "field": "amount",
+            "result": "FAIL"
+          }
+        ]
+      }
+    }
+  ]
+}

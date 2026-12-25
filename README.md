@@ -1,9 +1,9 @@
-# AAE Conformance Vectors v1.7.0
+# AAE Conformance Vectors v1.10.0
 
 Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft. Each
 vector set is built against one published revision:
 
-- native, `vectors/` (23, the delegation and revocation cases among them):
+- native, `vectors/` (26, the delegation and revocation cases among them):
   [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/)
 - composition, `interop/*/vectors/` (6):
   [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/)
@@ -29,7 +29,7 @@ Each vector specifies an input AAE (a signed JWS in compact serialization) and
 the expected verifier result, with a reference to the section of the draft that
 governs the case.
 
-Coverage of the 23 vectors:
+Coverage of the 26 vectors:
 
 | # | Vector | Result | Step | Mode | Draft section |
 |---|--------|--------|------|------|---------------|
@@ -56,6 +56,9 @@ Coverage of the 23 vectors:
 | 21 | Delegation relaxes a rate_limit | REJECT | 9 | structural | §3, §5 step 9 |
 | 22 | Delegation downgrades a required constraint | REJECT | 9 | structural | §3, §5 step 9 |
 | 23 | Unrecognized constraint changed on an intermediate link | REJECT | 9 | structural | §3, §5 step 9 |
+| 24 | Delegated AAE without not_after | REJECT | 2 | structural | §2.4, §3, §5 step 2 |
+| 25 | Ancestor AAE without not_after | REJECT | 9 | structural | §2.4, §5 steps 2 and 9 |
+| 26 | Revoked AAE, single use not consumed | REJECT | 8 | runtime | §2.4, §5 step 8 |
 
 See [docs/CONFORMANCE.md](docs/CONFORMANCE.md) for the full vector-to-section
 mapping and the rationale per case.
@@ -67,7 +70,7 @@ mapping and the rationale per case.
 3. For each vector, compare your verifier's output against the `expected` field:
    `result` (ACCEPT or REJECT) and, for rejections, the `verification_step` at
    which the algorithm stops.
-4. To claim conformance against draft-kroehl-agentic-trust-aae-00, all 23
+4. To claim conformance against draft-kroehl-agentic-trust-aae-00, all 26
    vectors must match.
 
 A reference verifier is provided in
@@ -80,7 +83,7 @@ vectors pass.
 $ python3 examples/python-verify.py
 PASS  01-valid-root-aae.json                     ACCEPT @ step 7
 ...
-23/23 vectors passed
+26/26 vectors passed
 ```
 
 Requirements: Python 3.9+ and the `cryptography` package
@@ -104,7 +107,7 @@ covers writing the adapter (skeletons in Python and JavaScript under
 digest from the input, and which conformance claim a result supports. The wire format is
 [docs/RUNNER-PROTOCOL.md](docs/RUNNER-PROTOCOL.md). CI runs both runners against
 [`adapters/python-reference/`](adapters/python-reference/), the reference verifiers behind
-the protocol, and requires 91/91 from each.
+the protocol, and requires 94/94 from each.
 
 ## Resume scenarios
 
@@ -138,7 +141,7 @@ rather than one widened one:
 
 | Schema | Governs | Input | Answers |
 |---|---|---|---|
-| [`vector-schema.json`](schema/vector-schema.json) | the 23 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
+| [`vector-schema.json`](schema/vector-schema.json) | the 26 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
 | [`enforce-vector-schema.json`](schema/enforce-vector-schema.json) | `vectors/enforce/` | a mandate plus a transaction, or a record plus an authority proof | PERMIT / DENY / PENDING, or RATIFIED / REJECTED, with a recomputable core digest |
 | [`interop-composition-vector-schema.json`](schema/interop-composition-vector-schema.json) | `interop/*/vectors/` | one AAE plus one artifact from another profile | eight staged rows |
 
@@ -225,6 +228,52 @@ Source: https://github.com/aeoess/aps-conformance-suite/tree/main/interop/aae-en
 Mapping: runtime = {02 expired-not-after, 11 cascade-revocation};
          structural = {06 valid-delegation, 07 action-superset, 08 constraint-relaxation, 15 currency-mismatch}.
 
+### Receiver-side run: Correctover (v1.4.0)
+
+Correctover (Guigui Wang) ran its own receiver-side verifier against the 15 native vectors
+at `v1.4.0` (commit `531f880`). Provenance is `clean_room` by the receiver's own statement:
+the verifier was written from the Section 5 algorithm of draft-kroehl-agentic-trust-aae-00
+and this README's input format, without reading the reference verifier
+([comment](https://github.com/a2aproject/A2A/issues/2391#issuecomment-7148988660)).
+
+Result: 15/15 expected results matched, and every REJECT matched the expected step.
+
+| Vector | Result | Step |
+|---|---|---|
+| 01 valid-root-aae | ACCEPT | – |
+| 02 expired-not-after | REJECT | 3 |
+| 03 too-early-not-before | REJECT | 3 |
+| 04 revocation-endpoint-5xx | REJECT | 8 |
+| 05 single-use-replay | REJECT | 5 |
+| 06 delegation-valid-depth-2 | ACCEPT | – |
+| 07 delegation-action-superset | REJECT | 9 |
+| 08 delegation-constraint-relaxation | REJECT | 9 |
+| 09 delegation-depth-exceeded | REJECT | 9 |
+| 10 delegation-cycle-detection | REJECT | 9 |
+| 11 delegation-cascade-revocation | REJECT | 9 |
+| 12 signing-authority-mismatch | REJECT | 1 |
+| 13 unrecognized-required-constraint | REJECT | 7 |
+| 14 cty-header-wrong | REJECT | 2 |
+| 15 currency-mismatch-delegation | REJECT | 9 |
+
+Artifact: [DSHCorrectover/aae-conformance-crossrun@0f171ac, `run-v1.4.0-clean-room/`](https://github.com/DSHCorrectover/aae-conformance-crossrun/tree/0f171ac07181bff7169e6273d66020d221df1961/run-v1.4.0-clean-room)
+(`per-case.json`, `input-digests.json`, `recount.json`, `environment.json`). The SHA-256
+digests in `input-digests.json` match the 15 vector files at `531f880`, and a recount from
+`per-case.json` against the vectors' `expected` blocks gives 15/15.
+
+Two interpretation decisions the receiver reports, in its words:
+
+1. "delegation chain traversal order: root → parent;"
+2. "constraint evaluation happens at the AAE layer, before hand-off."
+
+"Both were corrected during the run — first pass was 12/15; the three mismatches were exactly
+these two decisions, and after fixing them 15/15 with no other changes."
+
+Scope, quoted from the run's README: "It does **not** establish: conformance of any production
+system; behavior of the challenge-response flow over a live transport (steps 4's challenge flag
+is harness-supplied by the vectors); revocation over real HTTPS (the vectors supply canned
+responses); correctness of the vectors themselves."
+
 ## External conformance suites
 
 External implementers of related specifications can contribute vectors under
@@ -256,6 +305,40 @@ Current suites:
   agent unchanged. A further vector has two AAE identifiers resolving to one
   principal, where a string comparison would report a mismatch.
 
+- [`interop/octa-reconcile/`](interop/octa-reconcile/) — two proposed reconcile
+  vectors (not frozen, not a conformance claim) for a report issued without any
+  recorded lookup: a decision in a producer's hash-chained journal with no matching
+  record in an independent witness log yields `lookup_not_verified`, never
+  `none_attempted`; its witness-backed twin yields `lookup_verified`. Integrity is
+  by hash chain (`octa-chain.v2`), not JWS, and the files sit in
+  `reconcile-vectors/`, outside the composition schema. Synthetic fixtures, pinned by
+  SHA-256 and recomputed independently in
+  [agorail-labs/agentproto-freshness-demo](https://github.com/agorail-labs/agentproto-freshness-demo/tree/ca56f4574a4c61b156a90b1d696694ed2093f1f1/q1-cross-suite).
+
+## Fixtures
+
+[`fixtures/`](fixtures/) holds inputs whose bytes are the test, with the expected result of
+the reference implementations and a provenance record per class. The expectation table is
+[`fixtures/README.md`](fixtures/README.md).
+[`integer-encoding-v1/`](fixtures/integer-encoding-v1/) writes one integer as different JSON
+number tokens — `1000`, `1000.0`, `1e3`, the 2^53 boundary, `-0` — and records where a
+runtime that parses every number into a double reaches a different result than the
+reference: `1000.0` against a `range` grant is DENY for the enforce kernel and has the same
+transaction digest as the PERMIT for `1000`.
+
+    python3 tools/check_integer_fixtures.py
+
+prints `13/13 integer-encoding fixtures passed`.
+
+[`revocation-report-without-lookup-v1/`](fixtures/revocation-report-without-lookup-v1/)
+runs the AAE of vector 04 against revocation status reports that carry no `http_status`, so
+no lookup of the endpoint is recorded. The expected result for `{"revoked": false}` and `{}`
+is REJECT at step 8 with `revocation_status_indeterminate`, as for a missing entry. The
+reference verifier gives this result.
+
+    python3 tools/check_revocation_fixtures.py           # 7/7 recorded results, 0 known deviations
+    python3 tools/check_revocation_fixtures.py --strict  # 7/7 expected results
+
 ## Test keys
 
 The keypairs under `testkeys/` are committed so that the signed vectors are
@@ -265,7 +348,7 @@ rebuilds and re-signs every vector from the keys.
 
 ## Versioning
 
-Vector set version: **1.7.0**.
+Vector set version: **1.10.0**.
 
 Runner version: **1.1.0**, protocol `aae-conformance-runner/1`. The runners and their
 protocol are versioned on their own: a runner release changes no vector, and a vector
@@ -276,7 +359,7 @@ vector states the revision it was built against in its own `section_ref`:
 
 | Family | Count | Tracks |
 |---|---|---|
-| native, `vectors/` | 23 | draft-kroehl-agentic-trust-aae-00 |
+| native, `vectors/` | 26 | draft-kroehl-agentic-trust-aae-00 |
 | composition, `interop/*/vectors/` | 6 | draft-kroehl-agentic-trust-aae-00 + draft-yossif-psea-02 |
 | enforce, `vectors/enforce/` | 26 | draft-kroehl-agentic-trust-aae-02, enforce kernel 3.0 |
 | resume, `vectors/resume/` | 42 | draft-kroehl-agentic-trust-aae-02 (39 native requests, 3 enforce kernel 3.0) |
@@ -314,7 +397,12 @@ itself as parent was accepted. A missing parent now rejects with the new code
 `delegation_ancestor_missing`, a repeated id with `delegation_cycle_detected`; supplied
 envelopes off the path are ignored, and an ACCEPT carries the optional field
 `root_issuer`. Four native vectors, 16 to 19, cover the cases. Vectors 01 to 15 and their
-expected results are unchanged. See [CHANGELOG.md](CHANGELOG.md).
+expected results are unchanged.
+v1.8.0 adds the 56 scenes under `vectors/ete/`. v1.9.0 makes the reference verifier reject
+an AAE without `not_before` or `not_after` and adds native vectors 24 and 25. v1.10.0 adds
+native vector 26, the `reference` extra for the packages of the reference adapter, and the
+fixture classes `integer-encoding-v1` and `revocation-report-without-lookup-v1`. No
+existing vector and no expected result changed.
 Unreleased (#17): four native vectors, 20 to 23, for -00 §3 rules the reference verifier
 did not enforce at step 9. See [CHANGELOG.md](CHANGELOG.md).
 

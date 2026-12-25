@@ -9,6 +9,7 @@ runners report is the one the mode introduced.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -25,6 +26,18 @@ def reference_response(req: dict) -> dict:
     if req["family"] == "native":
         return reference.handle_native(req)
     return reference.handle_enforce(req)
+
+
+def without_leaf_revocation(req: dict) -> dict:
+    """The request with `revoked: true` cleared for the presented AAE only: an
+    implementation that queries the endpoint but ignores the member it returns."""
+    payload = req["input"]["secured_aae"].split(".")[1]
+    leaf_id = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["id"]
+    req = json.loads(json.dumps(req))
+    status = (req["input"]["context"].get("revocation_responses") or {}).get(leaf_id)
+    if status and status.get("revoked"):
+        status["revoked"] = False
+    return req
 
 
 def main() -> int:
@@ -50,6 +63,11 @@ def main() -> int:
         return 0
 
     req = json.loads(raw)
+    if mode == "leaf-ignores-revoked":
+        if req["family"] == "native":
+            req = without_leaf_revocation(req)
+        json.dump(reference_response(req), sys.stdout)
+        return 0
     resp = reference_response(req)
 
     if mode == "wrong-result":

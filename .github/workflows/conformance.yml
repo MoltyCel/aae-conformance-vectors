@@ -17,10 +17,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install cryptography jsonschema jcs pytest==9.1.1
+        run: pip install './runner/python[reference]' jsonschema pytest==9.1.1
       - name: Validate vectors against schema
         run: python3 tools/validate_schema.py
-      - name: Run reference verifier (must be 23/23)
+      - name: Run reference verifier (must be 26/26)
         run: python3 examples/python-verify.py
       - name: Run reference verifier unit tests
         run: python3 -m pytest tests/
@@ -71,6 +71,19 @@ jobs:
             git --no-pager diff -- interop/
             exit 1
           fi
+      - name: Fixture classes match their recorded results and are reproducible
+        run: |
+          python3 tools/check_integer_fixtures.py
+          python3 tools/check_revocation_fixtures.py
+          python3 tools/check_revocation_fixtures.py --strict
+          python3 tools/check_integer_fixtures.py --write
+          python3 tools/check_revocation_fixtures.py --write
+          if [ -n "$(git status --porcelain -- fixtures/)" ]; then
+            echo "fixtures/ differs from a fresh rebuild"
+            git status --porcelain -- fixtures/
+            git --no-pager diff -- fixtures/
+            exit 1
+          fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "20"
@@ -79,16 +92,16 @@ jobs:
         run: |
           npm ci
           npm run build
-      - name: Python runner against the reference adapter (must be 91/91)
+      - name: Python runner against the reference adapter (must be 94/94)
         run: |
           PYTHONPATH=runner/python python3 -m aae_conformance \
             --impl "python3 adapters/python-reference/adapter.py" | tee python-runner.out
-          grep -qx '91/91 passed' python-runner.out
-      - name: TypeScript runner against the reference adapter (must be 91/91)
+          grep -qx '94/94 passed' python-runner.out
+      - name: TypeScript runner against the reference adapter (must be 94/94)
         run: |
           node runner/ts/dist/cli.js \
             --impl "python3 adapters/python-reference/adapter.py" | tee ts-runner.out
-          grep -qx '91/91 passed' ts-runner.out
+          grep -qx '94/94 passed' ts-runner.out
       - name: Runner tests, Python (failure modes and parity with the TypeScript runner)
         env:
           AAE_REQUIRE_TS_RUNNER: "1"

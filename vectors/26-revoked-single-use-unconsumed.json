@@ -1,0 +1,37 @@
+{
+  "id": "aae-vector-26",
+  "name": "Revoked AAE, single use not consumed \u2014 reject",
+  "description": "Single-use AAE whose id is not in the consumed-id set, with a revocation endpoint that answers HTTP 200 and revoked: true. Every other check passes.",
+  "section_ref": "draft-kroehl-agentic-trust-aae-00 \u00a72.4 (revocation_check), \u00a75 step 8",
+  "input": {
+    "secured_aae": "eyJhbGciOiJFZERTQSIsImN0eSI6ImFhZStqc29uIiwia2lkIjoiZGlkOndlYjpleGFtcGxlLmNvbTpyZWdpc3RyeSNrZXktMSJ9.eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvbnMvY3JlZGVudGlhbHMvdjIiLCJodHRwczovL21vbHRydXN0LmNoL2NvbnRleHRzL2FhZS92MSJdLCJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIiwiQWdlbnRBdXRob3JpemF0aW9uRW52ZWxvcGUiXSwiaWQiOiJ1cm46dXVpZDowMDAwMDAxYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMWEiLCJpc3N1ZXIiOiJkaWQ6d2ViOmV4YW1wbGUuY29tOnJlZ2lzdHJ5IiwidmFsaWRGcm9tIjoiMjAyNi0wNS0yMFQwODowMDowMFoiLCJjcmVkZW50aWFsU3ViamVjdCI6eyJpZCI6ImRpZDp3ZWI6ZXhhbXBsZS5jb206YWdlbnQtMDAxIiwiYWFlIjp7Im1hbmRhdGUiOnsiYWN0aW9ucyI6WyJyZWFkIiwiYm9vayIsInBheSJdLCJwdXJwb3NlIjoiQnVzaW5lc3MgdHJhdmVsIGJvb2tpbmciLCJzY29wZSI6InRyYXZlbC12ZXJ0aWNhbCIsInByaW5jaXBhbF9kaWQiOiJkaWQ6d2ViOmV4YW1wbGUuY29tOmVudGVycHJpc2UtY29ycCJ9LCJjb25zdHJhaW50cyI6eyJtYXhfdHJhbnNhY3Rpb25fdmFsdWUiOnsidmFsdWUiOjUwMCwiY3VycmVuY3kiOiJVU0QiLCJyZXF1aXJlZCI6dHJ1ZX19LCJ2YWxpZGl0eSI6eyJub3RfYmVmb3JlIjoiMjAyNi0wNS0yMFQwODowMDowMFoiLCJub3RfYWZ0ZXIiOiIyMDI2LTA1LTIwVDE2OjAwOjAwWiIsInNpbmdsZV91c2UiOnRydWUsInJldm9jYXRpb25fY2hlY2siOiJodHRwczovL2FwaS5leGFtcGxlLmNvbS9hYWUvcmV2b2NhdGlvbi97aWR9In19fX0.oQUxzfxr_Mg0Se3vGg6bp6h3GMRjf7TJyQmVzge1Cuu6uACK8fCrCUdJmSgpNC3c0ivyXPKhehczJhekR53sAg",
+    "context": {
+      "current_time": "2026-05-20T12:00:00Z",
+      "requested_action": "book",
+      "action_context": {
+        "amount": 300,
+        "currency": "USD"
+      },
+      "subject_binding": {
+        "challenge_response_valid": true
+      },
+      "consumed_ids": [
+        "urn:uuid:0000001a-0000-4000-8000-0000000000ff"
+      ],
+      "revocation_responses": {
+        "urn:uuid:0000001a-0000-4000-8000-00000000001a": {
+          "http_status": 200,
+          "id": "urn:uuid:0000001a-0000-4000-8000-00000000001a",
+          "revoked": true
+        }
+      }
+    }
+  },
+  "expected": {
+    "result": "REJECT",
+    "verification_step": 8,
+    "rejection_reason": "revoked"
+  },
+  "rationale": "The consumed-id set holds a different id, so the single-use check at \u00a75 step 5 passes and steps 6 and 7 pass as well. The endpoint named by revocation_check returns a determinate status, revoked: true. Section 2.4 requires the relying party to reject the AAE if the endpoint indicates revoked: true, and \u00a75 step 8 applies that rule. Revocation alone decides the result: a verifier that does not read the status, or reads it and ignores the revoked member, accepts this AAE.",
+  "verification_mode": "runtime"
+}

@@ -1,0 +1,32 @@
+{
+  "fixture": "revocation-report-without-lookup-v1",
+  "created": "2026-12-21",
+  "head_commit": "d39776f4018788d0a75d36f21e7cc6c4c5a77790",
+  "builder": "tools/check_revocation_fixtures.py --write",
+  "reference_implementation": "examples/python-verify.py verify(), step 8 check_revocation (lines 193-206 at the head commit)",
+  "source_vector": "vectors/04-revocation-endpoint-5xx.json (secured AAE and context; only revocation_responses is replaced)",
+  "definition": "an entry in context.revocation_responses that carries http_status records a lookup; an entry without http_status is a status report with no recorded lookup",
+  "expected_rule": "a status report with no recorded lookup that would let the AAE pass is handled as a missing entry: REJECT at step 8, revocation_status_indeterminate (-00 section 2.4, section 5 step 8: the relying party MUST query, and MUST reject when the status cannot be determined). A report of revoked with no recorded lookup is rejected as revoked, as vector 11 expects for an ancestor",
+  "provenance": {
+    "source": "this repository: check_revocation in examples/python-verify.py treats a missing entry as revocation_status_indeterminate and an entry without http_status as an answer with status 200; vector 11 and tests/test_python_verify.py use an entry without http_status only with revoked true, so no vector or test covered such an entry reporting not revoked",
+    "source_commit": "067dd988ebe6fa5a5b49785d561dc537be3da195",
+    "source_file_url": "https://github.com/MoltyCel/aae-conformance-vectors/blob/067dd988ebe6fa5a5b49785d561dc537be3da195/examples/python-verify.py#L193-L206",
+    "found_on": "2026-12-15",
+    "rebuilt_on": "2026-12-21, against d39776f4018788d0a75d36f21e7cc6c4c5a77790; examples/python-verify.py is unchanged between the two commits",
+    "related": "interop/octa-reconcile/ (added 2026-12-19) covers a report without a recorded lookup for a hash-chained journal against a witness log; it does not exercise step 8 of the AAE verifier",
+    "copied_from_source": "nothing from outside this repository; the AAE and base context are those of vector 04",
+    "fixed_on": "2026-12-25: check_revocation rejects an entry without http_status as revocation_status_indeterminate unless it reports revoked true; expected.json rebuilt with that verifier, the observed results of R01 and R02 changed, no input and no expected result did"
+  },
+  "known_deviations": [],
+  "sha256": {
+    "aae.jws": "7481dfaf7d5424749d7477b3af6f7ec4a7591c539f921a6353c80730ff25abc8",
+    "cases/C01.json": "4e5d821414d1e342cef316a21438479f04607163d90252e342f29de1b1e58228",
+    "cases/C02.json": "b68a5ff059c589d2c94234c892a390c91a80ba0f5583d618db72dd7e1c01654e",
+    "cases/C03.json": "f7e768c50616b8ddd4c52b2496a73420999597bf3821cf19b7a3e52d0fcf1719",
+    "cases/C04.json": "ade9c5fa02022bde4de6ba2153db4ccf5930c0f713326dbaf535b2a8a8cfcb47",
+    "cases/R01.json": "be04dceb1475eb3318af2c1d3177606aa13401c791fd9a2c18cf6573915365aa",
+    "cases/R02.json": "8dda71d5a9dc8da2fc2065dfe0a725b36a1b81ca6db11b55b9d9227771322935",
+    "cases/R03.json": "839e8554c5a08e0a476172f6e3947988db6b3814321c6a0a0bb54d193058b970",
+    "expected.json": "07b19dd5bb53efd0c18906108f69a2038d7c7373a1ca5c4ce235a7e3b7503360"
+  }
+}
