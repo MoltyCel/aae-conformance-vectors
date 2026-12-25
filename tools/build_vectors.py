@@ -95,6 +95,7 @@ def max_tx(value: int, currency: str = "USD", required: bool = True) -> dict:
 REGISTRY_KEY = load_key("issuer-test-key-1.json")
 AGENT_A_KEY = load_key("agent-a-key.json")
 AGENT_B_KEY = load_key("agent-b-key.json")
+AGENT_C_KEY = load_key("agent-c-key.json")
 
 
 def root_mandate(actions, delegation_policy=None):
@@ -672,9 +673,169 @@ def vectors():
         "rationale": "The presented AAE's id is the first entry of the visited set. Its delegator_aae_id names that same id, so the id appears a second time on the first step of the walk and the chain is rejected at step 9 (§5 step 9, cycle detection), whether or not a copy of the envelope is also supplied in delegation_chain.",
     })
 
+    # 20 — unrecognized constraint type that differs between parent and child (REJECT)
+    d_unrec = vc("urn:uuid:00000014-0000-4000-8000-000000000014", AGENT_A, AGENT_B, {
+        "mandate": {
+            "actions": ["read"],
+            "delegation": {
+                "delegator_did": AGENT_A, "delegator_aae_id": "urn:uuid:00000014-0000-4000-8000-0000000000a0",
+                "delegator_aae_uri": "https://aae.example/p/00000014-a0",
+                "depth": 1, "max_depth": 2,
+            },
+        },
+        "constraints": {
+            "max_transaction_value": max_tx(300, "USD"),
+            "resource": {"value": "repo:acme/colmena", "required": False},  # parent: repo:acme/*
+        },
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    parent20 = vc("urn:uuid:00000014-0000-4000-8000-0000000000a0", REGISTRY, AGENT_A, {
+        "mandate": root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {
+            "max_transaction_value": max_tx(500, "USD"),
+            "resource": {"value": "repo:acme/*", "required": False},
+        },
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    out.append({
+        "id": "aae-vector-20",
+        "name": "Delegation changes an unrecognized constraint — reject",
+        "description": "Parent and delegated AAE both carry the unrecognized constraint type 'resource' (required:false) with different values: repo:acme/* in the parent, repo:acme/colmena in the child.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (equal to or more restrictive), §5 step 9",
+        "input": {"secured_aae": sign_jws(d_unrec, AGENT_A_KEY), "context": {
+            "current_time": NOON,
+            "requested_action": "read",
+            "action_context": {"amount": 50, "currency": "USD"},
+            "subject_binding": {"challenge_response_valid": True},
+            "delegation_chain": [sign_jws(parent20, REGISTRY_KEY)],
+        }},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegated_unrecognized_constraint_differs"},
+        "rationale": "Section 3 states that if a relying party cannot determine whether a delegated element is equal to or more restrictive than the corresponding parent element, the delegated AAE MUST be rejected, and step 9 requires constraint monotonicity to hold as defined in Section 3 for each delegation link. 'resource' is an unrecognized constraint type marked required:false, so step 7 ignores it on the presented AAE, but Section 3 defines no comparison for it and the child value differs from the parent value, so the relying party cannot determine that the child is equal to or more restrictive and the chain is rejected at step 9.",
+    })
+
+    # 21 — delegation relaxes rate_limit (REJECT): same window, higher value
+    d_rate = vc("urn:uuid:00000015-0000-4000-8000-000000000015", AGENT_A, AGENT_B, {
+        "mandate": {
+            "actions": ["read"],
+            "delegation": {
+                "delegator_did": AGENT_A, "delegator_aae_id": "urn:uuid:00000015-0000-4000-8000-0000000000a1",
+                "delegator_aae_uri": "https://aae.example/p/00000015-a1",
+                "depth": 1, "max_depth": 2,
+            },
+        },
+        "constraints": {
+            "max_transaction_value": max_tx(300, "USD"),
+            "rate_limit": {"value": 20, "window": "PT1H", "required": False},  # > parent 10
+        },
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    parent21 = vc("urn:uuid:00000015-0000-4000-8000-0000000000a1", REGISTRY, AGENT_A, {
+        "mandate": root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {
+            "max_transaction_value": max_tx(500, "USD"),
+            "rate_limit": {"value": 10, "window": "PT1H", "required": False},
+        },
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    out.append({
+        "id": "aae-vector-21",
+        "name": "Delegation relaxes a rate_limit — reject",
+        "description": "Delegated rate_limit allows 20 actions per PT1H while the parent allows 10 per PT1H.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (rate-limit constraints), §5 step 9",
+        "input": {"secured_aae": sign_jws(d_rate, AGENT_A_KEY), "context": {
+            "current_time": NOON,
+            "requested_action": "read",
+            "action_context": {"amount": 50, "currency": "USD"},
+            "subject_binding": {"challenge_response_valid": True},
+            "delegation_chain": [sign_jws(parent21, REGISTRY_KEY)],
+        }},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegated_constraint_relaxed"},
+        "rationale": "Section 3 requires that, in the absence of a profile defining comparison semantics, a delegated rate_limit use the same window value as the parent and a value less than or equal to the parent value. The windows match (PT1H) but the child value 20 exceeds the parent's 10, so the delegated AAE is not strictly subordinate and is rejected at step 9.",
+    })
+
+    # 22 — delegation downgrades a required parent constraint to required:false (REJECT)
+    d_req = vc("urn:uuid:00000016-0000-4000-8000-000000000016", AGENT_A, AGENT_B, {
+        "mandate": {
+            "actions": ["read"],
+            "delegation": {
+                "delegator_did": AGENT_A, "delegator_aae_id": "urn:uuid:00000016-0000-4000-8000-0000000000a2",
+                "delegator_aae_uri": "https://aae.example/p/00000016-a2",
+                "depth": 1, "max_depth": 2,
+            },
+        },
+        "constraints": {"max_transaction_value": max_tx(300, "USD", required=False)},  # parent: required:true
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    parent22 = vc("urn:uuid:00000016-0000-4000-8000-0000000000a2", REGISTRY, AGENT_A, {
+        "mandate": root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {"max_transaction_value": max_tx(500, "USD")},
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    out.append({
+        "id": "aae-vector-22",
+        "name": "Delegation downgrades a required constraint to required:false — reject",
+        "description": "Parent max_transaction_value is required:true; the delegated AAE keeps the constraint but marks it required:false.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (required parent constraints), §5 step 9",
+        "input": {"secured_aae": sign_jws(d_req, AGENT_A_KEY), "context": {
+            "current_time": NOON,
+            "requested_action": "read",
+            "action_context": {"amount": 50, "currency": "USD"},
+            "subject_binding": {"challenge_response_valid": True},
+            "delegation_chain": [sign_jws(parent22, REGISTRY_KEY)],
+        }},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "required_parent_constraint_dropped"},
+        "rationale": "Section 3 requires every parent constraint marked required:true to be present in the delegated AAE and either marked required:true or omit the required member, and states that a delegated AAE MUST NOT omit, downgrade, or change to required:false any such constraint. The child carries max_transaction_value with required:false, so it is rejected at step 9 even though the constraint is not absent.",
+    })
+
+    # 23 — unrecognized constraint changed on the middle link of a three-link chain (REJECT)
+    # registry -> agent-a (root, depth 0) -> agent-b (depth 1) -> agent-c (depth 2) -> agent-001 (depth 3).
+    # The value changes on the middle link (depth 1 -> depth 2). The first link and the
+    # presented link (depth 2 -> depth 3) keep it unchanged.
+    def link23(vc_id, delegator, subject, parent_id, depth, actions, cap, resource):
+        return vc(vc_id, delegator, subject, {
+            "mandate": {
+                "actions": actions,
+                "delegation": {
+                    "delegator_did": delegator, "delegator_aae_id": parent_id,
+                    "delegator_aae_uri": "https://aae.example/p/" + parent_id,
+                    "depth": depth, "max_depth": 3,
+                },
+            },
+            "constraints": {
+                "max_transaction_value": max_tx(cap, "USD"),
+                "resource": {"value": resource, "required": False},
+            },
+            "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+        })
+    root23_id = "urn:uuid:00000017-0000-4000-8000-0000000000a0"
+    d1_23_id = "urn:uuid:00000017-0000-4000-8000-0000000000b1"
+    d2_23_id = "urn:uuid:00000017-0000-4000-8000-0000000000c2"
+    root23 = vc(root23_id, REGISTRY, AGENT_A, {
+        "mandate": root_mandate(["read", "book"], delegation_policy={"max_depth": 3}),
+        "constraints": {
+            "max_transaction_value": max_tx(500, "USD"),
+            "resource": {"value": "repo:acme/*", "required": False},
+        },
+        "validity": {"not_before": NB, "not_after": NA, "single_use": False},
+    })
+    d1_23 = link23(d1_23_id, AGENT_A, AGENT_B, root23_id, 1, ["read", "book"], 400, "repo:acme/*")
+    d2_23 = link23(d2_23_id, AGENT_B, AGENT_C, d1_23_id, 2, ["read"], 300, "repo:acme/colmena")  # differs from d1
+    d3_23 = link23("urn:uuid:00000017-0000-4000-8000-000000000017", AGENT_C, AGENT_001, d2_23_id, 3,
+                   ["read"], 100, "repo:acme/colmena")  # same as d2
+    out.append({
+        "id": "aae-vector-23",
+        "name": "Unrecognized constraint changed on an intermediate link — reject",
+        "description": "Three-link chain registry -> agent-a -> agent-b -> agent-c -> agent-001. Every AAE carries the unrecognized constraint type 'resource' with required:false. The value is repo:acme/* in the root and the depth-1 AAE, and repo:acme/colmena in the depth-2 AAE and the presented depth-3 AAE.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (equal to or more restrictive), §5 step 9",
+        "input": {"secured_aae": sign_jws(d3_23, AGENT_C_KEY), "context": step9_context(
+            [sign_jws(root23, REGISTRY_KEY), sign_jws(d1_23, AGENT_A_KEY), sign_jws(d2_23, AGENT_B_KEY)])},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegated_unrecognized_constraint_differs"},
+        "rationale": "Step 9 requires constraint monotonicity as defined in Section 3 to hold for each delegation link, not only the link to the presented AAE. The presented link (depth 2 -> depth 3) and the first link (root -> depth 1) keep the 'resource' value unchanged. The middle link (depth 1 -> depth 2) changes it from repo:acme/* to repo:acme/colmena. 'resource' is unrecognized and marked required:false, so step 7 ignores it on the presented AAE, and Section 3 defines no comparison for it. The relying party cannot determine that the depth-2 value is equal to or more restrictive than the depth-1 value, so the chain is rejected at step 9.",
+    })
+
     # 24-25: validity.not_after is REQUIRED (§2.4) on every AAE, delegated or
     # not. Step 2 rejects an AAE whose required member is absent; -00 §5 step 9
-    # applies the payload-and-schema check to each ancestor. (20-23 are reserved for #17.)
+    # applies the payload-and-schema check to each ancestor.
     no_expiry = {"not_before": NB, "single_use": False}
     def na_ids(n):
         return (f"urn:uuid:{n:08x}-0000-4000-8000-0000000000a0",
@@ -786,6 +947,10 @@ def main() -> None:
         "aae-vector-17": "17-delegation-root-omitted.json",
         "aae-vector-18": "18-delegation-mutual-parents.json",
         "aae-vector-19": "19-delegation-self-parent.json",
+        "aae-vector-20": "20-delegation-unrecognized-differs.json",
+        "aae-vector-21": "21-delegation-rate-limit-relaxation.json",
+        "aae-vector-22": "22-delegation-required-downgraded.json",
+        "aae-vector-23": "23-delegation-unrecognized-differs-intermediate.json",
         "aae-vector-24": "24-delegation-no-not-after.json",
         "aae-vector-25": "25-delegation-ancestor-no-not-after.json",
         "aae-vector-26": "26-revoked-single-use-unconsumed.json",
@@ -815,6 +980,10 @@ def main() -> None:
         "aae-vector-17": "structural",  # step 9 ancestor missing — path over supplied documents
         "aae-vector-18": "structural",  # step 9 cycle — visited-id set over path documents
         "aae-vector-19": "structural",  # step 9 cycle — visited-id set over path documents
+        "aae-vector-20": "structural",  # step 9 unrecognized constraint differs — document compare
+        "aae-vector-21": "structural",  # step 9 rate_limit relaxed — document compare
+        "aae-vector-22": "structural",  # step 9 required constraint downgraded — document compare
+        "aae-vector-23": "structural",  # step 9 unrecognized constraint differs on a middle link — document compare
         "aae-vector-24": "structural",  # step 2 required not_after absent — document shape
         "aae-vector-25": "structural",  # step 9 ancestor lacks required not_after — document shape
         "aae-vector-26": "runtime",     # step 8 revoked — needs revocation lookup

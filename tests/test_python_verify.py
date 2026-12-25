@@ -16,6 +16,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 
 import pytest
@@ -62,7 +63,8 @@ def _root_aae(constraints: dict) -> str:
 
 
 def _chain(delegation_policy=_UNSET, delegator_aae_id: str = ROOT_ID,
-           root_constraints: dict | None = None) -> tuple[str, list[str]]:
+           root_constraints: dict | None = None,
+           child_constraints: dict | None = None) -> tuple[str, list[str]]:
     """registry -> agent-a (root, depth 0) -> agent-b (depth 1).
 
     Returns (presented child JWS, delegation_chain). With the defaults this is
@@ -71,7 +73,8 @@ def _chain(delegation_policy=_UNSET, delegator_aae_id: str = ROOT_ID,
     policy = {"max_depth": 2} if delegation_policy is _UNSET else delegation_policy
     root = bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_A, {
         "mandate": bv.root_mandate(["read", "book"], delegation_policy=policy),
-        "constraints": root_constraints or {"max_transaction_value": bv.max_tx(500, "USD")},
+        "constraints": ({"max_transaction_value": bv.max_tx(500, "USD")}
+                        if root_constraints is None else root_constraints),
         "validity": {"not_before": bv.NB, "not_after": bv.NA, "single_use": False},
     })
     root_jws = bv.sign_jws(root, bv.REGISTRY_KEY)
@@ -85,7 +88,8 @@ def _chain(delegation_policy=_UNSET, delegator_aae_id: str = ROOT_ID,
                 "depth": 1, "max_depth": 2,
             },
         },
-        "constraints": {"max_transaction_value": bv.max_tx(300, "USD")},
+        "constraints": ({"max_transaction_value": bv.max_tx(300, "USD")}
+                        if child_constraints is None else child_constraints),
         "validity": {"not_before": bv.NB, "not_after": bv.NA, "single_use": False},
     })
     return bv.sign_jws(child, bv.AGENT_A_KEY), [root_jws]
@@ -364,6 +368,251 @@ def test_parent_supplied_twice_is_rejected_not_picked():
 def test_root_aae_accept_names_its_own_issuer():
     got = verifier.verify(_root_aae({"max_transaction_value": bv.max_tx(500, "USD")}), _context())
     assert got == {"result": "ACCEPT", "verification_step": 7, "rejection_reason": None,
+                   "root_issuer": bv.REGISTRY}
+
+
+# --- #17: three §3 narrowing rules in check_link -----------------------------
+
+@pytest.mark.parametrize("filename, reason", [
+    # -00 §3: where the relying party cannot determine that a delegated
+    # element is equal to or more restrictive, it MUST reject.
+    ("20-delegation-unrecognized-differs.json", "delegated_unrecognized_constraint_differs"),
+    # -00 §3: a delegated rate_limit value MUST be <= the parent value.
+    ("21-delegation-rate-limit-relaxation.json", "delegated_constraint_relaxed"),
+    # -00 §3: a required parent constraint MUST NOT be changed to required: false.
+    ("22-delegation-required-downgraded.json", "required_parent_constraint_dropped"),
+    # -00 §5 step 9: monotonicity holds "for each delegation link", so a change
+    # on the middle link of a three-link chain is rejected too.
+    ("23-delegation-unrecognized-differs-intermediate.json", "delegated_unrecognized_constraint_differs"),
+], ids=["unrecognized-differs", "rate-limit-relaxed", "required-downgraded",
+        "unrecognized-differs-intermediate"])
+def test_issue17_vector_rejected_at_step9(filename, reason):
+    with open(os.path.join(ROOT, "vectors", filename)) as fh:
+        vector = json.load(fh)
+    got = verifier.verify(vector["input"]["secured_aae"], vector["input"]["context"])
+    assert got == _reject(9, reason)
+    assert vector["expected"] == {"result": "REJECT", "verification_step": 9, "rejection_reason": reason}
+
+
+RATE_PT1H = {"value": 10, "window": "PT1H", "required": False}
+
+
+def test_rate_limit_window_mismatch_rejected():
+    """-00 §3: "the delegated rate_limit MUST use the same window value as the
+    parent constraint [...] if the windows differ and no such profile applies,
+    the delegated AAE MUST be rejected", even when the child value is lower."""
+    child_jws, chain = _chain(
+        root_constraints={"rate_limit": RATE_PT1H},
+        child_constraints={"rate_limit": {"value": 5, "window": "PT24H", "required": False}})
+    got = verifier.verify(child_jws, _context(delegation_chain=chain))
+    assert got == _reject(9, "delegation_rate_limit_window_mismatch")
+
+
+@pytest.mark.parametrize("root_constraints, child_constraints", [
+    # unrecognized type, identical in parent and child
+    ({"resource": {"value": "repo:acme/*", "required": False}},
+     {"resource": {"value": "repo:acme/*", "required": False}}),
+    # rate_limit narrowed: same window, lower value
+    ({"rate_limit": RATE_PT1H},
+     {"rate_limit": {"value": 5, "window": "PT1H", "required": False}}),
+    # required parent constraint kept with the required member omitted
+    ({"max_transaction_value": bv.max_tx(500, "USD")},
+     {"max_transaction_value": {"value": 300, "currency": "USD"}}),
+], ids=["unrecognized-equal", "rate-limit-narrowed", "required-member-omitted"])
+def test_issue17_controls_accept(root_constraints, child_constraints):
+    """The #17 checks reject only the relaxations: these narrowings pass."""
+    child_jws, chain = _chain(root_constraints=root_constraints, child_constraints=child_constraints)
+    got = verifier.verify(child_jws, _context(delegation_chain=chain))
+    assert got == {"result": "ACCEPT", "verification_step": 9, "rejection_reason": None,
+                   "root_issuer": bv.REGISTRY}
+
+
+# --- `required` on an unrecognized constraint, per link ------------------------
+#
+# -00 §2.3 defines `required` (absent means true), and -00 §3 lets a delegated
+# AAE keep or tighten it but never change a required parent constraint to
+# required: false. So only the value of an unrecognized constraint has to match
+# exactly. Changing `required` from false to true is a known tightening.
+
+def _resource(required=None, value="repo:acme/*") -> dict:
+    out = {"value": value}
+    if required is not None:
+        out["required"] = required
+    return out
+
+
+def _resource_chain(resources: list[dict], extra: list[dict] | None = None) -> tuple[list[dict], list[str]]:
+    """registry -> agent-a -> agent-b -> agent-c -> agent-001, cut to len(resources)
+    AAEs. resources[i] is the 'resource' constraint of AAE i (0 = root).
+    Returns (vcs, jws) in root-first order."""
+    subjects = [bv.AGENT_A, bv.AGENT_B, bv.AGENT_C, bv.AGENT_001]
+    keys = [bv.REGISTRY_KEY, bv.AGENT_A_KEY, bv.AGENT_B_KEY, bv.AGENT_C_KEY]
+    max_depth = len(resources) - 1
+    ids = [f"urn:uuid:7e571000-0000-4000-8000-0000000000{i:02d}" for i in range(len(resources))]
+    vcs, jws = [], []
+    for i, resource in enumerate(resources):
+        constraints = {"max_transaction_value": bv.max_tx(500 - 100 * i, "USD"), "resource": resource,
+                       **(extra[i] if extra else {})}
+        validity = {"not_before": bv.NB, "not_after": bv.NA, "single_use": False}
+        if i == 0:
+            aae = {"mandate": bv.root_mandate(["read"], delegation_policy={"max_depth": max_depth}),
+                   "constraints": constraints, "validity": validity}
+            issuer = bv.REGISTRY
+        else:
+            aae = {"mandate": {"actions": ["read"], "delegation": {
+                       "delegator_did": subjects[i - 1], "delegator_aae_id": ids[i - 1],
+                       "delegator_aae_uri": "https://aae.example/p/" + ids[i - 1],
+                       "depth": i, "max_depth": max_depth}},
+                   "constraints": constraints, "validity": validity}
+            issuer = subjects[i - 1]
+        vc = bv.vc(ids[i], issuer, subjects[i], aae)
+        vcs.append(vc)
+        jws.append(bv.sign_jws(vc, keys[i]))
+    return vcs, jws
+
+
+def _link_result(child_vc: dict, parent_vc: dict) -> str | None:
+    try:
+        verifier.check_link(child_vc, parent_vc)
+    except verifier.Reject as r:
+        assert r.step == 9
+        return r.reason
+    return None
+
+
+@pytest.mark.parametrize("parent, child, reason", [
+    # value equal, required false -> true: a known tightening
+    (_resource(False), _resource(True), None),
+    # value equal, required false -> absent (treated as true, -00 §2.3)
+    (_resource(False), _resource(None), None),
+    # value equal, required true kept
+    (_resource(True), _resource(True), None),
+    # value differs, even with the tightening
+    (_resource(False), _resource(True, "repo:acme/colmena"), "delegated_unrecognized_constraint_differs"),
+    # value differs, required unchanged
+    (_resource(False), _resource(False, "repo:acme/colmena"), "delegated_unrecognized_constraint_differs"),
+    # required true -> false: a downgrade
+    (_resource(True), _resource(False), "required_parent_constraint_dropped"),
+    # required absent (true) -> false: a downgrade
+    (_resource(None), _resource(False), "required_parent_constraint_dropped"),
+], ids=["tighten-false-to-true", "tighten-false-to-absent", "required-kept",
+        "value-differs-tightened", "value-differs", "downgrade-true-to-false",
+        "downgrade-absent-to-false"])
+def test_unrecognized_constraint_required_per_link(parent, child, reason):
+    vcs, _ = _resource_chain([parent, child])
+    assert _link_result(vcs[1], vcs[0]) == reason
+
+
+@pytest.mark.parametrize("parent_value, child_value, reason", [
+    (True, 1, "delegated_unrecognized_constraint_differs"),
+    (False, 0, "delegated_unrecognized_constraint_differs"),
+    ([False], [0], "delegated_unrecognized_constraint_differs"),
+    ({"on": True}, {"on": 1}, "delegated_unrecognized_constraint_differs"),
+    (1, True, "delegated_unrecognized_constraint_differs"),
+    ("1", 1, "delegated_unrecognized_constraint_differs"),
+    (None, False, "delegated_unrecognized_constraint_differs"),
+    # 1 and 1.0 are the same JSON number
+    (1, 1.0, None),
+    (True, True, None),
+    ([{"on": False}], [{"on": False}], None),
+], ids=["true-to-1", "false-to-0", "list-false-to-0", "nested-true-to-1", "1-to-true",
+        "string-to-number", "null-to-false", "int-to-float", "same-bool", "same-nested"])
+def test_unrecognized_constraint_value_compared_by_json_type(parent_value, child_value, reason):
+    """Python's == says True == 1 and False == 0. JSON does not, so an
+    unrecognized constraint whose value changes JSON type has changed."""
+    vcs, _ = _resource_chain([_resource(False, parent_value), _resource(False, child_value)])
+    assert _link_result(vcs[1], vcs[0]) == reason
+
+
+def test_unrecognized_bool_to_number_rejected_end_to_end():
+    """The same change through verify(): optional on every AAE, so step 7
+    ignores it, and step 9 rejects the changed value."""
+    _, jws = _resource_chain([_resource(False, True), _resource(False, 1)])
+    got = verifier.verify(jws[-1], _context(delegation_chain=jws[:-1]))
+    assert got == _reject(9, "delegated_unrecognized_constraint_differs")
+
+
+def _rate(value) -> dict:
+    return {"rate_limit": {"value": value, "window": "PT1H", "required": False}}
+
+
+@pytest.mark.parametrize("parent_value, child_value, reason", [
+    (10, 5, None),
+    (10, 10, None),
+    (10.0, 10, None),
+    (10, 20, "delegated_constraint_relaxed"),
+    # Python counts True as 1, so True passed as a value below 10
+    (10, True, "constraint_unevaluable"),
+    (True, 1, "constraint_unevaluable"),
+    # NaN compares false with everything, so it passed as a tightening
+    (10, float("nan"), "constraint_unevaluable"),
+    (10, float("-inf"), "constraint_unevaluable"),
+    (float("inf"), 10, "constraint_unevaluable"),
+    (10, "5", "constraint_unevaluable"),
+    (10, None, "constraint_unevaluable"),
+    # json.loads gives an int too large for float; it must compare, not raise
+    (10, json.loads("1" + "0" * 400), "delegated_constraint_relaxed"),
+    (json.loads("1" + "0" * 400), 5, None),
+], ids=["lower", "equal", "float-equal", "higher", "child-true", "parent-true",
+        "child-nan", "child-minus-inf", "parent-inf", "child-string", "child-null",
+        "child-huge-int", "parent-huge-int"])
+def test_rate_limit_value_must_be_a_finite_number(parent_value, child_value, reason):
+    """The upper bound comparison only works on finite numbers. A boolean,
+    NaN, an infinity, a string or null cannot be shown to be equal or more
+    restrictive (-00 section 3), so the link rejects."""
+    vcs, _ = _resource_chain([_resource(False), _resource(False)],
+                             extra=[_rate(parent_value), _rate(child_value)])
+    assert _link_result(vcs[1], vcs[0]) == reason
+
+
+@pytest.mark.parametrize("child_value", [True, float("nan")], ids=["true", "nan"])
+def test_rate_limit_non_number_rejected_end_to_end(child_value):
+    """Optional on both AAEs and no rate_count in the context, so step 7 skips
+    it, and step 9 rejects the value it cannot compare."""
+    _, jws = _resource_chain([_resource(False), _resource(False)],
+                             extra=[_rate(10), _rate(child_value)])
+    got = verifier.verify(jws[-1], _context(delegation_chain=jws[:-1]))
+    assert got == _reject(9, "constraint_unevaluable")
+
+
+def test_unrecognized_tightening_on_middle_link_passes_every_link():
+    """A three-link chain where only the middle link (depth 1 -> depth 2)
+    changes `required` from false to true. check_link accepts every link,
+    so the rule applies per link and not only at the presented AAE."""
+    vcs, _ = _resource_chain([_resource(False), _resource(False), _resource(True), _resource(True)])
+    assert [_link_result(vcs[i + 1], vcs[i]) for i in range(3)] == [None, None, None]
+
+
+@pytest.mark.parametrize("resources", [
+    [_resource(False), _resource(True)],
+    [_resource(False), _resource(None)],
+    [_resource(False), _resource(False), _resource(True), _resource(True)],
+    [_resource(False), _resource(False), _resource(True), _resource(None)],
+], ids=["leaf-true", "leaf-absent", "middle-then-leaf-true", "middle-then-leaf-absent"])
+def test_unrecognized_required_still_rejected_at_step7(resources):
+    """-00 §2.3 and §5 step 7: an unrecognized constraint that is not marked
+    required: false rejects the presented AAE. After a tightening, -00 §3 makes
+    every later AAE carry the constraint as required, so the presented AAE is
+    rejected at step 7 before the chain is walked."""
+    _, jws = _resource_chain(resources)
+    got = verifier.verify(jws[-1], _context(delegation_chain=jws[:-1]))
+    assert got == _reject(7, "unrecognized_required_constraint")
+
+
+def test_unrecognized_tightening_then_downgrade_rejected_at_step9():
+    """Tightened on the middle link, then changed back to required: false on
+    the presented AAE. Step 7 ignores it, and step 9 rejects the downgrade."""
+    _, jws = _resource_chain([_resource(False), _resource(False), _resource(True), _resource(False)])
+    got = verifier.verify(jws[-1], _context(delegation_chain=jws[:-1]))
+    assert got == _reject(9, "required_parent_constraint_dropped")
+
+
+def test_unrecognized_optional_chain_control_accepts():
+    """Control: the same three-link chain with required: false and the same
+    value everywhere is accepted."""
+    _, jws = _resource_chain([_resource(False)] * 4)
+    got = verifier.verify(jws[-1], _context(delegation_chain=jws[:-1]))
+    assert got == {"result": "ACCEPT", "verification_step": 9, "rejection_reason": None,
                    "root_issuer": bv.REGISTRY}
 
 

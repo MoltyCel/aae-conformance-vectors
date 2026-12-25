@@ -48,6 +48,10 @@ rejection occurs, or the last step reached for an acceptance.
 | 17-delegation-root-omitted | REJECT | 9 | §3, §5.9 | A depth-2 delegated AAE presented with its parent but without the root is rejected: the chain does not reach a root AAE. |
 | 18-delegation-mutual-parents | REJECT | 9 | §5.9 | Two delegated AAEs that name each other as parent, with no root, are rejected as a cycle. |
 | 19-delegation-self-parent | REJECT | 9 | §5.9 | A delegated AAE whose `delegator_aae_id` is its own id is rejected as a cycle. |
+| 20-delegation-unrecognized-differs | REJECT | 9 | §3, §5.9 | A parent and child that differ in an unrecognized constraint type are rejected, even with `required:false`. |
+| 21-delegation-rate-limit-relaxation | REJECT | 9 | §3, §5.9 | A delegated `rate_limit` value above the parent's, in the same window, is rejected. |
+| 22-delegation-required-downgraded | REJECT | 9 | §3, §5.9 | A required parent constraint kept in the child but marked `required:false` is rejected. |
+| 23-delegation-unrecognized-differs-intermediate | REJECT | 9 | §3, §5.9 | In a three-link chain, an unrecognized constraint value that changes only on the middle link is rejected. Every link is checked, not only the presented one. |
 | 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
 | 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
 | 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
@@ -55,8 +59,8 @@ rejection occurs, or the last step reached for an acceptance.
 ## Reference implementation
 
 `examples/python-verify.py` implements the Section 5 algorithm, including real
-EdDSA signature verification against the DID-document fixtures. It passes all 22
-vectors (`22/22`). Vectors 20 to 23 are held for #17.
+EdDSA signature verification against the DID-document fixtures. It passes all 26
+vectors (`26/26`).
 
 Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows
@@ -92,7 +96,7 @@ that implementations can map their own diagnostics onto it.
 | 6 | `action_not_in_mandate` |
 | 7 | `unrecognized_required_constraint`, `constraint_unevaluable`, `currency_mismatch`, `max_transaction_value_exceeded`, `domain_not_in_allowlist`, `rate_limit_exceeded` |
 | 8 | `revocation_status_indeterminate`, `revoked` |
-| 9 | `delegation_ancestor_missing`, `delegation_cycle_detected`, `delegation_depth_exceeded`, `delegator_aae_hash_mismatch`, `delegator_aae_id_mismatch`, `delegator_did_mismatch`, `delegation_policy_missing`, `delegated_actions_not_subset`, `delegation_depth_inconsistent`, `delegation_max_depth_exceeds_parent`, `required_parent_constraint_dropped`, `delegation_currency_mismatch`, `delegated_constraint_relaxed`, `delegated_allowlist_not_subset`, `delegated_validity_widened`, `ancestor_revoked` |
+| 9 | `delegation_ancestor_missing`, `delegation_cycle_detected`, `delegation_depth_exceeded`, `delegator_aae_hash_mismatch`, `delegator_aae_id_mismatch`, `delegator_did_mismatch`, `delegation_policy_missing`, `delegated_actions_not_subset`, `delegation_depth_inconsistent`, `delegation_max_depth_exceeds_parent`, `required_parent_constraint_dropped`, `delegation_currency_mismatch`, `delegation_rate_limit_window_mismatch`, `delegated_unrecognized_constraint_differs`, `delegated_constraint_relaxed`, `delegated_allowlist_not_subset`, `delegated_validity_widened`, `ancestor_revoked` |
 
 At step 9 the verifier also reports the step-1, step-2, step-3 and step-8 codes
 when an ancestor fails those checks, and `unrecognized_required_constraint` /
@@ -127,6 +131,17 @@ Codes not used by any vector:
   equal the `id` of the supplied parent (-00 §3; -02 §5 step 9). Since 1.7.0 the walk
   selects the parent by that id, so a parent with another id is off the path and the
   result is `delegation_ancestor_missing`; the check stays as a guard.
+- `delegation_rate_limit_window_mismatch` — a delegated `rate_limit` whose `window`
+  differs from the parent's (-00 §3). The name is provisional.
+
+New in #17, used by vectors 20 and 23: `delegated_unrecognized_constraint_differs` — a
+constraint type the verifier does not recognize is present in parent and child with
+different values, so the verifier cannot determine that the child is equal to or
+more restrictive (-00 §3). The `required` member is not part of the value: -00 §2.3
+defines it, so a change from `required: false` to `required: true` is a known
+tightening and passes this check. Values are compared by JSON type, so `true` and
+`1` differ although Python's `==` treats them as equal. The name is provisional. Vector 21 uses
+`delegated_constraint_relaxed` and vector 22 `required_parent_constraint_dropped`.
 
 A rejection may carry an optional `detail` string next to `rejection_reason`, for
 example `node 0 (root) has no delegation_policy`. Nodes are indexed from the root
