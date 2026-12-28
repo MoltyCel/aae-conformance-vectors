@@ -312,7 +312,7 @@ def main() -> int:
             os.remove(os.path.join(OUT, stale))
     counts = {}
     for name, v in vectors:
-        with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
+        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(v, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
         key = v["cell"]["history_outcome"]

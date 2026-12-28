@@ -822,7 +822,7 @@ def main() -> None:
     for v in vectors():
         v["verification_mode"] = mode[v["id"]]
         fn = filenames[v["id"]]
-        with open(os.path.join(VECTORS, fn), "w") as fh:
+        with open(os.path.join(VECTORS, fn), "w", newline="\n") as fh:
             json.dump(v, fh, indent=2)
             fh.write("\n")
         print(f"wrote vectors/{fn}  [{v['expected']['result']} @ step {v['expected']['verification_step']}, {v['verification_mode']}]")

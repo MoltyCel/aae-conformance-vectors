@@ -418,7 +418,7 @@ def main() -> int:
         for stale in os.listdir(OUT):
             if stale.startswith(f"{n:02d}-") and stale != os.path.basename(path):
                 os.remove(os.path.join(OUT, stale))
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(v, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     print(f"wrote {len(vectors)} enforce vectors to {os.path.relpath(OUT, ROOT)}/")
