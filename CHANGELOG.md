@@ -7,6 +7,14 @@ described under "Release history" in [README.md](README.md#versioning).
 
 ### Fixed
 
+- On Windows `tools/build_ete_vectors.py`, `tools/check_integer_fixtures.py` and
+  `tools/check_revocation_fixtures.py` wrote with the platform defaults, CRLF and in the two
+  fixture tools cp1252. A rebuild gave 118 files under `vectors/ete/`, `scenarios/` and
+  `fixtures/` other bytes than the committed ones. They now write UTF-8 and LF, and so does
+  `tools/genkeys.py`. `tests/test_writers_pin_bytes.py` fails in CI when a tool writes text
+  without naming both. No vector and no expected result changed. Found while checking the
+  report by Xinghua Zhao (SynomosAI), whose #36 fixes the same defect in the four vector
+  builders (#41).
 - The packages of the reference adapter were not declared. In a fresh clone without `jcs`,
   the documented command failed on the three R05 vectors (resume 39/42) and on every
   enforce vector (60/89 over all families), with a `ModuleNotFoundError` that read like a
