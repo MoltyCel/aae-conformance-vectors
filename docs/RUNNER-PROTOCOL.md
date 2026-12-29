@@ -54,7 +54,7 @@ Every request carries these members:
 | `family` | `"native"` or `"enforce"` |
 | `vector_id` | the vector's `id`, e.g. `"aae-vector-06"`, `"aae-enforce-vector-22"` |
 | `vector_file` | path relative to the repository root, e.g. `"vectors/06-delegation-valid-depth-2.json"` |
-| `section_ref` | the draft revision the vector was built against |
+| `section_ref` | the draft revision and section the vector tests |
 | `input` | the vector's `input` object, unchanged (except in the `keys-reversed` variant) |
 
 The vector's `expected` object is never sent. `vector_id` and `vector_file` are there for

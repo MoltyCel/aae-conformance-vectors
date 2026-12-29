@@ -1,8 +1,8 @@
 """Input-hardening tests for the reference verifier, examples/python-verify.py.
 
-The verifier implements draft-kroehl-agentic-trust-aae-00. Section numbers below
-are -00 numbers; where -02 differs it is noted. The sections cited here (§2.3,
-§3, §5 steps 7 and 9) carry the same numbers in -02.
+The verifier implements Section 5 of draft-kroehl-agentic-trust-aae-03. The tests
+quote the revision each rule was first tested against, -00 or -02; the sections cited
+here (§2.3, §2.4, §3, §5 steps 2, 7 and 9) carry the same numbers in -03.
 
 Signed inputs are built from the committed TEST keys in testkeys/ with the
 helpers of tools/build_vectors.py, so they are signed exactly as the

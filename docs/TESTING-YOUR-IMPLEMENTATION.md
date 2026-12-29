@@ -5,14 +5,13 @@ small adapter that turns a request from the runner into a call into your code; a
 sends every vector through it and tells you which ones pass.
 
 - 22 native vectors, `vectors/*.json`: the Section 5 nine-step verification of a signed
-  AAE, built against
-  [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
+  AAE under
+  [draft-kroehl-agentic-trust-aae-03](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/).
 - 26 enforce vectors, `vectors/enforce/*.json`: the enforce kernel (grants, constraint
-  language, verdicts, ratification) with a recomputable core digest, built against
-  [draft-kroehl-agentic-trust-aae-02](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/02/),
-  enforce kernel 3.0.
+  language, verdicts, ratification) with a recomputable core digest, under the same
+  revision, enforce kernel 3.0.
 - 42 resume vectors, `vectors/resume/*.json`: the 14 resume schedules of arXiv:2610.31916v1
-  under three provider profiles, each the presentation draft -02 decides for that cell
+  under three provider profiles, each the presentation the draft decides for that cell
   (see [the scenario matrix](../scenarios/permission-to-retry/README.md)). 39 are native
   requests, the three R05 cells are `enforce_check` requests; your adapter answers them
   exactly as it answers the other two families.
@@ -196,7 +195,7 @@ def digest(tag: str, value) -> str:
 
 `core_digest = digest("aae:enforce-core:v1", core)`.
 
-**Verdict and trace** (draft -02 Sections 2.2.1 to 2.2.3, 2.5, 6.1). In this order, and
+**Verdict and trace** (draft -03 Sections 2.2.1 to 2.2.3, 2.5, 6.1). In this order, and
 the first rule that decides ends the evaluation:
 
 1. The mandate must be structurally valid (non-empty `grants`, each with a well-formed
@@ -214,12 +213,12 @@ the first rule that decides ends the evaluation:
    passes: DENY.
 
 Each check appends one trace entry. The exact entries (predicate names, and what goes in
-`value` and `bound`) are those of the reference kernel in
+`value` and `bound`) are fixed member by member in draft -03 Section 2.5.2 and implemented in
 [`examples/enforce-verify.py`](../examples/enforce-verify.py), `enforce_check()`; since
 the trace is inside the digest, an implementation has to produce the same entries.
 `tools/explain_enforce.py` prints them for any vector.
 
-**`ratify` core** (draft -02 Sections 6.3, 6.4). First the guards, each of which refuses
+**`ratify` core** (draft -03 Sections 6.3, 6.4). First the guards, each of which refuses
 with a caller error and produces no record: `decision` is `APPROVED` or `DISAPPROVED`;
 `prior_record.core_digest` equals `digest("aae:enforce-core:v1", prior_record.core)`; the
 prior verdict is DENY or PENDING (a PERMIT is not ratifiable); a given `prev_core_digest`
@@ -244,21 +243,26 @@ four-line function above.
 
 ## 7. What you may claim
 
-A conformance claim is per family and per revision, because the families track different
-revisions of the draft:
+A conformance claim is per family and names the draft revision the vectors cite:
 
 | You pass | You may state |
 |---|---|
-| native 22/22 | conforms to the Section 5 verification algorithm of draft-kroehl-agentic-trust-aae-00, as tested by the native vectors |
-| enforce 26/26 | conforms to the enforce kernel of draft-kroehl-agentic-trust-aae-02 (kernel 3.0), as tested by the enforce vectors |
-| resume 42/42 | decides the admission and repeat-dispatch presentations of the 14 resume schedules as draft-kroehl-agentic-trust-aae-02 does; it says nothing about the history outcome, which -02 leaves unspecified in 30 of the 42 cells |
+| native 22/22 | conforms to the Section 5 verification algorithm of draft-kroehl-agentic-trust-aae-03 for AAEs that authorize through `mandate.actions`, as tested by the native vectors |
+| enforce 26/26 | conforms to the enforce kernel of draft-kroehl-agentic-trust-aae-03 (kernel 3.0), as tested by the enforce vectors; name the commit of the vectors you ran, as -03 Section 10 requires |
+| resume 42/42 | decides the admission and repeat-dispatch presentations of the 14 resume schedules as draft-kroehl-agentic-trust-aae-03 does; it says nothing about the history outcome, which the draft leaves unspecified in 30 of the 42 cells |
 
 Fewer than all vectors of a family is not a conformance claim for that family; report the
 count instead ("passes 17 of 22 native vectors"). Name what you ran, so the claim can be
 reproduced:
 
-> Passes the AAE conformance vectors v1.10.0, native family 22/22
-> (draft-kroehl-agentic-trust-aae-00), runner 1.1.0, protocol aae-conformance-runner/1.
+> Passes the AAE conformance vectors v1.11.0, native family 22/22
+> (draft-kroehl-agentic-trust-aae-03), runner 1.1.0, protocol aae-conformance-runner/1.
+
+A verifier that rejects every AAE carrying `revocation_check` fail-closed, as -03 Section 5.2
+requires where the lookup cannot be performed, answers the three R03 resume vectors with
+REJECT at step 8 and reaches 39/42. Report it as that count and name the reason; the
+[README](../README.md#vectors-that-rest-on-the-deferred-revocation-lookup) lists the vectors
+concerned.
 
 Keep the limits in view. The native vectors fix the subject-binding outcome, the
 revocation responses and the consumed-id set through `context`, so passing them shows

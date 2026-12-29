@@ -6,7 +6,7 @@ vectors is the committed `testkeys/issuer-test-key-1.json`, so re-running reprod
 file byte for byte — the same property CI checks for the native and composition sets.
 
 Expected digests come from examples/enforce-verify.py, which implements the enforce kernel
-of draft-kroehl-agentic-trust-aae-02 from the draft text. They are cross-checked against a
+of draft-kroehl-agentic-trust-aae-03 from the draft text. They are cross-checked against a
 second, separately written implementation — the deployed kernel behind
 POST https://api.moltrust.ch/enforce/check — and the run is recorded in
 vectors/enforce/RESULTS.md. Neither implementation was derived from the other.
@@ -33,7 +33,26 @@ _spec.loader.exec_module(ev)
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 OUT = os.path.join(ROOT, "vectors", "enforce")
-SECTION = "draft-kroehl-agentic-trust-aae-02"
+SECTION = "draft-kroehl-agentic-trust-aae-03"
+# Vector number -> the sections of that revision which decide the case.
+SECTIONS = {
+    1: "§2.2.2, §2.2.3 step 6",
+    **{n: "§2.2.2, §2.2.3 step 2" for n in range(2, 8)},
+    **{n: "§2.2.1 (type_fields)" for n in range(8, 11)},
+    11: "§2.5.1 (exact)", 12: "§2.5.1 (exact)",
+    13: "§2.5.1 (enum)", 14: "§2.5.1 (enum)",
+    15: "§2.5.1 (range)", 16: "§2.5.1 (range)",
+    17: "§2.5.1 (closed type set)",
+    18: "§2.5.1 (field path)",
+    19: "§2.2.3 step 6, §6.1 (PENDING)",
+    20: "§2.2.3 step 4, §6.1 (PENDING)",
+    21: "§2.2.3 step 5",
+    22: "§6.3, §6.4",
+    23: "§6.4",
+    24: "§6.4 (only DENY and PENDING may be ratified)",
+    25: "§6.2, §6.4 (caller error)",
+    26: "§6.2, §6.3",
+}
 
 TAGS_CHECK = {
     "action": "aae:enforce-action:v1",
@@ -100,7 +119,7 @@ def check_vector(n, name, description, m, transaction, rationale,
         "id": f"aae-enforce-vector-{n:02d}",
         "name": name,
         "description": description,
-        "section_ref": SECTION,
+        "section_ref": f"{SECTION} {SECTIONS[n]}",
         "kernel": "enforce_check",
         "kernel_version": ev.ENFORCE_VERSION,
         "domain_tags": TAGS_CHECK,
@@ -124,7 +143,7 @@ def ratify_vector(n, name, description, prior, decision, proof, rationale,
         "id": f"aae-enforce-vector-{n:02d}",
         "name": name,
         "description": description,
-        "section_ref": SECTION,
+        "section_ref": f"{SECTION} {SECTIONS[n]}",
         "kernel": "ratify",
         "kernel_version": ev.RATIFY_VERSION,
         "domain_tags": TAGS_RATIFY,

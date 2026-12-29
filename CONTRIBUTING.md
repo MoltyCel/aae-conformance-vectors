@@ -40,7 +40,9 @@ Every contributed vector must:
    `expected.verification_step` (and documented `rejection_reason`).
 5. Carry the required metadata — the schema-mandated fields `id`, `name`,
    `description`, `section_ref`, `input`, `expected`, and `rationale`, all
-   populated.
+   populated. `section_ref` names the draft revision pinned in `README.md` and the
+   section the vector tests; `python3 tools/check_section_refs.py` checks the revision
+   and that the section exists.
 
 ## Cross-spec contributions
 
@@ -62,6 +64,7 @@ For specs other than AAE (APS, x402, action_ref, etc.):
 2. Local validation:
    ```
    python3 tools/validate_schema.py
+   python3 tools/check_section_refs.py
    python3 examples/python-verify.py
    python3 tools/build_vectors.py && git diff --quiet -- vectors/
    ```
@@ -88,7 +91,7 @@ For specs other than AAE (APS, x402, action_ref, etc.):
 
 Discussion of design decisions happens in the relevant issue (open one before
 opening a large PR if the change is non-trivial). For questions about AAE
-itself, the IETF draft (draft-kroehl-agentic-trust-aae-00) is the authoritative
+itself, the IETF draft (draft-kroehl-agentic-trust-aae-03) is the authoritative
 reference.
 
 ## License

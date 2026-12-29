@@ -6,7 +6,7 @@ Credential for each vector, signs it as a JWS in compact serialization, and
 writes vectors/NN-*.json. Deterministic given the committed keys: re-running
 reproduces byte-identical signatures.
 
-Spec: draft-kroehl-agentic-trust-aae-00.
+Spec: draft-kroehl-agentic-trust-aae-03.
 
 THESE KEYS ARE PUBLIC AND FOR TESTING ONLY. DO NOT USE IN PRODUCTION.
 """
@@ -126,7 +126,7 @@ def vectors():
         "id": "aae-vector-01",
         "name": "Valid root AAE — baseline accept",
         "description": "Root AAE issued by the registry, within the temporal window, no delegation. Exercises Section 5 steps 1-7.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §5 steps 1-7",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §5 steps 1-7",
         "input": {"secured_aae": jws, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -143,7 +143,7 @@ def vectors():
         "id": "aae-vector-02",
         "name": "Expired AAE — current time after not_after",
         "description": "Well-formed root AAE evaluated after its not_after instant.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_after), §5 step 3",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (not_after), §5 step 3",
         "input": {"secured_aae": jws, "context": {
             "current_time": "2026-05-20T17:00:00Z",
             "requested_action": "book",
@@ -159,7 +159,7 @@ def vectors():
         "id": "aae-vector-03",
         "name": "Not yet valid — current time before not_before",
         "description": "Well-formed root AAE evaluated before its not_before instant.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_before, validFrom), §5 step 3",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (not_before, validFrom), §5 step 3",
         "input": {"secured_aae": jws, "context": {
             "current_time": "2026-05-20T07:00:00Z",
             "requested_action": "book",
@@ -170,7 +170,8 @@ def vectors():
         "rationale": "Section 2.4 states the AAE MUST NOT be accepted before not_before, and not before the later of validFrom and not_before. 07:00Z precedes the 08:00Z not_before, so the AAE is rejected at step 3.",
     })
 
-    # 04 — revocation endpoint 5xx -> fail-closed
+    # 04 — revocation endpoint 5xx -> fail-closed. Vector for a capability -03 §5.2
+    # defers; the decision and its reason stand in the rationale.
     aae_rev = {
         "mandate": root_mandate(["read", "book", "pay"]),
         "constraints": {"max_transaction_value": max_tx(500, "USD")},
@@ -184,8 +185,8 @@ def vectors():
     out.append({
         "id": "aae-vector-04",
         "name": "Revocation endpoint 5xx — fail-closed reject",
-        "description": "AAE with a revocation_check whose endpoint returns HTTP 503 (status indeterminate).",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (revocation_check), §5 step 8",
+        "description": "Vector for a capability that -03 §5.2 defers (revocation checking). AAE with a revocation_check whose endpoint returns HTTP 503 (status indeterminate).",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (revocation_check), §5 step 8, §5.2 (Revocation checking, deferred)",
         "input": {"secured_aae": jws, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -194,7 +195,7 @@ def vectors():
             "revocation_responses": {rev_id: {"http_status": 503}},
         }},
         "expected": {"result": "REJECT", "verification_step": 8, "rejection_reason": "revocation_status_indeterminate"},
-        "rationale": "Section 2.4 requires that when revocation status cannot be determined — for example on an HTTP 5xx response — the relying party MUST reject the AAE. No locally configured fail-open policy applies, so the default fail-closed rule rejects at step 8.",
+        "rationale": "Decision: this vector is kept as a vector for a deferred capability, and its expected result is unchanged. -03 §5.2 defers the revocation lookup, and §7.5 states that a relying party SHOULD NOT dereference a revocation endpoint at evaluation time in this revision, so a conforming implementation may never see the 503 supplied in the context. The result is the same with and without the lookup. A relying party that performs it cannot determine the status on an HTTP 5xx response and MUST reject the AAE (§2.4, §5 step 8); no locally configured fail-open policy applies here. A relying party that cannot perform it rejects an AAE carrying revocation_check fail-closed (§5.2). Both stop at step 8. Passing this vector therefore does not show that an implementation queries the endpoint.",
     })
 
     # 05 — single_use replay
@@ -209,7 +210,7 @@ def vectors():
         "id": "aae-vector-05",
         "name": "Single-use replay — id already consumed",
         "description": "AAE with single_use:true presented after a prior successful authorization recorded its id.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (single_use), §5 step 5",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (single_use), §5 step 5",
         "input": {"secured_aae": jws, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -267,7 +268,7 @@ def vectors():
         "id": "aae-vector-06",
         "name": "Valid delegation chain — depth 2",
         "description": "Depth-2 delegated AAE (agent-c) presented with its ancestor chain (registry->agent-a->agent-b). Subset actions, monotonic value caps, depths within max_depth.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3, §5 step 9",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3, §5 step 9",
         "input": {"secured_aae": d2_jws, "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -301,7 +302,7 @@ def vectors():
         "id": "aae-vector-07",
         "name": "Delegation grants action not in parent — reject",
         "description": "Delegated AAE lists action 'pay' that its parent mandate (read, book) does not grant.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (Actions subset), §5 step 9",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3 (Actions and grants), §5 step 9",
         "input": {"secured_aae": sign_jws(d_super, AGENT_A_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -335,7 +336,7 @@ def vectors():
         "id": "aae-vector-08",
         "name": "Delegation relaxes a numeric constraint — reject",
         "description": "Delegated max_transaction_value (1000 USD) exceeds the parent cap (500 USD).",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (numeric upper-bound), §5 step 9",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3 (numeric upper-bound), §5 step 9",
         "input": {"secured_aae": sign_jws(d_relax, AGENT_A_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -384,7 +385,7 @@ def vectors():
         "id": "aae-vector-09",
         "name": "Delegation depth exceeds max_depth — reject",
         "description": "Depth-2 delegated AAE declares max_depth 1, so depth exceeds the permitted maximum for the branch.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (Delegation depth), §5 step 9",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3 (Delegation depth), §5 step 9",
         "input": {"secured_aae": sign_jws(d_depth, AGENT_B_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -432,7 +433,7 @@ def vectors():
         "id": "aae-vector-10",
         "name": "Delegation cycle — repeated AAE id in path",
         "description": "The verification path revisits an AAE id already seen, indicating a cycle.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §5 step 9 (cycle detection)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §5 step 9 (cycle detection)",
         "input": {"secured_aae": sign_jws(cyc_presented, AGENT_B_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -472,8 +473,8 @@ def vectors():
     out.append({
         "id": "aae-vector-11",
         "name": "Delegation cascade revocation — revoked parent invalidates child",
-        "description": "Depth-1 delegated AAE whose parent (root) AAE is revoked at its revocation endpoint.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §6.5 (Delegation Revocation), §5 step 9 (+ step 8 per ancestor)",
+        "description": "Depth-1 delegated AAE whose parent (root) AAE is known to be revoked.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §7.5 (Delegation Revocation), §5 step 9",
         "input": {"secured_aae": sign_jws(casc_child, AGENT_A_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -483,7 +484,7 @@ def vectors():
             "revocation_responses": {casc_root_id: {"revoked": True}},
         }},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "ancestor_revoked"},
-        "rationale": "Section 5 step 9 applies the revocation check to each ancestor AAE, and §6.5 states a relying party that determines a parent AAE has been revoked SHOULD treat all descendants as invalid. The parent endpoint reports revoked:true, so the descendant is rejected at step 9.",
+        "rationale": "Section 7.5 states that a relying party that has determined that a parent AAE in a delegation chain is revoked MUST treat every descendant AAE in that chain as invalid. The context supplies the parent's status, revoked: true, as a fact the relying party already holds, so no lookup is needed: §5.2 defers the discovery of a revocation and leaves its consequence in force. The descendant is rejected at step 9.",
     })
 
     # 12 — signing-authority mismatch (REJECT): root issuer=registry, signed by agent-a key
@@ -499,7 +500,7 @@ def vectors():
         "id": "aae-vector-12",
         "name": "Signing-authority mismatch — signing DID != issuer",
         "description": "Non-delegated AAE whose issuer is the registry but whose JWS is signed by a different DID's key.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §5 step 1 (signing authority)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §5 step 1 (signing authority)",
         "input": {"secured_aae": jws12, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -524,7 +525,7 @@ def vectors():
         "id": "aae-vector-13",
         "name": "Unrecognized required constraint — reject",
         "description": "Constraints include a constraint type the relying party does not recognize, marked required:true.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.3, §5 step 7",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.3, §5 step 7",
         "input": {"secured_aae": jws13, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -547,7 +548,7 @@ def vectors():
         "id": "aae-vector-14",
         "name": "Wrong cty protected-header — reject",
         "description": "JWS protected header sets cty to application/json instead of aae+json.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.1 (cty), §5 step 2",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.1 (cty), §5 step 2",
         "input": {"secured_aae": jws14, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -580,7 +581,7 @@ def vectors():
         "id": "aae-vector-15",
         "name": "Delegation currency mismatch — reject",
         "description": "Delegated max_transaction_value is denominated in EUR while the parent is USD, with no conversion policy.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3 (currency-valued constraints), §5 step 9",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3 (currency-valued constraints), §5 step 9",
         "input": {"secured_aae": sign_jws(d_cur, AGENT_A_KEY), "context": {
             "current_time": NOON,
             "requested_action": "read",
@@ -626,7 +627,7 @@ def vectors():
         "id": "aae-vector-16",
         "name": "Delegated AAE without ancestors — reject",
         "description": "Depth-1 delegated AAE that grants itself read, book and pay up to 1,000,000 USD, presented with an empty delegation_chain.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3, §5 step 9 (chain to a root)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3, §5 step 9 (chain to a root)",
         "input": {"secured_aae": sign_jws(orphan, AGENT_A_KEY), "context": step9_context([])},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegation_ancestor_missing"},
         "rationale": "Section 5 step 9 requires the relying party to verify every ancestor AAE in the chain, and a delegated AAE derives its authority only from its parent. The parent named by delegator_aae_id is not supplied, so neither the parent nor a root can be verified and the subordination checks of Section 3 have nothing to compare against. A self-signed delegated AAE must not stand on its own: it is rejected at step 9.",
@@ -637,7 +638,7 @@ def vectors():
         "id": "aae-vector-17",
         "name": "Delegation chain without its root — reject",
         "description": "The depth-2 delegated AAE of vector 06, presented with its depth-1 parent but without the root AAE.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §3, §5 step 9 (chain to a root)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3, §5 step 9 (chain to a root)",
         "input": {"secured_aae": d2_jws, "context": step9_context([d1_jws])},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegation_ancestor_missing"},
         "rationale": "The walk follows delegator_aae_id from the presented AAE: agent-c's parent (agent-b's AAE) is supplied, but agent-b's parent, the root AAE, is not. The chain does not end at an AAE without a delegation member, so the root's delegation_policy and the first link cannot be checked. Every ancestor must be verified (§5 step 9); a missing one rejects at step 9.",
@@ -652,7 +653,7 @@ def vectors():
         "id": "aae-vector-18",
         "name": "Two delegated AAEs naming each other as parent — reject",
         "description": "Delegated AAE X names Y as its parent and Y names X; no root AAE exists. X is presented with Y in the delegation_chain.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §5 step 9 (cycle detection)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §5 step 9 (cycle detection)",
         "input": {"secured_aae": sign_jws(x18, AGENT_A_KEY),
                   "context": step9_context([sign_jws(y18, AGENT_B_KEY)])},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegation_cycle_detected"},
@@ -666,15 +667,15 @@ def vectors():
         "id": "aae-vector-19",
         "name": "Delegated AAE naming itself as parent — reject",
         "description": "Delegated AAE whose delegator_aae_id is its own id, presented with an empty delegation_chain.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §5 step 9 (cycle detection)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §5 step 9 (cycle detection)",
         "input": {"secured_aae": sign_jws(self19, AGENT_A_KEY), "context": step9_context([])},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "delegation_cycle_detected"},
         "rationale": "The presented AAE's id is the first entry of the visited set. Its delegator_aae_id names that same id, so the id appears a second time on the first step of the walk and the chain is rejected at step 9 (§5 step 9, cycle detection), whether or not a copy of the envelope is also supplied in delegation_chain.",
     })
 
     # 24-25: validity.not_after is REQUIRED (§2.4) on every AAE, delegated or
-    # not. Step 2 rejects an AAE whose required member is absent; -00 §5 step 9
-    # applies the payload-and-schema check to each ancestor. (20-23 are reserved for #17.)
+    # not. Step 2 rejects an AAE whose required member is absent; §5 step 9
+    # performs steps 1 and 2 over every ancestor. (20-23 are reserved for #17.)
     no_expiry = {"not_before": NB, "single_use": False}
     def na_ids(n):
         return (f"urn:uuid:{n:08x}-0000-4000-8000-0000000000a0",
@@ -712,7 +713,7 @@ def vectors():
         "id": "aae-vector-24",
         "name": "Delegated AAE without not_after — reject",
         "description": "Depth-1 delegated AAE whose validity block has no not_after, presented inside its parent's window with a complete chain. Every other check would pass.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_after), §3 (Validity), §5 step 2; same in -02",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (not_after), §3 (Validity), §5 step 2",
         "input": {"secured_aae": na_child(24, no_expiry, root24), "context": step9_context([root24])},
         "expected": {"result": "REJECT", "verification_step": 2, "rejection_reason": "missing_validity_bounds"},
         "rationale": "Section 2.4 makes not_after REQUIRED, and §5 step 2 rejects the AAE if any required member is absent. The rule does not depend on delegation: a delegated AAE carries its own validity window, which §3 requires to nest inside the parent's (not_after no later than the parent's). With no not_after that comparison has nothing to compare, so the parent's expiry does not make the omission acceptable. The AAE is rejected at step 2, before temporal validity or the chain is examined.",
@@ -724,10 +725,10 @@ def vectors():
         "id": "aae-vector-25",
         "name": "Ancestor AAE without not_after — reject",
         "description": "Depth-1 delegated AAE with a complete validity window, whose root ancestor has no not_after.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (not_after), §5 steps 2 and 9 (checks applied to each ancestor)",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (not_after), §5 steps 2 and 9 (steps 1 and 2 over every ancestor)",
         "input": {"secured_aae": na_child(25, full_window, root25), "context": step9_context([root25])},
         "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "missing_validity_bounds"},
-        "rationale": "The presented AAE is well formed. Its parent, the root, omits the REQUIRED not_after (§2.4). Section 5 step 9 requires every ancestor in the chain to be verified and applies the signature, payload-and-schema, temporal-validity and revocation checks to each ancestor AAE. The ancestor fails step 2, which rejects the chain at step 9.",
+        "rationale": "The presented AAE is well formed. Its parent, the root, omits the REQUIRED not_after (§2.4). Section 5 step 9 requires the whole chain of ancestors to be verified, with steps 1 and 2 performed over every ancestor. The ancestor fails step 2, which rejects the chain at step 9.",
     })
 
     # 26 — revoked: true decides, single use required and not consumed. The endpoint
@@ -748,7 +749,7 @@ def vectors():
         "id": "aae-vector-26",
         "name": "Revoked AAE, single use not consumed — reject",
         "description": "Single-use AAE whose id is not in the consumed-id set, with a revocation endpoint that answers HTTP 200 and revoked: true. Every other check passes.",
-        "section_ref": "draft-kroehl-agentic-trust-aae-00 §2.4 (revocation_check), §5 step 8",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (revocation_check), §5 step 8, §5.2 (Revocation checking, deferred)",
         "input": {"secured_aae": jws, "context": {
             "current_time": NOON,
             "requested_action": "book",
@@ -758,7 +759,7 @@ def vectors():
             "revocation_responses": {rv_id: {"http_status": 200, "id": rv_id, "revoked": True}},
         }},
         "expected": {"result": "REJECT", "verification_step": 8, "rejection_reason": "revoked"},
-        "rationale": "The consumed-id set holds a different id, so the single-use check at §5 step 5 passes and steps 6 and 7 pass as well. The endpoint named by revocation_check returns a determinate status, revoked: true. Section 2.4 requires the relying party to reject the AAE if the endpoint indicates revoked: true, and §5 step 8 applies that rule. Revocation alone decides the result: a verifier that does not read the status, or reads it and ignores the revoked member, accepts this AAE.",
+        "rationale": "The consumed-id set holds a different id, so the single-use check at §5 step 5 passes and steps 6 and 7 pass as well. The endpoint named by revocation_check returns a determinate status, revoked: true. Section 2.4 requires the relying party to reject the AAE if the endpoint indicates revoked: true, and §5 step 8 applies that rule. Revocation alone decides the result: a verifier that does not read the status, or reads it and ignores the revoked member, accepts this AAE. The lookup itself is deferred in -03 (§5.2); a relying party that cannot perform it rejects every AAE carrying revocation_check fail-closed, also at step 8.",
     })
 
     return out

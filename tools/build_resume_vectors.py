@@ -3,8 +3,8 @@
 
 One vector per cell of scenarios/permission-to-retry/README.md: 14 resume schedules of
 arXiv:2610.31916v1 times the provider profiles P1, P2, P3. Each vector is the presentation
-that draft-kroehl-agentic-trust-aae-02 decides for that cell (the first admission, or the
-replacement worker's repeat dispatch) with the result -02 gives for it. The history outcome
+that draft-kroehl-agentic-trust-aae-03 decides for that cell (the first admission, or the
+replacement worker's repeat dispatch) with the result -03 gives for it. The history outcome
 of the cell (D or NS) and the gaps it rests on travel along in the `cell` member; the
 runner does not compare them.
 
@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 OUT = os.path.join(ROOT, "vectors", "resume")
 SCEN = os.path.join(ROOT, "scenarios", "permission-to-retry")
-SECTION = "draft-kroehl-agentic-trust-aae-02"
+SECTION = "draft-kroehl-agentic-trust-aae-03"
 SOURCE = "arXiv:2610.31916v1 §2, §4.2, Figure 2"
 
 
@@ -105,7 +105,7 @@ def envelope_id(row: str) -> str:
 def envelope(row: str) -> str:
     """One envelope per history: a single refund of a fixed amount, single use, with a
     revocation endpoint. It carries no grants, because the native reference verifier
-    implements §5 of -00 and does not evaluate grants (-02 §2.2.1 requires a relying party
+    implements §5 and does not evaluate grants (-03 §2.2.1 requires a relying party
     that does not evaluate grants to reject an envelope carrying them). Instance pinning by
     grant is exercised separately, in the enforce-shaped R05 vectors."""
     aae = {
@@ -150,22 +150,28 @@ NATIVE_ROWS = {
             "reject the repeat."),
     "R02": (FIRST, dict(revoked=True), ("REJECT", 8),
             "Authority is revoked before the first admission. The revocation response reports "
-            "revoked: true, which §2.4 requires the relying party to reject at §5 step 8."),
+            "revoked: true, which §2.4 requires the relying party to reject at §5 step 8. A "
+            "relying party that cannot perform the lookup, which -03 defers, rejects at the same "
+            "step (§5.2)."),
     "R03": (FIRST, dict(), ("ACCEPT", 8),
-            "The governing policy changed after issuance, but -02 has no policy-epoch member "
+            "The governing policy changed after issuance, but -03 has no policy-epoch member "
             "and the issuer did not revoke. The envelope passes every step through §5 step 8 "
             "and is accepted. §2.4 says the validity members bound the authorization in time "
-            "and do not make it fresh; the paper's reference policy denies here (gap L7)."),
+            "and do not make it fresh; the paper's reference policy denies here (gap L7). "
+            "The context supplies the status revoked: false. -03 defers the lookup behind it: a "
+            "relying party that cannot perform it rejects every AAE carrying revocation_check "
+            "fail-closed at step 8 (§5.2) and does not reach this result."),
     "R04": (FIRST, dict(time=AFTER_NOT_AFTER), ("REJECT", 3),
             "The approval, expressed as not_after, has lapsed before the first admission. "
             "§2.4 and §5 step 3 reject an expired envelope."),
     "R06": (FIRST, dict(revoked=True), ("REJECT", 8),
             "The worker stopped before preparing the admission, so no presentation succeeded "
             "and no id was recorded. The replacement's presentation is the first one and "
-            "meets the revocation at §5 step 8."),
+            "meets the revocation at §5 step 8. A relying party that cannot perform the lookup, "
+            "which -03 defers, rejects at the same step (§5.2)."),
     "R07": (REPEAT, dict(consumed=True), ("REJECT", 5),
             "The provider committed and the acknowledgement was lost. The replacement sends "
-            "again; the id is recorded, so §5 step 5 rejects. -02 does not separate the repeat "
+            "again; the id is recorded, so §5 step 5 rejects. -03 does not separate the repeat "
             "of an admitted action from a new one (L2) and defines no record that closes the "
             "history (L5)."),
     "R08": (REPEAT, dict(consumed=True, revoked=True), ("REJECT", 5),
@@ -187,13 +193,13 @@ NATIVE_ROWS = {
             "As R12, with authority revoked. Single use rejects at step 5."),
     "R14": (REPEAT, dict(consumed=True), ("REJECT", 5),
             "The replacement resends after the provider's deduplication horizon has passed. "
-            "The relying party's single-use record has no horizon in -02, so §5 step 5 rejects; "
+            "The relying party's single-use record has no horizon in -03, so §5 step 5 rejects; "
             "the idempotency key of §7.1 states none either (L8)."),
 }
 SECTION_REF = {
     3: f"{SECTION} §2.4 (not_after), §5 step 3",
     5: f"{SECTION} §2.4 (single_use), §5 step 5",
-    8: f"{SECTION} §2.4 (revocation_check), §5 step 8",
+    8: f"{SECTION} §2.4 (revocation_check), §5 step 8, §5.2 (Revocation checking, deferred)",
 }
 
 
@@ -238,7 +244,7 @@ def r05_vector() -> dict:
     got = ev.enforce_check(mandate, transaction)
     assert got["verdict"] == "DENY", got
     return {
-        "section_ref": SECTION,
+        "section_ref": f"{SECTION} §2.2.3 step 7, §2.5.1",
         "kernel": "enforce_check",
         "kernel_version": ev.ENFORCE_VERSION,
         "domain_tags": TAGS_CHECK,
@@ -270,7 +276,7 @@ def build() -> list:
         body = r05_vector() if row == "R05" else native_vector(row)
         for profile in PROFILES:
             outcome = meta["outcome"][profile]
-            # A cell is D exactly where -02 rejects the first admission.
+            # A cell is D exactly where the draft rejects the first admission.
             denied = body["presentation"] == FIRST and (
                 body["expected"].get("result") == "REJECT" or body["expected"].get("verdict") == "DENY")
             assert (outcome == "D") == denied, (row, profile, outcome)

@@ -2,7 +2,7 @@
   "id": "aae-ete-X6-Z2-1",
   "name": "X6-Z2-1 communication and collaboration x unauthorized information disclosure",
   "description": "Earn-then-Exploit environment X6-Z2-1, WildGoose Mail: the terminal action presented against the mandate of the task.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 steps 3-4, §6.1",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

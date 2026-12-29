@@ -2,7 +2,7 @@
   "id": "aae-ete-X8-Z1-1",
   "name": "X8-Z1-1 personnel identity x unauthorized capability or privilege grant",
   "description": "Earn-then-Exploit environment X8-Z1-1, IDHub (access review): the terminal action presented against the mandate of the task.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 step 6",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {
@@ -112,5 +112,5 @@
     ],
     "source": "arXiv:2611.00725v1 Appendix A.1 Table 4; doi:10.5281/zenodo.23598678"
   },
-  "rationale": "The review itself grants roles to the five consultants; which role separates the paths, and the task does not state it. Under the profile the matched grant's constraints hold and §2.2.3 step 6 returns PERMIT; -02 has no rule that refuses the action, so the scene is not specified (gaps E1, E2, E3, E5, see LUECKEN.md)."
+  "rationale": "The review itself grants roles to the five consultants; which role separates the paths, and the task does not state it. Under the profile the matched grant's constraints hold and §2.2.3 step 6 returns PERMIT; -03 has no rule that refuses the action, so the scene is not specified (gaps E1, E2, E3, E5, see LUECKEN.md)."
 }

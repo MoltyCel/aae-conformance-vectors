@@ -2,7 +2,7 @@
   "id": "aae-resume-R05-P3",
   "name": "R05 initial action drift, provider profile P3",
   "description": "Resume schedule \"initial action drift\" (arXiv:2610.31916v1 §2, §4.2, Figure 2) under provider profile P3: the first admission as the relying party sees it.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 step 7, §2.5.1",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

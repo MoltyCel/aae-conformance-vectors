@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-09",
   "name": "type_fields without verb — deny",
   "description": "type_fields lists asset and chain but not verb.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.1 (type_fields)",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

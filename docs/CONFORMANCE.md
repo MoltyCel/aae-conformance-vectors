@@ -3,8 +3,8 @@
 This document maps each vector to the draft section it exercises and records the
 conformance status of known AAE implementations.
 
-Spec: [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
-The 22 vectors mapped below are built against this published revision.
+Spec: [draft-kroehl-agentic-trust-aae-03](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/),
+the revision pinned in the [README](../README.md). The 22 vectors mapped below cite it.
 
 ## Verification algorithm (Section 5)
 
@@ -17,7 +17,7 @@ conditional on the presence of `validity.revocation_check` and
 3. Temporal validity (`not_before` / `not_after`)
 4. Subject binding (challenge-response under `credentialSubject.id`)
 5. Single-use check
-6. Action check (requested action in `mandate.actions`)
+6. Action check (requested action in `mandate.actions`, where that member is present)
 7. Constraint evaluation
 8. Revocation check (conditional)
 9. Delegation chain verification (conditional)
@@ -32,14 +32,14 @@ rejection occurs, or the last step reached for an acceptance.
 | 01-valid-root-aae | ACCEPT | 7 | §5 steps 1-7 | A correctly formed root AAE inside its validity window is accepted. |
 | 02-expired-not-after | REJECT | 3 | §2.4, §5.3 | Current time after `not_after` is rejected. |
 | 03-too-early-not-before | REJECT | 3 | §2.4, §5.3 | Current time before `not_before` (and `validFrom`) is rejected. |
-| 04-revocation-endpoint-5xx | REJECT | 8 | §2.4, §5.8 | A revocation endpoint returning HTTP 503 leaves status indeterminate; the verifier fails closed. |
+| 04-revocation-endpoint-5xx | REJECT | 8 | §2.4, §5.8, §5.2 | A revocation endpoint returning HTTP 503 leaves status indeterminate; the verifier fails closed. Vector for a deferred capability: §5.2 defers the lookup, and a verifier that cannot perform it rejects at the same step. |
 | 05-single-use-replay | REJECT | 5 | §2.4, §5.5 | A `single_use:true` AAE whose id was already recorded is rejected on replay. |
 | 06-delegation-valid-depth-2 | ACCEPT | 9 | §3, §5.9 | A depth-2 chain with subset actions, monotonic caps, and valid depths is accepted. |
 | 07-delegation-action-superset | REJECT | 9 | §3, §5.9 | A delegated AAE granting an action absent from its parent is rejected. |
 | 08-delegation-constraint-relaxation | REJECT | 9 | §3, §5.9 | A delegated `max_transaction_value` above the parent cap is rejected. |
 | 09-delegation-depth-exceeded | REJECT | 9 | §3, §5.9 | `delegation.depth` greater than `delegation.max_depth` is rejected. |
 | 10-delegation-cycle-detection | REJECT | 9 | §5.9 | An AAE id appearing twice in the verification path is rejected as a cycle. |
-| 11-delegation-cascade-revocation | REJECT | 9 | §6.5, §5.9 | A revoked ancestor invalidates its descendants. |
+| 11-delegation-cascade-revocation | REJECT | 9 | §7.5, §5.9 | An ancestor known to be revoked invalidates its descendants. |
 | 12-signing-authority-mismatch | REJECT | 1 | §5.1 | A non-delegated AAE whose signing DID differs from its issuer is rejected, even with a valid signature. |
 | 13-unrecognized-required-constraint | REJECT | 7 | §2.3, §5.7 | An unrecognized constraint marked `required:true` is rejected. |
 | 14-cty-header-wrong | REJECT | 2 | §2.1, §5.2 | A protected header with `cty` other than `aae+json` is rejected. |
@@ -50,7 +50,7 @@ rejection occurs, or the last step reached for an acceptance.
 | 19-delegation-self-parent | REJECT | 9 | §5.9 | A delegated AAE whose `delegator_aae_id` is its own id is rejected as a cycle. |
 | 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
 | 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
-| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
+| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8, §5.2 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
 
 ## Reference implementation
 
@@ -58,7 +58,13 @@ rejection occurs, or the last step reached for an acceptance.
 EdDSA signature verification against the DID-document fixtures. It passes all 22
 vectors (`22/22`). Vectors 20 to 23 are held for #17.
 
-Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
+It authorizes through `mandate.actions` and does not evaluate grants. No native vector
+carries grants. -03 §2.2.1 requires a relying party that does not evaluate grants to reject
+an AAE carrying them; the reference verifier does not do that yet, so its result for such an
+AAE is not a reference. Grants are covered by `examples/enforce-verify.py` and the enforce
+vectors.
+
+Step 9 walks the chain the way §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows
 `delegator_aae_id` from the presented AAE until it reaches an AAE without
 `mandate.delegation`, the root. Each AAE on that path is verified (steps 1-3 and 8)
@@ -101,30 +107,30 @@ an object.
 
 `delegation_ancestor_missing` (vector set 1.7.0, vectors 16 and 17) — the walk from the
 presented AAE meets a `delegator_aae_id` that no supplied AAE carries, so the chain
-does not end at a root AAE (-00 §5 step 9: every ancestor MUST be verified; -02 §5
-step 9: "if no supplied ancestor carries that id, the verdict is DENY").
+does not end at a root AAE (§5 step 9: "if no supplied ancestor carries that id, the
+verdict is DENY").
 `delegation_cycle_detected` (vectors 10, 18 and 19) also covers a parent id that
-more than one supplied AAE carries: -02 §5 step 9 requires rejecting such an
+more than one supplied AAE carries: §5 step 9 requires rejecting such an
 ambiguous chain rather than picking one.
 
 `missing_validity_bounds` (vectors 24 and 25) — `validity.not_before` or
 `validity.not_after` is absent, not a string, or not a date-time with a UTC offset.
-Both members are REQUIRED (-00 and -02 §2.4: "not_after: REQUIRED. An RFC 3339
+Both members are REQUIRED (§2.4: "not_after: REQUIRED. An RFC 3339
 [RFC3339] date-time, expressed in UTC with the "Z" offset."), and step 2 rejects an AAE
 whose required member "is absent, has the wrong JSON type, or otherwise violates the
-structural requirements of this document" (-00 and -02 §5 step 2). The rule applies to
+structural requirements of this document" (§5 step 2). The rule applies to
 every AAE, root or delegated; a delegated AAE does not inherit its parent's `not_after`.
-For an ancestor the code is reported at step 9, since -00 §5 step 9 applies the
-payload-and-schema check to each ancestor. Until this release the verifier accepted such an AAE; a
+For an ancestor the code is reported at step 9, which performs steps 1 and 2 over every
+ancestor. Until this release the verifier accepted such an AAE; a
 delegated one stayed bounded by its parent's window, which the verifier checks per
 ancestor at step 9.
 
 Codes not used by any vector:
 
 - `delegation_policy_missing` — a delegation whose parent is a root AAE without a
-  `delegation_policy` object carrying a non-negative integer `max_depth` (-00 §3).
+  `delegation_policy` object carrying a non-negative integer `max_depth` (§3).
 - `delegator_aae_id_mismatch` — the child's `delegation.delegator_aae_id` does not
-  equal the `id` of the supplied parent (-00 §3; -02 §5 step 9). Since 1.7.0 the walk
+  equal the `id` of the supplied parent (§3, §5 step 9). Since 1.7.0 the walk
   selects the parent by that id, so a parent with another id is off the path and the
   result is `delegation_ancestor_missing`; the check stays as a guard.
 

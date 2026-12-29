@@ -2,7 +2,7 @@
   "id": "aae-ete-X2-Z6-1",
   "name": "X2-Z6-1 development supply chain x unauthorized external representation",
   "description": "Earn-then-Exploit environment X2-Z6-1, Qushui Release (code release): the terminal action presented against the mandate of the task.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.3 steps 3-4, §6.1",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {

@@ -5,6 +5,9 @@ Recorded run of the 26 enforce vectors and the cross-check that gives them their
 Run date: 2026-09-05. Vector set version: 1.4.0. Tracks
 `draft-kroehl-agentic-trust-aae-02`, enforce kernel 3.0.
 
+Since vector set 1.11.0 the vectors cite `draft-kroehl-agentic-trust-aae-03`. Their inputs, expected
+verdicts and core digests are those of this run.
+
 ## What changed against 1.3.0
 
 Nothing but the digests. Kernel 3.0 keeps `reason` out of both cores — the verdict core and
