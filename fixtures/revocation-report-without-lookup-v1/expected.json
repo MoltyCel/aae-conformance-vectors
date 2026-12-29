@@ -14,11 +14,11 @@
         "rejection_reason": "revocation_status_indeterminate"
       },
       "observed": {
-        "result": "ACCEPT",
+        "result": "REJECT",
         "verification_step": 8,
-        "rejection_reason": null
+        "rejection_reason": "revocation_status_indeterminate"
       },
-      "known_deviation": true
+      "known_deviation": false
     },
     {
       "id": "R02",
@@ -31,11 +31,11 @@
         "rejection_reason": "revocation_status_indeterminate"
       },
       "observed": {
-        "result": "ACCEPT",
+        "result": "REJECT",
         "verification_step": 8,
-        "rejection_reason": null
+        "rejection_reason": "revocation_status_indeterminate"
       },
-      "known_deviation": true
+      "known_deviation": false
     },
     {
       "id": "R03",

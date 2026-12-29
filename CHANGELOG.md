@@ -43,6 +43,14 @@ described under "Release history" in [README.md](README.md#versioning).
 
 ### Fixed
 
+- On Windows `tools/build_ete_vectors.py`, `tools/check_integer_fixtures.py` and
+  `tools/check_revocation_fixtures.py` wrote with the platform defaults, CRLF and in the two
+  fixture tools cp1252. A rebuild gave 118 files under `vectors/ete/`, `scenarios/` and
+  `fixtures/` other bytes than the committed ones. They now write UTF-8 and LF, and so does
+  `tools/genkeys.py`. `tests/test_writers_pin_bytes.py` fails in CI when a tool writes text
+  without naming both. No vector and no expected result changed. Found while checking the
+  report by Xinghua Zhao (SynomosAI), whose #36 fixes the same defect in the four vector
+  builders (#41).
 - The packages of the reference adapter were not declared. In a fresh clone without `jcs`,
   the documented command failed on the three R05 vectors (resume 39/42) and on every
   enforce vector (60/89 over all families), with a `ModuleNotFoundError` that read like a
@@ -50,6 +58,14 @@ described under "Release history" in [README.md](README.md#versioning).
   (`cryptography`, `jcs==0.3.0`). The guide gives `pip install cryptography jcs==0.3.0`,
   and the adapter answers a missing package with one line that names it and this command.
   The runner itself still needs no packages.
+- On Windows the four vector builders wrote with the platform defaults: CRLF line endings,
+  and cp1252 in the enforce and the composition builder. A rebuild listed 101 files under
+  `vectors/` and `interop/` as changed. All four builders now set `newline="\n"`, and the
+  two that named no encoding for non-ASCII output set `encoding="utf-8"`. With
+  `core.autocrlf=false` a rebuild on Windows leaves both directories unchanged (#36).
+- `npm test` in `runner/ts` failed on Windows (7 passed, 13 failed) because the tests
+  passed unquoted paths to `--impl`, which is split by POSIX rules. The tests now quote
+  them (#37). The runner is unchanged.
 
 ### Added
 
@@ -73,15 +89,20 @@ described under "Release history" in [README.md](README.md#versioning).
   vector 04. Three send a revocation status report without `http_status`, so no lookup of
   the endpoint is recorded; four are controls. Expected for `{"revoked": false}` and `{}`:
   REJECT at step 8, `revocation_status_indeterminate`, as for a missing entry. The
-  reference verifier accepts both; `expected.json` records that as a known deviation and
-  `tools/check_revocation_fixtures.py --strict` reports it. The reference verifier and
-  the existing vectors are unchanged.
+  reference verifier accepted both until #45, see "Changed". CI runs
+  `tools/check_revocation_fixtures.py --strict`, which compares against the expected
+  results only. The existing vectors are unchanged.
 - `interop/octa-reconcile/`: two proposed cross-spec vectors, for a decision in a gateway
   journal with and without a matching witness record.
 
 ### Changed
 
 - CI installs the `reference` extra in place of a separate package list.
+- `examples/python-verify.py` read a revocation entry without `http_status` as an answer
+  with status 200, so `{"revoked": false}` and `{}` passed step 8 with no lookup recorded.
+  Such an entry now rejects with `revocation_status_indeterminate`, like a missing one, for
+  the presented AAE and for ancestors. `revoked: true` without `http_status` still rejects
+  as revoked, as vector 11 expects (#45).
 - Vectors 01 to 19, 24 and 25, the enforce and resume vectors, and their expected results
   are unchanged.
 
@@ -90,6 +111,7 @@ described under "Release history" in [README.md](README.md#versioning).
 The missing `jcs` declaration and the R07 / R08 pair were reported by Xinghua Zhao
 (SynomosAI) on
 [public-agentprotocol](https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0041.html).
+Xinghua Zhao also reported both Windows defects and fixed them in #36 and #37.
 
 ## 1.9.0
 

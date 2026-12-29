@@ -93,11 +93,11 @@ def main() -> None:
             "note": "TEST ONLY — public/private keypair committed for reproducible vectors. DO NOT USE IN PRODUCTION.",
             "jwk": jwk,
         }
-        with open(os.path.join(TESTKEYS, key_file), "w") as fh:
+        with open(os.path.join(TESTKEYS, key_file), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(key_obj, fh, indent=2)
             fh.write("\n")
 
-        with open(os.path.join(DIDDOCS, doc_file), "w") as fh:
+        with open(os.path.join(DIDDOCS, doc_file), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(did_document(did, jwk_pub), fh, indent=2)
             fh.write("\n")
         print(f"wrote {key_file} + did-documents/{doc_file} for {did}")

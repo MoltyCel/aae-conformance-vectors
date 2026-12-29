@@ -75,6 +75,7 @@ jobs:
         run: |
           python3 tools/check_integer_fixtures.py
           python3 tools/check_revocation_fixtures.py
+          python3 tools/check_revocation_fixtures.py --strict
           python3 tools/check_integer_fixtures.py --write
           python3 tools/check_revocation_fixtures.py --write
           if [ -n "$(git status --porcelain -- fixtures/)" ]; then
