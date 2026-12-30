@@ -176,18 +176,19 @@ the draft directly.
 | 1 signature + signing authority | Partial | EdDSA-only allowlist, strict `kid` validation, exact-signed-bytes, signing DID equals issuer. Resolves `did:moltrust` only (`did:web` deferred), and the `kid` has to name the key in force. For a delegated AAE, signing-authority case (a) is checked in step 9; case (b) is rejected, as -03 §5 step 9 requires of a relying party that does not understand that mechanism. |
 | 2 payload / schema / cty | Full | `cty` must be `aae+json`; required members and duplicate-key rejection enforced. |
 | 3 temporal | Full | `not_before` / `not_after` with a clock-skew tolerance. |
-| 4 subject binding | Full at submit, not repeated at evaluate | `POST /vc/aae/challenge` issues a nonce that is bound to `aud` and the AAE id and expires after 300 seconds. `submit` requires the signed response: a compact JWS with exactly `nonce`, `aud`, `iat` and `aae_id`, signed by the key of `credentialSubject.id`, each nonce accepted once. `evaluate` works on the stored envelope and runs no challenge: the caller authenticates with an API key or a request signature, `action_context.agent_did` has to be the caller's DID, and a nonce chosen by the client, unique per `agent_did`, stops replays. |
+| 4 subject binding | Full at submit, not repeated at evaluate | `POST /vc/aae/challenge` issues a nonce that is bound to `aud` and the AAE id and expires after 300 seconds. `submit` requires the signed response: a compact JWS with exactly `nonce`, `aud`, `iat` and `aae_id`, signed by the key of `credentialSubject.id`, each nonce accepted once. `evaluate` works on the stored envelope and runs no challenge: the caller authenticates with an API key or a request signature, `action_context.agent_did` has to be the caller's DID and equal to `credentialSubject.id` of the envelope, octet for octet, and a nonce chosen by the client, unique per `agent_did`, stops replays. |
 | 5 single-use | Full | Check-and-record keyed by id, serialized with an advisory transaction lock. |
-| 6 action check | Gap | `evaluate` does not enforce action-membership against `mandate.actions`. |
+| 6 action check | Full for actions, grants rejected at evaluate | `evaluate` requires `action_context.action` (422 without it) and denies an action that is not a member of `mandate.actions`, compared exactly. It does not evaluate grants: a mandate with a `grants` member is denied, also next to `actions` (§2.2.1), and so is one with neither member. `POST /enforce/check` evaluates grants. |
 | 7 constraints | Full | `required`-default-true taxonomy, currency match, integer-minor-unit hardening, exact-domain match, windowed rate limit, unknown-required rejection. |
 | 8 revocation | Full | `revocation_check` is queried over HTTPS at every evaluation; anything but a readable `revoked: false` for the same id is a reject. |
 | 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). The `revocation_check` of every ancestor on the path is queried at submit and again at every evaluation; an ancestor that is revoked, or whose status cannot be determined, rejects the chain. A delegated envelope stored without a record of its ancestors is denied. Not implemented: retrieval over `delegator_aae_uri`. |
 
 Summary: steps 2, 3, 5, 7, 8 align fully; step 4 aligns at `submit` and is not repeated at
-`evaluate`; step 9 aligns for chains supplied inline; step 1 aligns for `did:moltrust`
-issuers; step 6 is a gap. Running the public vectors directly is additionally blocked because this
-component resolves only `did:moltrust` issuers registered in its `agents` table,
-whereas the vectors use `did:web` test issuers.
+`evaluate`; step 6 aligns for `mandate.actions`, an AAE with grants is rejected at `evaluate`;
+step 9 aligns for chains supplied inline; step 1 aligns for `did:moltrust` issuers.
+Running the public vectors directly is additionally blocked because this component
+resolves only `did:moltrust` issuers registered in its `agents` table, whereas the
+vectors use `did:web` test issuers.
 
 ### moltguard TypeScript evaluator (`@moltrust/aae` v1.0.0)
 
@@ -206,7 +207,7 @@ separate work item, out of scope for vector set v1.0.0:
 - `did:web` resolution in the acceptance gate (step 1).
 - Delegated signing-authority case (b) (step 1): rejected today; accepting it is deferred in
   -03 §5.2.
-- Action-membership enforcement (step 6).
+- Action-membership enforcement (step 6): done at `evaluate`, see the step-6 row above.
 - Server-minted-nonce challenge-response for subject binding (step 4): done at `submit`, see
   the step-4 row above; `evaluate` does not repeat it.
 - Delegation chain verification (step 9): done for inline ancestors, see the step-9
