@@ -3,6 +3,16 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
+## Unreleased
+
+### Fixed
+
+- `interop/octa-reconcile/build_fixture.py` names the encoding and the line ending when it
+  writes, so `tools/check_octa_reconcile.py` passes in a Windows clone made with
+  `core.autocrlf=false`. Before, the rebuilt `.jsonl` files had CRLF line ends and the check
+  exited 1. The vectors and their SHA-256 pins are unchanged. A Windows clone with
+  `core.autocrlf=true` still fails the pins.
+
 ## 1.12.0
 
 ### Fixed
