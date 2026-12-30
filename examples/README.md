@@ -18,7 +18,7 @@ pip install cryptography
 python3 python-verify.py
 ```
 
-Expected output ends with `25/25 vectors passed` and a zero exit code.
+Expected output ends with `29/29 vectors passed` and a zero exit code.
 
 ## What it does and does not do
 

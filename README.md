@@ -7,7 +7,7 @@ Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft.
 Every vector that tests the draft names this revision and the section it tests in
 `section_ref`:
 
-- native, `vectors/` (25, the delegation and revocation cases among them)
+- native, `vectors/` (29, the delegation and revocation cases among them)
 - composition, `interop/psea/vectors/` (6), together with draft-yossif-psea-02
 - enforce, `vectors/enforce/` (26)
 - resume, `vectors/resume/` (42): the resume schedules of arXiv:2610.31916v1
@@ -30,7 +30,7 @@ Each vector specifies an input AAE (a signed JWS in compact serialization) and
 the expected verifier result, with a reference to the section of the draft that
 governs the case.
 
-Coverage of the 25 vectors:
+Coverage of the 29 vectors:
 
 | # | Vector | Result | Step | Mode | Draft section |
 |---|--------|--------|------|------|---------------|
@@ -53,6 +53,10 @@ Coverage of the 25 vectors:
 | 17 | Delegation chain without its root | REJECT | 9 | structural | §3, §5 step 9 |
 | 18 | Two delegated AAEs naming each other as parent | REJECT | 9 | structural | §5 step 9 |
 | 19 | Delegated AAE naming itself as parent | REJECT | 9 | structural | §5 step 9 |
+| 20 | Delegation changes an unrecognized constraint | REJECT | 9 | structural | §3, §5 step 9 |
+| 21 | Delegation relaxes a rate_limit | REJECT | 9 | structural | §3, §5 step 9 |
+| 22 | Delegation downgrades a required constraint | REJECT | 9 | structural | §3, §5 step 9 |
+| 23 | Unrecognized constraint changed on an intermediate link | REJECT | 9 | structural | §3, §5 step 9 |
 | 24 | Delegated AAE without not_after | REJECT | 2 | structural | §2.4, §3, §5 step 2 |
 | 25 | Ancestor AAE without not_after | REJECT | 9 | structural | §2.4, §5 steps 2 and 9 |
 | 26 | Revoked AAE, single use not consumed | REJECT | 8 | runtime | §2.4, §5 step 8, §5.2 (deferred) |
@@ -96,7 +100,7 @@ Three cases relate this set to the Accountable Agents Framework (AAF):
 3. For each vector, compare your verifier's output against the `expected` field:
    `result` (ACCEPT or REJECT) and, for rejections, the `verification_step` at
    which the algorithm stops.
-4. To claim conformance against draft-kroehl-agentic-trust-aae-03, all 25
+4. To claim conformance against draft-kroehl-agentic-trust-aae-03, all 29
    vectors must match. [What you may claim](docs/TESTING-YOUR-IMPLEMENTATION.md#7-what-you-may-claim)
    states the limits of that claim.
 
@@ -110,7 +114,7 @@ vectors pass.
 $ python3 examples/python-verify.py
 PASS  01-valid-root-aae.json                     ACCEPT @ step 7
 ...
-25/25 vectors passed
+29/29 vectors passed
 ```
 
 Requirements: Python 3.9+ and the `cryptography` package
@@ -134,7 +138,7 @@ covers writing the adapter (skeletons in Python and JavaScript under
 digest from the input, and which conformance claim a result supports. The wire format is
 [docs/RUNNER-PROTOCOL.md](docs/RUNNER-PROTOCOL.md). CI runs both runners against
 [`adapters/python-reference/`](adapters/python-reference/), the reference verifiers behind
-the protocol, and requires 93/93 from each.
+the protocol, and requires 97/97 from each.
 
 ## Resume scenarios
 
@@ -172,7 +176,7 @@ rather than one widened one:
 
 | Schema | Governs | Input | Answers |
 |---|---|---|---|
-| [`vector-schema.json`](schema/vector-schema.json) | the 25 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
+| [`vector-schema.json`](schema/vector-schema.json) | the 29 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
 | [`enforce-vector-schema.json`](schema/enforce-vector-schema.json) | `vectors/enforce/` | a mandate plus a transaction, or a record plus an authority proof | PERMIT / DENY / PENDING, or RATIFIED / REJECTED, with a recomputable core digest |
 | [`interop-composition-vector-schema.json`](schema/interop-composition-vector-schema.json) | `interop/*/vectors/` | one AAE plus one artifact from another profile | eight staged rows |
 
@@ -389,7 +393,7 @@ Since 1.11.0 all families cite one draft revision, the one pinned at the top of 
 
 | Family | Count | Built against | Cites since 1.11.0 |
 |---|---|---|---|
-| native, `vectors/` | 25 | -00, vectors 27 to 29 -03 | -03 |
+| native, `vectors/` | 29 | -00, vectors 27 to 29 -03 | -03 |
 | composition, `interop/psea/vectors/` | 6 | -00 and draft-yossif-psea-02 | -03 and draft-yossif-psea-02 |
 | enforce, `vectors/enforce/` | 26 | -02, enforce kernel 3.0 | -03, enforce kernel 3.0 |
 | resume, `vectors/resume/` | 42 | -02 (39 native requests, 3 enforce kernel 3.0) | -03 |
@@ -439,8 +443,9 @@ fixture classes `integer-encoding-v1` and `revocation-report-without-lookup-v1`.
 existing vector and no expected result changed. v1.11.0 moves every `section_ref` to -03 and
 adds `tools/check_section_refs.py`. No input and no expected result changed. v1.12.0 makes
 the native reference verifier reject an AAE that carries grants, adds native vectors 27 to
-29, and moves the three R03 resume vectors from ACCEPT at step 8 to ACCEPT at step 7. See
-[CHANGELOG.md](CHANGELOG.md).
+29, and moves the three R03 resume vectors from ACCEPT at step 8 to ACCEPT at step 7.
+Unreleased (#17): four native vectors, 20 to 23, for §3 rules the reference verifier did not
+enforce at step 9. See [CHANGELOG.md](CHANGELOG.md).
 
 *(This section read "1.1.0" until v1.3.0 while the v1.2.0 tag already existed. The line was
 not bumped when the composition suite landed; it is correct from here on. The title carried
