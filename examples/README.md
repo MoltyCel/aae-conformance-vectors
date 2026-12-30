@@ -18,7 +18,7 @@ pip install cryptography
 python3 python-verify.py
 ```
 
-Expected output ends with `22/22 vectors passed` and a zero exit code.
+Expected output ends with `25/25 vectors passed` and a zero exit code.
 
 ## What it does and does not do
 
@@ -27,7 +27,8 @@ offline from `../testkeys/did-documents/`. It implements the signing-authority
 rule, schema and `cty` checks, temporal validity, single-use, action membership,
 constraint evaluation including the `required`-default-true taxonomy, revocation
 fail-closed handling, and delegation-chain verification with monotonicity, depth
-limits, and cycle detection. It does not evaluate grants (Section 2.2.1), see
+limits, and cycle detection. It does not evaluate grants and rejects every AAE that
+carries them, as Section 2.2.1 requires, see
 [docs/CONFORMANCE.md](../docs/CONFORMANCE.md#reference-implementation).
 
 It does not open network connections, run a live subject-binding challenge, or

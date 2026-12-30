@@ -33,19 +33,19 @@ function run(impl, ...args) {
 
 const summary = (out) => out.trim().split("\n").at(-1);
 
-test("reference adapter passes all 90", () => {
+test("reference adapter passes all 93", () => {
   const report = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aae-")), "report.json");
   const { code, out } = run(REFERENCE, "--json", report);
   assert.equal(code, 0, out);
-  assert.equal(summary(out), "90/90 passed");
-  assert.match(out, /^native {3}22\/22 passed$/m);
+  assert.equal(summary(out), "93/93 passed");
+  assert.match(out, /^native {3}25\/25 passed$/m);
   assert.match(out, /^enforce {2}26\/26 passed$/m);
   assert.match(out, /^resume {3}42\/42 passed$/m);
   const data = JSON.parse(fs.readFileSync(report, "utf8"));
   assert.equal(data.ok, true);
   assert.equal(data.runner, "typescript");
   assert.deepEqual(data.families, {
-    native: { passed: 22, total: 22 }, enforce: { passed: 26, total: 26 },
+    native: { passed: 25, total: 25 }, enforce: { passed: 26, total: 26 },
     resume: { passed: 42, total: 42 },
   });
 });
@@ -53,7 +53,7 @@ test("reference adapter passes all 90", () => {
 test("wrong answers fail every vector with exit 1", () => {
   const { code, out } = run(faulty("wrong-result"));
   assert.equal(code, 1);
-  assert.equal(summary(out), "0/90 passed");
+  assert.equal(summary(out), "0/93 passed");
   assert.ok(out.includes('result "REJECT", expected "ACCEPT"'));
   assert.ok(out.includes('verdict "DENY", expected "PERMIT"'));
 });
@@ -144,7 +144,7 @@ test("unterminated quote is a usage error", () => {
 test("the JS skeleton fails cleanly", () => {
   const { code, out } = run(`${q(process.execPath)} ${q(SKELETON_JS)}`);
   assert.equal(code, 1);
-  assert.equal(summary(out), "0/90 passed");
+  assert.equal(summary(out), "0/93 passed");
   assert.ok(out.includes("implementation returned an error: not implemented"));
   assert.ok(!out.includes("exited with status"));
 });

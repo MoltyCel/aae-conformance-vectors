@@ -1,4 +1,4 @@
-# AAE Conformance Vectors v1.11.0
+# AAE Conformance Vectors v1.12.0
 
 Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft.
 
@@ -7,7 +7,7 @@ Test vectors for the Agent Authorization Envelope (AAE) Internet-Draft.
 Every vector that tests the draft names this revision and the section it tests in
 `section_ref`:
 
-- native, `vectors/` (22, the delegation and revocation cases among them)
+- native, `vectors/` (25, the delegation and revocation cases among them)
 - composition, `interop/psea/vectors/` (6), together with draft-yossif-psea-02
 - enforce, `vectors/enforce/` (26)
 - resume, `vectors/resume/` (42): the resume schedules of arXiv:2610.31916v1
@@ -30,7 +30,7 @@ Each vector specifies an input AAE (a signed JWS in compact serialization) and
 the expected verifier result, with a reference to the section of the draft that
 governs the case.
 
-Coverage of the 22 vectors:
+Coverage of the 25 vectors:
 
 | # | Vector | Result | Step | Mode | Draft section |
 |---|--------|--------|------|------|---------------|
@@ -56,6 +56,9 @@ Coverage of the 22 vectors:
 | 24 | Delegated AAE without not_after | REJECT | 2 | structural | §2.4, §3, §5 step 2 |
 | 25 | Ancestor AAE without not_after | REJECT | 9 | structural | §2.4, §5 steps 2 and 9 |
 | 26 | Revoked AAE, single use not consumed | REJECT | 8 | runtime | §2.4, §5 step 8, §5.2 (deferred) |
+| 27 | Grant forbids an action that `actions` lists | REJECT | 6 | structural | §2.2.1, §2.2.3, §5 step 6 |
+| 28 | Delegated AAE drops its parent's grants | REJECT | 9 | structural | §3, §5 step 9 |
+| 29 | Parent status cannot be determined | REJECT | 9 | runtime | §2.4, §5 step 9, §5.2 (deferred), §7.5 |
 
 See [docs/CONFORMANCE.md](docs/CONFORMANCE.md) for the full vector-to-section
 mapping and the rationale per case.
@@ -66,8 +69,10 @@ mapping and the rationale per case.
 rejects every AAE carrying `revocation_check` fail-closed at step 8. Eight vectors stop at
 step 8 with a status supplied in their context: native 04 and 26, and resume R02 and R06 (P1
 to P3 each). All of them expect REJECT, so a verifier that evaluates the supplied status and
-one that rejects fail-closed under §5.2 give the same results. No vector expects ACCEPT for an
-AAE carrying `revocation_check`; `tests/test_deferred_revocation.py` checks this.
+one that rejects fail-closed under §5.2 give the same results. Native 29 stops at step 9,
+because the undetermined status is the parent's; both verifiers reject there too. No vector
+expects ACCEPT for an AAE carrying `revocation_check`; `tests/test_deferred_revocation.py`
+checks this for the presented AAE.
 
 The consequence of a revocation the relying party already knows is not deferred (§7.5);
 vector 11 tests it.
@@ -79,7 +84,7 @@ Three cases relate this set to the Accountable Agents Framework (AAF):
 | Case | Vector | Expected |
 |---|---|---|
 | The parent grant is known to be revoked | `aae-vector-11` | REJECT at step 9 |
-| The status of the parent cannot be determined | missing, no vector covers it | |
+| The status of the parent cannot be determined | `aae-vector-29` | REJECT at step 9 |
 | Valid chain, action within its scope | `aae-vector-06` | ACCEPT at step 9 |
 
 `aae-vector-04` has an undetermined status too, but on the presented AAE, which has no parent.
@@ -91,7 +96,7 @@ Three cases relate this set to the Accountable Agents Framework (AAF):
 3. For each vector, compare your verifier's output against the `expected` field:
    `result` (ACCEPT or REJECT) and, for rejections, the `verification_step` at
    which the algorithm stops.
-4. To claim conformance against draft-kroehl-agentic-trust-aae-03, all 22
+4. To claim conformance against draft-kroehl-agentic-trust-aae-03, all 25
    vectors must match. [What you may claim](docs/TESTING-YOUR-IMPLEMENTATION.md#7-what-you-may-claim)
    states the limits of that claim.
 
@@ -105,7 +110,7 @@ vectors pass.
 $ python3 examples/python-verify.py
 PASS  01-valid-root-aae.json                     ACCEPT @ step 7
 ...
-22/22 vectors passed
+25/25 vectors passed
 ```
 
 Requirements: Python 3.9+ and the `cryptography` package
@@ -129,7 +134,7 @@ covers writing the adapter (skeletons in Python and JavaScript under
 digest from the input, and which conformance claim a result supports. The wire format is
 [docs/RUNNER-PROTOCOL.md](docs/RUNNER-PROTOCOL.md). CI runs both runners against
 [`adapters/python-reference/`](adapters/python-reference/), the reference verifiers behind
-the protocol, and requires 90/90 from each.
+the protocol, and requires 93/93 from each.
 
 ## Resume scenarios
 
@@ -167,7 +172,7 @@ rather than one widened one:
 
 | Schema | Governs | Input | Answers |
 |---|---|---|---|
-| [`vector-schema.json`](schema/vector-schema.json) | the 22 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
+| [`vector-schema.json`](schema/vector-schema.json) | the 25 native vectors in `vectors/` | one JWS plus context | ACCEPT / REJECT at a numbered §5 step |
 | [`enforce-vector-schema.json`](schema/enforce-vector-schema.json) | `vectors/enforce/` | a mandate plus a transaction, or a record plus an authority proof | PERMIT / DENY / PENDING, or RATIFIED / REJECTED, with a recomputable core digest |
 | [`interop-composition-vector-schema.json`](schema/interop-composition-vector-schema.json) | `interop/*/vectors/` | one AAE plus one artifact from another profile | eight staged rows |
 
@@ -231,7 +236,7 @@ production.
   depth, cycle). A verifier reaches the correct verdict from the documents alone.
 - **runtime** — the verdict requires live external state the documents do not
   carry: the clock for the §2.4 validity window (`02`, `03`), a revocation lookup
-  (`04`, and `11` for an ancestor), or single-use consumed-id tracking (`05`).
+  (`04` and `26`, and `11` and `29` for an ancestor), or single-use consumed-id tracking (`05`).
 
 The line is sharp where it matters: `06` and `11` both stop at step 9, but `06`
 is `structural` (chain shape) and `11` is `runtime` (ancestor revocation lookup).
@@ -374,7 +379,7 @@ rebuilds and re-signs every vector from the keys.
 
 ## Versioning
 
-Vector set version: **1.11.0**.
+Vector set version: **1.12.0**.
 
 Runner version: **1.1.0**, protocol `aae-conformance-runner/1`. The runners and their
 protocol are versioned on their own: a runner release changes no vector, and a vector
@@ -384,7 +389,7 @@ Since 1.11.0 all families cite one draft revision, the one pinned at the top of 
 
 | Family | Count | Built against | Cites since 1.11.0 |
 |---|---|---|---|
-| native, `vectors/` | 22 | -00 | -03 |
+| native, `vectors/` | 25 | -00, vectors 27 to 29 -03 | -03 |
 | composition, `interop/psea/vectors/` | 6 | -00 and draft-yossif-psea-02 | -03 and draft-yossif-psea-02 |
 | enforce, `vectors/enforce/` | 26 | -02, enforce kernel 3.0 | -03, enforce kernel 3.0 |
 | resume, `vectors/resume/` | 42 | -02 (39 native requests, 3 enforce kernel 3.0) | -03 |
@@ -432,7 +437,9 @@ an AAE without `not_before` or `not_after` and adds native vectors 24 and 25. v1
 native vector 26, the `reference` extra for the packages of the reference adapter, and the
 fixture classes `integer-encoding-v1` and `revocation-report-without-lookup-v1`. No
 existing vector and no expected result changed. v1.11.0 moves every `section_ref` to -03 and
-adds `tools/check_section_refs.py`. No input and no expected result changed. See
+adds `tools/check_section_refs.py`. No input and no expected result changed. v1.12.0 makes
+the native reference verifier reject an AAE that carries grants, adds native vectors 27 to
+29, and moves the three R03 resume vectors from ACCEPT at step 8 to ACCEPT at step 7. See
 [CHANGELOG.md](CHANGELOG.md).
 
 *(This section read "1.1.0" until v1.3.0 while the v1.2.0 tag already existed. The line was
