@@ -114,6 +114,15 @@ def test_native_family_catches_a_verifier_that_ignores_revoked():
     assert code == 1
 
 
+def test_native_family_catches_a_verifier_that_passes_an_unknown_parent_status():
+    # The adapter rejects a parent known to be revoked (vector 11) and accepts one whose
+    # status cannot be determined. Only vector 29 sees that.
+    code, out, _ = run(faulty("ancestor-unknown-passes"), "--family", "native")
+    failed = [line.split()[2] for line in out.splitlines() if line.startswith("FAIL")]
+    assert failed == ["29-delegation-parent-status-unknown.json"], out
+    assert code == 1
+
+
 def test_resume_family_catches_a_verifier_that_ignores_revoked():
     # R07 and R08 both stop at step 5, so they pass. R02 and R06 reach step 8 and fail.
     code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "resume")

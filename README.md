@@ -63,17 +63,14 @@ mapping and the rationale per case.
 ### Vectors that rest on the deferred revocation lookup
 
 -03 §5.2 defers the lookup of a revocation status: a relying party that cannot perform it
-rejects every AAE carrying `revocation_check` fail-closed at step 8. Eleven vectors stop at
-step 8 with a status supplied in their context.
+rejects every AAE carrying `revocation_check` fail-closed at step 8. Eight vectors stop at
+step 8 with a status supplied in their context: native 04 and 26, and resume R02 and R06 (P1
+to P3 each). All of them expect REJECT, so a verifier that evaluates the supplied status and
+one that rejects fail-closed under §5.2 give the same results. No vector expects ACCEPT for an
+AAE carrying `revocation_check`; `tests/test_deferred_revocation.py` checks this.
 
-| Vectors | Expected | Verifier that evaluates the supplied status | Verifier that rejects fail-closed under §5.2 |
-|---|---|---|---|
-| native 04, 26; resume R02, R06 (P1 to P3 each) | REJECT at step 8 | same result | same result |
-| resume R03 (P1 to P3) | ACCEPT at step 8 | same result | REJECT at step 8, a result §5.2 allows |
-
-A verifier that implements the §5.2 rejection reports R03 as three known differences. The
-consequence of a revocation the relying party already knows is not deferred (§7.5); vector 11
-tests it.
+The consequence of a revocation the relying party already knows is not deferred (§7.5);
+vector 11 tests it.
 
 ### Coverage of three delegation cases
 

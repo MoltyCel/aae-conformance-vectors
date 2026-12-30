@@ -122,7 +122,7 @@ The reference adapter, through the Python runner:
     ...
     PASS  enforce  24-a-permit-is-not-ratifiable-caller-error.json            caller error
     ...
-    PASS  resume   R03-P1-initial-policy-epoch.json                           ACCEPT @ step 8
+    PASS  resume   R03-P1-initial-policy-epoch.json                           ACCEPT @ step 7
     ...
 
     native   22/22 passed
@@ -259,8 +259,7 @@ reproduced:
 > (draft-kroehl-agentic-trust-aae-03), runner 1.1.0, protocol aae-conformance-runner/1.
 
 A verifier that rejects every AAE carrying `revocation_check` fail-closed, as -03 Section 5.2
-requires where the lookup cannot be performed, answers the three R03 resume vectors with
-REJECT at step 8 and reaches 39/42. Report it as that count and name the reason; the
+requires where the lookup cannot be performed, can pass every vector of this set; the
 [README](../README.md#vectors-that-rest-on-the-deferred-revocation-lookup) lists the vectors
 concerned.
 

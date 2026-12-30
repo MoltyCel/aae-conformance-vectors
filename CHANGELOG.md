@@ -3,6 +3,23 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
+## Unreleased
+
+### Changed
+
+- The three R03 resume vectors carry no `revocation_check` and expect ACCEPT at step 7,
+  before at step 8. -03 §7.5 has a conforming implementation reject an AAE carrying that
+  member while the lookup is deferred, so the former vectors failed such a verifier
+  (resume 39/42). The row tests a policy change after issuance and does not depend on the
+  member. The signed AAE, the context, `expected.verification_step`, `section_ref` and
+  `rationale` change in these three files. ACCEPT after a recorded lookup stays covered by
+  case C02 of `fixtures/revocation-report-without-lookup-v1`.
+
+### Added
+
+- `tests/test_deferred_revocation.py` runs a verifier that rejects every AAE carrying
+  `revocation_check` against all native requests and fails when one of them expects more.
+
 ## 1.11.0
 
 ### Changed

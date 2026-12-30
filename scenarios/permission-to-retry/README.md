@@ -73,7 +73,10 @@ To lay one over the other, every cell uses the same mapping:
      (§2.2.1, §2.5.1);
    - `validity.single_use` = `true` (§2.4), as the closest -02 member to a one-effect
      allowance;
-   - `validity.not_after` set; `validity.revocation_check` present (§2.4).
+   - `validity.not_after` set; `validity.revocation_check` present (§2.4), except in the R03
+     vectors. They expect ACCEPT, and -03 §7.5 has a conforming implementation reject an
+     envelope carrying `revocation_check` while the lookup is deferred. No cell depends on
+     the member in R03: the issuer does not revoke there.
 3. **Replacement worker.** The replacement is another node of the same relying party. §2.4
    requires single-use state to be "shared across all nodes that can accept the AAE".
 4. **Revocation.** Where a schedule revokes authority, the relying party learns it from the
