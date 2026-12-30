@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-25",
   "name": "Chain link pointing elsewhere — caller error",
   "description": "prev_core_digest is well formed but names a record other than the one ratified.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §6.2, §6.4 (caller error)",
   "kernel": "ratify",
   "kernel_version": "3.0",
   "domain_tags": {

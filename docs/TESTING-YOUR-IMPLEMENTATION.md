@@ -4,15 +4,14 @@ This guide connects your own AAE implementation to the vectors and runs it. You 
 small adapter that turns a request from the runner into a call into your code; a runner
 sends every vector through it and tells you which ones pass.
 
-- 26 native vectors, `vectors/*.json`: the Section 5 nine-step verification of a signed
-  AAE, built against
-  [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
+- 29 native vectors, `vectors/*.json`: the Section 5 nine-step verification of a signed
+  AAE under
+  [draft-kroehl-agentic-trust-aae-03](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/).
 - 26 enforce vectors, `vectors/enforce/*.json`: the enforce kernel (grants, constraint
-  language, verdicts, ratification) with a recomputable core digest, built against
-  [draft-kroehl-agentic-trust-aae-02](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/02/),
-  enforce kernel 3.0.
+  language, verdicts, ratification) with a recomputable core digest, under the same
+  revision, enforce kernel 3.0.
 - 42 resume vectors, `vectors/resume/*.json`: the 14 resume schedules of arXiv:2610.31916v1
-  under three provider profiles, each the presentation draft -02 decides for that cell
+  under three provider profiles, each the presentation the draft decides for that cell
   (see [the scenario matrix](../scenarios/permission-to-retry/README.md)). 39 are native
   requests, the three R05 cells are `enforce_check` requests; your adapter answers them
   exactly as it answers the other two families.
@@ -82,7 +81,7 @@ first run shows every vector as failed with that message. That confirms the wiri
 A complete adapter, the one CI runs, is
 [`adapters/python-reference/adapter.py`](../adapters/python-reference/adapter.py). It puts
 the two reference verifiers (`examples/python-verify.py`, `examples/enforce-verify.py`)
-behind the protocol and passes all 94. The runner needs no packages, this adapter needs
+behind the protocol and passes all 97. The runner needs no packages, this adapter needs
 `cryptography` and `jcs`. To run it, from the repository root:
 
     pip install cryptography jcs==0.3.0
@@ -123,13 +122,13 @@ The reference adapter, through the Python runner:
     ...
     PASS  enforce  24-a-permit-is-not-ratifiable-caller-error.json            caller error
     ...
-    PASS  resume   R03-P1-initial-policy-epoch.json                           ACCEPT @ step 8
+    PASS  resume   R03-P1-initial-policy-epoch.json                           ACCEPT @ step 7
     ...
 
-    native   26/26 passed
+    native   29/29 passed
     enforce  26/26 passed
     resume   42/42 passed
-    94/94 passed
+    97/97 passed
 
 A failing vector lists every mismatch under it:
 
@@ -196,7 +195,7 @@ def digest(tag: str, value) -> str:
 
 `core_digest = digest("aae:enforce-core:v1", core)`.
 
-**Verdict and trace** (draft -02 Sections 2.2.1 to 2.2.3, 2.5, 6.1). In this order, and
+**Verdict and trace** (draft -03 Sections 2.2.1 to 2.2.3, 2.5, 6.1). In this order, and
 the first rule that decides ends the evaluation:
 
 1. The mandate must be structurally valid (non-empty `grants`, each with a well-formed
@@ -214,12 +213,12 @@ the first rule that decides ends the evaluation:
    passes: DENY.
 
 Each check appends one trace entry. The exact entries (predicate names, and what goes in
-`value` and `bound`) are those of the reference kernel in
+`value` and `bound`) are fixed member by member in draft -03 Section 2.5.2 and implemented in
 [`examples/enforce-verify.py`](../examples/enforce-verify.py), `enforce_check()`; since
 the trace is inside the digest, an implementation has to produce the same entries.
 `tools/explain_enforce.py` prints them for any vector.
 
-**`ratify` core** (draft -02 Sections 6.3, 6.4). First the guards, each of which refuses
+**`ratify` core** (draft -03 Sections 6.3, 6.4). First the guards, each of which refuses
 with a caller error and produces no record: `decision` is `APPROVED` or `DISAPPROVED`;
 `prior_record.core_digest` equals `digest("aae:enforce-core:v1", prior_record.core)`; the
 prior verdict is DENY or PENDING (a PERMIT is not ratifiable); a given `prev_core_digest`
@@ -244,21 +243,25 @@ four-line function above.
 
 ## 7. What you may claim
 
-A conformance claim is per family and per revision, because the families track different
-revisions of the draft:
+A conformance claim is per family and names the draft revision the vectors cite:
 
 | You pass | You may state |
 |---|---|
-| native 26/26 | conforms to the Section 5 verification algorithm of draft-kroehl-agentic-trust-aae-00, as tested by the native vectors |
-| enforce 26/26 | conforms to the enforce kernel of draft-kroehl-agentic-trust-aae-02 (kernel 3.0), as tested by the enforce vectors |
-| resume 42/42 | decides the admission and repeat-dispatch presentations of the 14 resume schedules as draft-kroehl-agentic-trust-aae-02 does; it says nothing about the history outcome, which -02 leaves unspecified in 30 of the 42 cells |
+| native 29/29 | conforms to the Section 5 verification algorithm of draft-kroehl-agentic-trust-aae-03 for AAEs that authorize through `mandate.actions`, as tested by the native vectors |
+| enforce 26/26 | conforms to the enforce kernel of draft-kroehl-agentic-trust-aae-03 (kernel 3.0), as tested by the enforce vectors; name the commit of the vectors you ran, as -03 Section 10 requires |
+| resume 42/42 | decides the admission and repeat-dispatch presentations of the 14 resume schedules as draft-kroehl-agentic-trust-aae-03 does; it says nothing about the history outcome, which the draft leaves unspecified in 30 of the 42 cells |
 
 Fewer than all vectors of a family is not a conformance claim for that family; report the
-count instead ("passes 17 of 26 native vectors"). Name what you ran, so the claim can be
+count instead ("passes 17 of 29 native vectors"). Name what you ran, so the claim can be
 reproduced:
 
-> Passes all 26 native AAE conformance vectors on the unreleased branch for #17
-> (draft-kroehl-agentic-trust-aae-00), runner 1.1.0, protocol aae-conformance-runner/1.
+> Passes the AAE conformance vectors on the unreleased branch for #17, native family 29/29
+> (draft-kroehl-agentic-trust-aae-03), runner 1.1.0, protocol aae-conformance-runner/1.
+
+A verifier that rejects every AAE carrying `revocation_check` fail-closed, as -03 Section 5.2
+requires where the lookup cannot be performed, can pass every vector of this set; the
+[README](../README.md#vectors-that-rest-on-the-deferred-revocation-lookup) lists the vectors
+concerned.
 
 Keep the limits in view. The native vectors fix the subject-binding outcome, the
 revocation responses and the consumed-id set through `context`, so passing them shows

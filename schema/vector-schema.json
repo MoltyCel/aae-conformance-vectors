@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MoltyCel/aae-conformance-vectors/schema/vector-schema.json",
   "title": "AAE Conformance Vector",
-  "description": "Schema for a single AAE conformance test vector (draft-kroehl-agentic-trust-aae-00).",
+  "description": "Schema for a single AAE conformance test vector (draft-kroehl-agentic-trust-aae-03).",
   "type": "object",
   "required": ["id", "name", "description", "section_ref", "verification_mode", "input", "expected", "rationale"],
   "additionalProperties": false,

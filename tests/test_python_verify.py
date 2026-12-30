@@ -1,8 +1,8 @@
 """Input-hardening tests for the reference verifier, examples/python-verify.py.
 
-The verifier implements draft-kroehl-agentic-trust-aae-00. Section numbers below
-are -00 numbers; where -02 differs it is noted. The sections cited here (§2.3,
-§3, §5 steps 7 and 9) carry the same numbers in -02.
+The verifier implements Section 5 of draft-kroehl-agentic-trust-aae-03. The tests
+quote the revision each rule was first tested against, -00 or -02; the sections cited
+here (§2.3, §2.4, §3, §5 steps 2, 7 and 9) carry the same numbers in -03.
 
 Signed inputs are built from the committed TEST keys in testkeys/ with the
 helpers of tools/build_vectors.py, so they are signed exactly as the
@@ -374,14 +374,14 @@ def test_root_aae_accept_names_its_own_issuer():
 # --- #17: three §3 narrowing rules in check_link -----------------------------
 
 @pytest.mark.parametrize("filename, reason", [
-    # -00 §3: where the relying party cannot determine that a delegated
+    # §3: where the relying party cannot determine that a delegated
     # element is equal to or more restrictive, it MUST reject.
     ("20-delegation-unrecognized-differs.json", "delegated_unrecognized_constraint_differs"),
-    # -00 §3: a delegated rate_limit value MUST be <= the parent value.
+    # §3: a delegated rate_limit value MUST be <= the parent value.
     ("21-delegation-rate-limit-relaxation.json", "delegated_constraint_relaxed"),
-    # -00 §3: a required parent constraint MUST NOT be changed to required: false.
+    # §3: a required parent constraint MUST NOT be changed to required: false.
     ("22-delegation-required-downgraded.json", "required_parent_constraint_dropped"),
-    # -00 §5 step 9: monotonicity holds "for each delegation link", so a change
+    # §5 step 9: the child MUST be no broader "across every delegation step", so a change
     # on the middle link of a three-link chain is rejected too.
     ("23-delegation-unrecognized-differs-intermediate.json", "delegated_unrecognized_constraint_differs"),
 ], ids=["unrecognized-differs", "rate-limit-relaxed", "required-downgraded",
@@ -398,7 +398,7 @@ RATE_PT1H = {"value": 10, "window": "PT1H", "required": False}
 
 
 def test_rate_limit_window_mismatch_rejected():
-    """-00 §3: "the delegated rate_limit MUST use the same window value as the
+    """§3: "the delegated rate_limit MUST use the same window value as the
     parent constraint [...] if the windows differ and no such profile applies,
     the delegated AAE MUST be rejected", even when the child value is lower."""
     child_jws, chain = _chain(
@@ -429,7 +429,7 @@ def test_issue17_controls_accept(root_constraints, child_constraints):
 
 # --- `required` on an unrecognized constraint, per link ------------------------
 #
-# -00 §2.3 defines `required` (absent means true), and -00 §3 lets a delegated
+# §2.3 defines `required` (absent means true), and §3 lets a delegated
 # AAE keep or tighten it but never change a required parent constraint to
 # required: false. So only the value of an unrecognized constraint has to match
 # exactly. Changing `required` from false to true is a known tightening.
@@ -483,7 +483,7 @@ def _link_result(child_vc: dict, parent_vc: dict) -> str | None:
 @pytest.mark.parametrize("parent, child, reason", [
     # value equal, required false -> true: a known tightening
     (_resource(False), _resource(True), None),
-    # value equal, required false -> absent (treated as true, -00 §2.3)
+    # value equal, required false -> absent (treated as true, §2.3)
     (_resource(False), _resource(None), None),
     # value equal, required true kept
     (_resource(True), _resource(True), None),
@@ -559,7 +559,7 @@ def _rate(value) -> dict:
 def test_rate_limit_value_must_be_a_finite_number(parent_value, child_value, reason):
     """The upper bound comparison only works on finite numbers. A boolean,
     NaN, an infinity, a string or null cannot be shown to be equal or more
-    restrictive (-00 section 3), so the link rejects."""
+    restrictive (section 3), so the link rejects."""
     vcs, _ = _resource_chain([_resource(False), _resource(False)],
                              extra=[_rate(parent_value), _rate(child_value)])
     assert _link_result(vcs[1], vcs[0]) == reason
@@ -590,8 +590,8 @@ def test_unrecognized_tightening_on_middle_link_passes_every_link():
     [_resource(False), _resource(False), _resource(True), _resource(None)],
 ], ids=["leaf-true", "leaf-absent", "middle-then-leaf-true", "middle-then-leaf-absent"])
 def test_unrecognized_required_still_rejected_at_step7(resources):
-    """-00 §2.3 and §5 step 7: an unrecognized constraint that is not marked
-    required: false rejects the presented AAE. After a tightening, -00 §3 makes
+    """§2.3 and §5 step 7: an unrecognized constraint that is not marked
+    required: false rejects the presented AAE. After a tightening, §3 makes
     every later AAE carry the constraint as required, so the presented AAE is
     rejected at step 7 before the chain is walked."""
     _, jws = _resource_chain(resources)
@@ -705,3 +705,73 @@ def test_full_window_chain_still_accepts():
     got = verifier.verify(child_jws, _context(delegation_chain=chain))
     assert got == {"result": "ACCEPT", "verification_step": 9, "rejection_reason": None,
                    "root_issuer": bv.REGISTRY}
+
+
+# --- grants: a verifier that does not evaluate them rejects (-03 §2.2.1, §5 step 9)
+
+FORBID_BOOK = {"action_binding": "sha256:" + "0" * 64, "type_fields": ["verb"],
+               "disposition": "forbid", "constraints": []}
+
+
+def _granting_root(mandate: dict) -> str:
+    """A root AAE whose mandate carries the given members and a purpose."""
+    aae = {
+        "mandate": dict({"purpose": "Business travel booking"}, **mandate),
+        "constraints": {},
+        "validity": dict(FULL_WINDOW),
+    }
+    return bv.sign_jws(bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_001, aae), bv.REGISTRY_KEY)
+
+
+@pytest.mark.parametrize("mandate", [
+    {"actions": ["read"], "grants": [FORBID_BOOK]},
+    {"grants": [FORBID_BOOK]},
+    {"actions": ["read"], "grants": []},
+    {"actions": ["read"], "grants": None},
+    {"actions": ["read"], "grants": "none"},
+    {"actions": ["book"], "grants": [FORBID_BOOK]},
+], ids=["actions-and-grants", "grants-only", "empty-array", "null", "string",
+        "requested-action-not-listed"])
+def test_presented_aae_with_grants_rejected_at_step6(mandate):
+    """-03 §2.2.1: where an AAE carries grants, a relying party that does not evaluate them
+    MUST reject the envelope and MUST NOT fall back to actions. A mandate without actions
+    is not rejected for their absence (§5 step 6), so the reason names the grants."""
+    got = verifier.verify(_granting_root(mandate), _context())
+    assert got == _reject(6, "grants_not_evaluated")
+
+
+def test_mandate_with_neither_member_is_rejected_for_the_action():
+    got = verifier.verify(_granting_root({}), _context())
+    assert got == _reject(6, "action_not_in_mandate")
+
+
+def _depth2_with_grants(node: int) -> tuple[str, list[str]]:
+    """The chain of _honest_depth2() with grants in one ancestor (0 = root, 1 = middle)."""
+    root = bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_A, {
+        "mandate": bv.root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {"max_transaction_value": bv.max_tx(500, "USD")},
+        "validity": dict(FULL_WINDOW),
+    })
+    mid = _delegated(CHILD_ID, bv.AGENT_A, bv.AGENT_B, ROOT_ID, 1, 300)
+    (root, mid)[node]["credentialSubject"]["aae"]["mandate"]["grants"] = [FORBID_BOOK]
+    return _leaf(), [bv.sign_jws(root, bv.REGISTRY_KEY), bv.sign_jws(mid, bv.AGENT_A_KEY)]
+
+
+@pytest.mark.parametrize("node", [0, 1], ids=["root", "middle"])
+def test_ancestor_with_grants_rejected_at_step9(node):
+    """-03 §3: a delegated AAE under a parent whose mandate carries grants MUST carry
+    grants. The presented AAE carries none here, or it would have stopped at step 6, so an
+    ancestor with grants breaks the chain wherever it stands on the path."""
+    leaf, chain = _depth2_with_grants(node)
+    got = verifier.verify(leaf, _context(delegation_chain=chain))
+    assert got == _reject(9, "grants_not_evaluated", f"node {node} carries grants")
+
+
+def test_ancestor_with_grants_off_the_path_is_ignored():
+    leaf, mid, root = _honest_depth2()
+    other = bv.vc(OTHER_ID, bv.REGISTRY, bv.AGENT_A, {
+        "mandate": {"grants": [FORBID_BOOK], "delegation_policy": {"max_depth": 2}},
+        "constraints": {}, "validity": dict(FULL_WINDOW)})
+    got = verifier.verify(leaf, _context(
+        delegation_chain=[root, bv.sign_jws(other, bv.REGISTRY_KEY), mid]))
+    assert got["result"] == "ACCEPT"

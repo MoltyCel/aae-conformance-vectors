@@ -96,7 +96,7 @@ def files():
 
 def mandate() -> dict:
     vec = json.loads((ROOT / "vectors/enforce/15-range-holds-at-the-upper-bound-permit.json")
-                     .read_text())
+                     .read_text(encoding="utf-8"))
     return vec["input"]["mandate"]
 
 
@@ -109,11 +109,15 @@ def compute(cv, ev) -> dict:
     return out
 
 
+def write_json(path: Path, obj, **kwargs) -> None:
+    """Same bytes on every platform: UTF-8 and LF, never the platform defaults."""
+    path.write_bytes((json.dumps(obj, indent=2, **kwargs) + "\n").encode("utf-8"))
+
+
 def write(cv, ev) -> None:
     (FIX / "payload").mkdir(parents=True, exist_ok=True)
     (FIX / "enforce").mkdir(parents=True, exist_ok=True)
-    (FIX / "enforce" / "mandate.json").write_text(
-        json.dumps(mandate(), indent=2, ensure_ascii=False) + "\n")
+    write_json(FIX / "enforce" / "mandate.json", mandate(), ensure_ascii=False)
     for group, cid, raw in files():
         (FIX / group / f"{cid}.json").write_bytes(raw)   # no trailing newline: bytes are pinned
     results = compute(cv, ev)
@@ -124,26 +128,28 @@ def write(cv, ev) -> None:
                    "token": labels[cid][0], "note": labels[cid][1],
                    "expected": results[cid]} for group, cid, _ in files()],
     }
-    (FIX / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
+    write_json(FIX / "expected.json", expected)
     hashes = {f"{g}/{cid}.json": hashlib.sha256((FIX / g / f"{cid}.json").read_bytes()).hexdigest()
               for g, cid, _ in files()}
     hashes["enforce/mandate.json"] = hashlib.sha256(
         (FIX / "enforce" / "mandate.json").read_bytes()).hexdigest()
     hashes["expected.json"] = hashlib.sha256((FIX / "expected.json").read_bytes()).hexdigest()
-    manifest = json.loads((FIX / "manifest.json").read_text()) if (FIX / "manifest.json").exists() else {}
+    manifest = (json.loads((FIX / "manifest.json").read_text(encoding="utf-8"))
+                if (FIX / "manifest.json").exists() else {})
     manifest["sha256"] = dict(sorted(hashes.items()))
-    (FIX / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    write_json(FIX / "manifest.json", manifest, ensure_ascii=False)
 
 
 def check(cv, ev) -> int:
-    manifest = json.loads((FIX / "manifest.json").read_text())
+    manifest = json.loads((FIX / "manifest.json").read_text(encoding="utf-8"))
     fails = 0
     for rel, want in manifest["sha256"].items():
         got = hashlib.sha256((FIX / rel).read_bytes()).hexdigest()
         if got != want:
             print(f"FAIL  {rel}: sha256 {got} != manifest {want}")
             fails += 1
-    expected = {c["id"]: c for c in json.loads((FIX / "expected.json").read_text())["cases"]}
+    recorded = json.loads((FIX / "expected.json").read_text(encoding="utf-8"))
+    expected = {c["id"]: c for c in recorded["cases"]}
     results = compute(cv, ev)
     for group, cid, raw in files():
         case = expected[cid]

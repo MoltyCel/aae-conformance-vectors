@@ -3,8 +3,8 @@
 This document maps each vector to the draft section it exercises and records the
 conformance status of known AAE implementations.
 
-Spec: [draft-kroehl-agentic-trust-aae-00](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/00/).
-The 22 vectors mapped below are built against this published revision.
+Spec: [draft-kroehl-agentic-trust-aae-03](https://datatracker.ietf.org/doc/draft-kroehl-agentic-trust-aae/03/),
+the revision pinned in the [README](../README.md). The 25 vectors mapped below cite it.
 
 ## Verification algorithm (Section 5)
 
@@ -17,7 +17,8 @@ conditional on the presence of `validity.revocation_check` and
 3. Temporal validity (`not_before` / `not_after`)
 4. Subject binding (challenge-response under `credentialSubject.id`)
 5. Single-use check
-6. Action check (requested action in `mandate.actions`)
+6. Action check (requested action in `mandate.actions`, where that member is present; grant
+   evaluation, where the mandate carries grants)
 7. Constraint evaluation
 8. Revocation check (conditional)
 9. Delegation chain verification (conditional)
@@ -32,14 +33,14 @@ rejection occurs, or the last step reached for an acceptance.
 | 01-valid-root-aae | ACCEPT | 7 | §5 steps 1-7 | A correctly formed root AAE inside its validity window is accepted. |
 | 02-expired-not-after | REJECT | 3 | §2.4, §5.3 | Current time after `not_after` is rejected. |
 | 03-too-early-not-before | REJECT | 3 | §2.4, §5.3 | Current time before `not_before` (and `validFrom`) is rejected. |
-| 04-revocation-endpoint-5xx | REJECT | 8 | §2.4, §5.8 | A revocation endpoint returning HTTP 503 leaves status indeterminate; the verifier fails closed. |
+| 04-revocation-endpoint-5xx | REJECT | 8 | §2.4, §5.8, §5.2 | A revocation endpoint returning HTTP 503 leaves status indeterminate; the verifier fails closed. Vector for a deferred capability: §5.2 defers the lookup, and a verifier that cannot perform it rejects at the same step. |
 | 05-single-use-replay | REJECT | 5 | §2.4, §5.5 | A `single_use:true` AAE whose id was already recorded is rejected on replay. |
 | 06-delegation-valid-depth-2 | ACCEPT | 9 | §3, §5.9 | A depth-2 chain with subset actions, monotonic caps, and valid depths is accepted. |
 | 07-delegation-action-superset | REJECT | 9 | §3, §5.9 | A delegated AAE granting an action absent from its parent is rejected. |
 | 08-delegation-constraint-relaxation | REJECT | 9 | §3, §5.9 | A delegated `max_transaction_value` above the parent cap is rejected. |
 | 09-delegation-depth-exceeded | REJECT | 9 | §3, §5.9 | `delegation.depth` greater than `delegation.max_depth` is rejected. |
 | 10-delegation-cycle-detection | REJECT | 9 | §5.9 | An AAE id appearing twice in the verification path is rejected as a cycle. |
-| 11-delegation-cascade-revocation | REJECT | 9 | §6.5, §5.9 | A revoked ancestor invalidates its descendants. |
+| 11-delegation-cascade-revocation | REJECT | 9 | §7.5, §5.9 | An ancestor known to be revoked invalidates its descendants. |
 | 12-signing-authority-mismatch | REJECT | 1 | §5.1 | A non-delegated AAE whose signing DID differs from its issuer is rejected, even with a valid signature. |
 | 13-unrecognized-required-constraint | REJECT | 7 | §2.3, §5.7 | An unrecognized constraint marked `required:true` is rejected. |
 | 14-cty-header-wrong | REJECT | 2 | §2.1, §5.2 | A protected header with `cty` other than `aae+json` is rejected. |
@@ -54,15 +55,25 @@ rejection occurs, or the last step reached for an acceptance.
 | 23-delegation-unrecognized-differs-intermediate | REJECT | 9 | §3, §5.9 | In a three-link chain, an unrecognized constraint value that changes only on the middle link is rejected. Every link is checked, not only the presented one. |
 | 24-delegation-no-not-after | REJECT | 2 | §2.4, §3, §5.2 | A delegated AAE without `validity.not_after` is rejected, although its parent's window would still bound it. |
 | 25-delegation-ancestor-no-not-after | REJECT | 9 | §2.4, §5.2, §5.9 | A chain whose root ancestor has no `validity.not_after` is rejected: steps 1 and 2 run over every ancestor. |
-| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
+| 26-revoked-single-use-unconsumed | REJECT | 8 | §2.4, §5.8, §5.2 | A single-use AAE that was not consumed is rejected because the endpoint reports `revoked: true`. |
+| 27-grant-forbids-listed-action | REJECT | 6 | §2.2.1, §2.2.3, §5.6 | `mandate.actions` lists the requested action and a grant forbids it. A verifier that does not evaluate grants rejects the AAE and does not fall back to `actions`; one that does evaluate them denies the action. |
+| 28-delegation-drops-parent-grants | REJECT | 9 | §3, §5.9 | A delegated AAE without grants under a parent that carries them is rejected, although its actions are a subset of the parent's. |
+| 29-delegation-parent-status-unknown | REJECT | 9 | §2.4, §5.9, §5.2, §7.5 | The endpoint for the parent's status answers HTTP 503. The status is undetermined, so the parent and with it the chain is rejected. |
 
 ## Reference implementation
 
 `examples/python-verify.py` implements the Section 5 algorithm, including real
-EdDSA signature verification against the DID-document fixtures. It passes all 26
-vectors (`26/26`).
+EdDSA signature verification against the DID-document fixtures. It passes all 29
+vectors (`29/29`).
 
-Step 9 walks the chain the way -02 §5 step 9 describes it: the supplied
+It authorizes through `mandate.actions` and does not evaluate grants. -03 §2.2.1 requires a
+relying party that does not evaluate grants to reject an AAE carrying them, and the reference
+verifier does so since 1.12.0: at step 6 for the presented AAE (vector 27), at step 9 for an
+ancestor on the path (vector 28). It therefore also rejects an AAE whose grants would permit
+the action. Grants are evaluated by `examples/enforce-verify.py` and tested by the enforce
+vectors.
+
+Step 9 walks the chain the way §5 step 9 describes it: the supplied
 `delegation_chain` is indexed by VC id, in any order, and the verifier follows
 `delegator_aae_id` from the presented AAE until it reaches an AAE without
 `mandate.delegation`, the root. Each AAE on that path is verified (steps 1-3 and 8)
@@ -93,51 +104,60 @@ that implementations can map their own diagnostics onto it.
 | 3 | `not_yet_valid_not_before`, `expired_not_after` |
 | 4 | `subject_binding_failed` |
 | 5 | `single_use_already_consumed` |
-| 6 | `action_not_in_mandate` |
+| 6 | `action_not_in_mandate`, `grants_not_evaluated` |
 | 7 | `unrecognized_required_constraint`, `constraint_unevaluable`, `currency_mismatch`, `max_transaction_value_exceeded`, `domain_not_in_allowlist`, `rate_limit_exceeded` |
 | 8 | `revocation_status_indeterminate`, `revoked` |
 | 9 | `delegation_ancestor_missing`, `delegation_cycle_detected`, `delegation_depth_exceeded`, `delegator_aae_hash_mismatch`, `delegator_aae_id_mismatch`, `delegator_did_mismatch`, `delegation_policy_missing`, `delegated_actions_not_subset`, `delegation_depth_inconsistent`, `delegation_max_depth_exceeds_parent`, `required_parent_constraint_dropped`, `delegation_currency_mismatch`, `delegation_rate_limit_window_mismatch`, `delegated_unrecognized_constraint_differs`, `delegated_constraint_relaxed`, `delegated_allowlist_not_subset`, `delegated_validity_widened`, `ancestor_revoked` |
 
 At step 9 the verifier also reports the step-1, step-2, step-3 and step-8 codes
-when an ancestor fails those checks, and `unrecognized_required_constraint` /
+when an ancestor fails those checks, `grants_not_evaluated` when an ancestor carries
+grants, and `unrecognized_required_constraint` /
 `constraint_unevaluable` when an ancestor carries a constraint value that is not
 an object.
 
 `delegation_ancestor_missing` (vector set 1.7.0, vectors 16 and 17) — the walk from the
 presented AAE meets a `delegator_aae_id` that no supplied AAE carries, so the chain
-does not end at a root AAE (-00 §5 step 9: every ancestor MUST be verified; -02 §5
-step 9: "if no supplied ancestor carries that id, the verdict is DENY").
+does not end at a root AAE (§5 step 9: "if no supplied ancestor carries that id, the
+verdict is DENY").
 `delegation_cycle_detected` (vectors 10, 18 and 19) also covers a parent id that
-more than one supplied AAE carries: -02 §5 step 9 requires rejecting such an
+more than one supplied AAE carries: §5 step 9 requires rejecting such an
 ambiguous chain rather than picking one.
 
 `missing_validity_bounds` (vectors 24 and 25) — `validity.not_before` or
 `validity.not_after` is absent, not a string, or not a date-time with a UTC offset.
-Both members are REQUIRED (-00 and -02 §2.4: "not_after: REQUIRED. An RFC 3339
+Both members are REQUIRED (§2.4: "not_after: REQUIRED. An RFC 3339
 [RFC3339] date-time, expressed in UTC with the "Z" offset."), and step 2 rejects an AAE
 whose required member "is absent, has the wrong JSON type, or otherwise violates the
-structural requirements of this document" (-00 and -02 §5 step 2). The rule applies to
+structural requirements of this document" (§5 step 2). The rule applies to
 every AAE, root or delegated; a delegated AAE does not inherit its parent's `not_after`.
-For an ancestor the code is reported at step 9, since -00 §5 step 9 applies the
-payload-and-schema check to each ancestor. Until this release the verifier accepted such an AAE; a
+For an ancestor the code is reported at step 9, which performs steps 1 and 2 over every
+ancestor. Until this release the verifier accepted such an AAE; a
 delegated one stayed bounded by its parent's window, which the verifier checks per
 ancestor at step 9.
+
+`grants_not_evaluated` (vector set 1.12.0, vectors 27 and 28) — the mandate has a `grants`
+member, whatever its value. §2.2.1 forbids falling back to `actions`, and an AAE that carries
+grants alone is not rejected for the absence of `actions` (§5 step 6), so the code names the
+missing capability of the verifier. An implementation that evaluates grants has its own
+reason for both vectors and the same result and step. Before 1.12.0 the verifier ignored
+the member: it accepted an AAE whose grant forbids the action, and a chain whose child had
+dropped its parent's grants.
 
 Codes not used by any vector:
 
 - `delegation_policy_missing` — a delegation whose parent is a root AAE without a
-  `delegation_policy` object carrying a non-negative integer `max_depth` (-00 §3).
+  `delegation_policy` object carrying a non-negative integer `max_depth` (§3).
 - `delegator_aae_id_mismatch` — the child's `delegation.delegator_aae_id` does not
-  equal the `id` of the supplied parent (-00 §3; -02 §5 step 9). Since 1.7.0 the walk
+  equal the `id` of the supplied parent (§3, §5 step 9). Since 1.7.0 the walk
   selects the parent by that id, so a parent with another id is off the path and the
   result is `delegation_ancestor_missing`; the check stays as a guard.
 - `delegation_rate_limit_window_mismatch` — a delegated `rate_limit` whose `window`
-  differs from the parent's (-00 §3). The name is provisional.
+  differs from the parent's (§3). The name is provisional.
 
 New in #17, used by vectors 20 and 23: `delegated_unrecognized_constraint_differs` — a
 constraint type the verifier does not recognize is present in parent and child with
 different values, so the verifier cannot determine that the child is equal to or
-more restrictive (-00 §3). The `required` member is not part of the value: -00 §2.3
+more restrictive (§3). The `required` member is not part of the value: §2.3
 defines it, so a change from `required: false` to `required: true` is a known
 tightening and passes this check. Values are compared by JSON type, so `true` and
 `1` differ although Python's `==` treats them as equal. The name is provisional. Vector 21 uses
@@ -168,21 +188,22 @@ the draft directly.
 
 | §5 step | Status | Note |
 |---------|--------|------|
-| 1 signature + signing authority | Partial | EdDSA-only allowlist, strict `kid` validation, exact-signed-bytes, non-delegated signing-DID equals issuer. Resolves `did:moltrust` only (`did:web` deferred); delegated signing-authority case (b) not yet handled. |
+| 1 signature + signing authority | Partial | EdDSA-only allowlist, strict `kid` validation, exact-signed-bytes, signing DID equals issuer. Resolves `did:moltrust` only (`did:web` deferred), and the `kid` has to name the key in force. For a delegated AAE, signing-authority case (a) is checked in step 9; case (b) is rejected, as -03 §5 step 9 requires of a relying party that does not understand that mechanism. |
 | 2 payload / schema / cty | Full | `cty` must be `aae+json`; required members and duplicate-key rejection enforced. |
 | 3 temporal | Full | `not_before` / `not_after` with a clock-skew tolerance. |
-| 4 subject binding | Divergent | Client replay-nonce plus `(agent_did, nonce)` uniqueness, not the spec's server-minted-nonce challenge-response with `aud`. |
+| 4 subject binding | Full at submit, not repeated at evaluate | `POST /vc/aae/challenge` issues a nonce that is bound to `aud` and the AAE id and expires after 300 seconds. `submit` requires the signed response: a compact JWS with exactly `nonce`, `aud`, `iat` and `aae_id`, signed by the key of `credentialSubject.id`, each nonce accepted once. `evaluate` works on the stored envelope and runs no challenge: the caller authenticates with an API key or a request signature, `action_context.agent_did` has to be the caller's DID and equal to `credentialSubject.id` of the envelope, octet for octet, and a nonce chosen by the client, unique per `agent_did`, stops replays. |
 | 5 single-use | Full | Check-and-record keyed by id, serialized with an advisory transaction lock. |
-| 6 action check | Gap | Action-membership against `mandate.actions` not enforced. |
+| 6 action check | Full for actions, grants rejected at evaluate | `evaluate` requires `action_context.action` (422 without it) and denies an action that is not a member of `mandate.actions`, compared exactly. It does not evaluate grants: a mandate with a `grants` member is denied, also next to `actions` (§2.2.1), and so is one with neither member. `POST /enforce/check` evaluates grants. |
 | 7 constraints | Full | `required`-default-true taxonomy, currency match, integer-minor-unit hardening, exact-domain match, windowed rate limit, unknown-required rejection. |
 | 8 revocation | Full | `revocation_check` is queried over HTTPS at every evaluation; anything but a readable `revoked: false` for the same id is a reject. |
 | 9 delegation chain | Full for inline ancestors | `app/enforcement/delegation_chain.py` `verify_delegation_chain`: walks from the presented AAE over `delegator_aae_id` to the root; a parent that is not supplied inline is never accepted (rejected, or refused as not implemented where only `delegator_aae_uri` could retrieve it), an id seen twice is a cycle, the same id supplied twice is rejected. Per link: `delegator_aae_hash`, parent `credentialSubject.id` equals `delegator_did`, signing authority case (a), depth rules with a recursion limit of min(8, smallest max_depth), constraint and grant monotonicity, nested validity windows. Steps 1-2 run over every supplied ancestor (at most 16). The `revocation_check` of every ancestor on the path is queried at submit and again at every evaluation; an ancestor that is revoked, or whose status cannot be determined, rejects the chain. A delegated envelope stored without a record of its ancestors is denied. Not implemented: retrieval over `delegator_aae_uri`. |
 
-Summary: steps 2, 3, 5, 7, 8 align fully; step 9 aligns for chains supplied inline;
-step 1 aligns for the non-delegated `did:moltrust` path; step 4 diverges but
-fails closed; step 6 is a gap. Running the public vectors directly is additionally blocked because this
-component resolves only `did:moltrust` issuers registered in its `agents` table,
-whereas the vectors use `did:web` test issuers.
+Summary: steps 2, 3, 5, 7, 8 align fully; step 4 aligns at `submit` and is not repeated at
+`evaluate`; step 6 aligns for `mandate.actions`, an AAE with grants is rejected at `evaluate`;
+step 9 aligns for chains supplied inline; step 1 aligns for `did:moltrust` issuers.
+Running the public vectors directly is additionally blocked because this component
+resolves only `did:moltrust` issuers registered in its `agents` table, whereas the
+vectors use `did:web` test issuers.
 
 ### moltguard TypeScript evaluator (`@moltrust/aae` v1.0.0)
 
@@ -199,9 +220,11 @@ Aligning a production verifier to draft-00 well enough to pass these vectors is 
 separate work item, out of scope for vector set v1.0.0:
 
 - `did:web` resolution in the acceptance gate (step 1).
-- Delegated signing-authority case (b) (step 1).
-- Action-membership enforcement (step 6).
-- Server-minted-nonce challenge-response for subject binding (step 4).
+- Delegated signing-authority case (b) (step 1): rejected today; accepting it is deferred in
+  -03 §5.2.
+- Action-membership enforcement (step 6): done at `evaluate`, see the step-6 row above.
+- Server-minted-nonce challenge-response for subject binding (step 4): done at `submit`, see
+  the step-4 row above; `evaluate` does not repeat it.
 - Delegation chain verification (step 9): done for inline ancestors, see the step-9
   row above; ancestor retrieval over `delegator_aae_uri` is not implemented.
 

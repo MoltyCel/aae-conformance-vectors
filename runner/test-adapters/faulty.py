@@ -28,11 +28,31 @@ def reference_response(req: dict) -> dict:
     return reference.handle_enforce(req)
 
 
+def payload_of(jws: str) -> dict:
+    payload = jws.split(".")[1]
+    return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+
+
+def without_unknown_ancestor_status(req: dict) -> dict:
+    """The request with every undetermined ancestor status replaced by `revoked: false`:
+    an implementation that rejects a parent known to be revoked and lets an unknown
+    status pass."""
+    req = json.loads(json.dumps(req))
+    ctx = req["input"]["context"]
+    for jws in ctx.get("delegation_chain") or []:
+        vc = payload_of(jws)
+        if "revocation_check" not in vc["credentialSubject"]["aae"]["validity"]:
+            continue
+        responses = ctx.setdefault("revocation_responses", {})
+        if "revoked" not in responses.get(vc["id"], {}):
+            responses[vc["id"]] = {"http_status": 200, "revoked": False}
+    return req
+
+
 def without_leaf_revocation(req: dict) -> dict:
     """The request with `revoked: true` cleared for the presented AAE only: an
     implementation that queries the endpoint but ignores the member it returns."""
-    payload = req["input"]["secured_aae"].split(".")[1]
-    leaf_id = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["id"]
+    leaf_id = payload_of(req["input"]["secured_aae"])["id"]
     req = json.loads(json.dumps(req))
     status = (req["input"]["context"].get("revocation_responses") or {}).get(leaf_id)
     if status and status.get("revoked"):
@@ -63,9 +83,10 @@ def main() -> int:
         return 0
 
     req = json.loads(raw)
-    if mode == "leaf-ignores-revoked":
+    if mode in ("leaf-ignores-revoked", "ancestor-unknown-passes"):
         if req["family"] == "native":
-            req = without_leaf_revocation(req)
+            req = (without_leaf_revocation if mode == "leaf-ignores-revoked"
+                   else without_unknown_ancestor_status)(req)
         json.dump(reference_response(req), sys.stdout)
         return 0
     resp = reference_response(req)

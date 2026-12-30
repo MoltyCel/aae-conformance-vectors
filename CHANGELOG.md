@@ -7,14 +7,14 @@ described under "Release history" in [README.md](README.md#versioning).
 
 ### Fixed
 
-- Reference verifier, step 9 (`examples/python-verify.py`, `check_link`): three -00 §3
+- Reference verifier, step 9 (`examples/python-verify.py`, `check_link`): three §3
   rules were not enforced on a delegation link, so a chain that broke one of them was
   accepted (#17).
   - A constraint type the verifier does not recognize, present in parent and child with
     different values, now rejects with the new code
     `delegated_unrecognized_constraint_differs`. The verifier cannot determine that the
     child is equal to or more restrictive. The `required` member is compared by the
-    -00 §3 required rule, not as part of the value, so a change from `required: false`
+    §3 required rule, not as part of the value, so a change from `required: false`
     to `required: true` passes this check. Values are compared by JSON type, so `true`
     and `1` differ. The check runs on every link of the chain.
   - A delegated `rate_limit` above the parent's value now rejects with
@@ -31,17 +31,100 @@ described under "Release history" in [README.md](README.md#versioning).
 - Native vectors 20 to 23: `20-delegation-unrecognized-differs`,
   `21-delegation-rate-limit-relaxation`, `22-delegation-required-downgraded`,
   `23-delegation-unrecognized-differs-intermediate`. All four are REJECT at step 9,
-  `structural`, and cite -00 only. The native family now has 26 vectors; all runner
-  runs need 94/94.
+  `structural`, and cite -03. The native family now has 29 vectors; all runner
+  runs need 97/97.
 
 ### Changed
 
-- Vectors 01 to 19 and 24 to 26, and their expected results, are unchanged.
+- Vectors 01 to 19 and 24 to 29, and their expected results, are unchanged.
+
+## 1.12.0
+
+### Fixed
+
+- The native reference verifier `examples/python-verify.py` ignored grants: it accepted an AAE
+  whose grant forbids the requested action as long as `mandate.actions` lists it, and a chain
+  whose child had dropped its parent's grants. It does not evaluate grants, and -03 §2.2.1
+  requires such a relying party to reject. It now rejects a presented AAE with a `grants`
+  member at step 6 and a chain with grants in an ancestor at step 9, both with the new code
+  `grants_not_evaluated`. An implementation modelled on the earlier version should make the
+  same change.
+- `docs/CONFORMANCE.md`, table for the moltrust-api evaluator: step 4 described the state
+  before the challenge-response at `submit`, and step 1 listed signing-authority case (b) as
+  open although it is rejected, as -03 requires. Both rows, the summary and the follow-up list
+  now state what the two routes do.
+
+### Changed
+
+- The three R03 resume vectors carry no `revocation_check` and expect ACCEPT at step 7,
+  before at step 8. -03 §7.5 has a conforming implementation reject an AAE carrying that
+  member while the lookup is deferred, so the former vectors failed such a verifier
+  (resume 39/42). The row tests a policy change after issuance and does not depend on the
+  member. The signed AAE, the context, `expected.verification_step`, `section_ref` and
+  `rationale` change in these three files. ACCEPT after a recorded lookup stays covered by
+  case C02 of `fixtures/revocation-report-without-lookup-v1`.
+
+### Added
+
+- Native vector 27, `27-grant-forbids-listed-action` (REJECT at step 6, `structural`), and 28,
+  `28-delegation-drops-parent-grants` (REJECT at step 9, `structural`). A verifier that
+  evaluates grants and one that does not give the same result on both.
+- Native vector 29, `29-delegation-parent-status-unknown` (REJECT at step 9, `runtime`): the
+  endpoint for the parent's status answers HTTP 503. A verifier that rejects a parent known to
+  be revoked and lets an undetermined status pass had passed the whole set; the runner tests
+  now run it (mode `ancestor-unknown-passes` of `runner/test-adapters/faulty.py`). The native
+  family has 25 vectors, all runner runs need 93/93. Numbers 20 to 23 stay held for #17.
+- `tests/test_deferred_revocation.py` runs a verifier that rejects every AAE carrying
+  `revocation_check` against all native requests and fails when one of them expects more.
+
+## 1.11.0
+
+### Changed
+
+- Every `section_ref` that cites the draft names draft-kroehl-agentic-trust-aae-03, published
+  2026-11-15, with the section number valid there. Before, the native and composition
+  vectors cited -00 and the enforce, resume and ete vectors -02. The enforce vectors, the ete
+  vectors and R05 now name a section as well. No input, no expected result and no core digest changed.
+- Native vector 11 cites §7.5 (Delegation Revocation), which was §6.5 in -00. Its rationale
+  quotes the -03 rule: a relying party that has determined that a parent is revoked MUST treat
+  the descendants as invalid.
+- Native vector 04 is marked as a vector for a deferred capability. -03 §5.2 defers the
+  revocation lookup, and a relying party that cannot perform it rejects at the same step, so
+  the expected REJECT at step 8 stays. The decision and its reason are in the vector's
+  `rationale`. Vector 26 and the resume vectors R02, R03 and R06 say what the deferral means
+  for them.
+- The rationale of vector 25 quotes step 9 of -03, which performs steps 1 and 2 over every
+  ancestor.
+- The reserved-names guard treats -03 as published.
+
+### Added
+
+- README: the pinned draft revision with its publication date, a table of the vectors that
+  rest on the deferred lookup, and the coverage of three delegation cases. One case has no
+  vector: a parent whose status cannot be determined.
+- `tools/check_section_refs.py` fails when a `section_ref` names another revision than the
+  README pins, or a section that revision does not have. `tests/test_check_section_refs.py`
+  runs it in CI.
+
+### Known limits
+
+- The native reference verifier does not evaluate grants and does not reject an AAE carrying
+  them, which -03 §2.2.1 requires. No native vector carries grants.
+- A verifier that rejects every AAE carrying `revocation_check` under §5.2 answers the three
+  R03 resume vectors with REJECT at step 8, where they expect ACCEPT.
 
 ## 1.10.0
 
 ### Fixed
 
+- On Windows `tools/build_ete_vectors.py`, `tools/check_integer_fixtures.py` and
+  `tools/check_revocation_fixtures.py` wrote with the platform defaults, CRLF and in the two
+  fixture tools cp1252. A rebuild gave 118 files under `vectors/ete/`, `scenarios/` and
+  `fixtures/` other bytes than the committed ones. They now write UTF-8 and LF, and so does
+  `tools/genkeys.py`. `tests/test_writers_pin_bytes.py` fails in CI when a tool writes text
+  without naming both. No vector and no expected result changed. Found while checking the
+  report by Xinghua Zhao (SynomosAI), whose #36 fixes the same defect in the four vector
+  builders (#41).
 - The packages of the reference adapter were not declared. In a fresh clone without `jcs`,
   the documented command failed on the three R05 vectors (resume 39/42) and on every
   enforce vector (60/89 over all families), with a `ModuleNotFoundError` that read like a
@@ -49,6 +132,14 @@ described under "Release history" in [README.md](README.md#versioning).
   (`cryptography`, `jcs==0.3.0`). The guide gives `pip install cryptography jcs==0.3.0`,
   and the adapter answers a missing package with one line that names it and this command.
   The runner itself still needs no packages.
+- On Windows the four vector builders wrote with the platform defaults: CRLF line endings,
+  and cp1252 in the enforce and the composition builder. A rebuild listed 101 files under
+  `vectors/` and `interop/` as changed. All four builders now set `newline="\n"`, and the
+  two that named no encoding for non-ASCII output set `encoding="utf-8"`. With
+  `core.autocrlf=false` a rebuild on Windows leaves both directories unchanged (#36).
+- `npm test` in `runner/ts` failed on Windows (7 passed, 13 failed) because the tests
+  passed unquoted paths to `--impl`, which is split by POSIX rules. The tests now quote
+  them (#37). The runner is unchanged.
 
 ### Added
 
@@ -94,6 +185,7 @@ described under "Release history" in [README.md](README.md#versioning).
 The missing `jcs` declaration and the R07 / R08 pair were reported by Xinghua Zhao
 (SynomosAI) on
 [public-agentprotocol](https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0041.html).
+Xinghua Zhao also reported both Windows defects and fixed them in #36 and #37.
 
 ## 1.9.0
 

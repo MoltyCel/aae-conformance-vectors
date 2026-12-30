@@ -13,12 +13,17 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const CLI = path.join(ROOT, "runner", "ts", "dist", "cli.js");
-const PY = process.env.PYTHON ?? "python3";
-const REFERENCE = `${PY} ${path.join(ROOT, "adapters", "python-reference", "adapter.py")}`;
+// The runner splits --impl with POSIX quoting, so an unquoted Windows path loses its
+// backslashes to escape processing before the child is started, and the first token is the
+// interpreter. Quote every path handed to --impl; quoting is correct on POSIX too, and the
+// unterminated-quote test below stays as it is.
+const q = (p) => `"${p}"`;
+const PY = q(process.env.PYTHON ?? "python3");
+const REFERENCE = `${PY} ${q(path.join(ROOT, "adapters", "python-reference", "adapter.py"))}`;
 const FAULTY = path.join(ROOT, "runner", "test-adapters", "faulty.py");
 const SKELETON_JS = path.join(ROOT, "adapters", "skeleton-js", "adapter.mjs");
 
-const faulty = (mode) => `${PY} ${FAULTY} ${mode}`;
+const faulty = (mode) => `${PY} ${q(FAULTY)} ${mode}`;
 
 function run(impl, ...args) {
   const r = spawnSync(process.execPath, [CLI, "--impl", impl, ...args],
@@ -28,19 +33,19 @@ function run(impl, ...args) {
 
 const summary = (out) => out.trim().split("\n").at(-1);
 
-test("reference adapter passes all 94", () => {
+test("reference adapter passes all 97", () => {
   const report = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aae-")), "report.json");
   const { code, out } = run(REFERENCE, "--json", report);
   assert.equal(code, 0, out);
-  assert.equal(summary(out), "94/94 passed");
-  assert.match(out, /^native {3}26\/26 passed$/m);
+  assert.equal(summary(out), "97/97 passed");
+  assert.match(out, /^native {3}29\/29 passed$/m);
   assert.match(out, /^enforce {2}26\/26 passed$/m);
   assert.match(out, /^resume {3}42\/42 passed$/m);
   const data = JSON.parse(fs.readFileSync(report, "utf8"));
   assert.equal(data.ok, true);
   assert.equal(data.runner, "typescript");
   assert.deepEqual(data.families, {
-    native: { passed: 26, total: 26 }, enforce: { passed: 26, total: 26 },
+    native: { passed: 29, total: 29 }, enforce: { passed: 26, total: 26 },
     resume: { passed: 42, total: 42 },
   });
 });
@@ -48,7 +53,7 @@ test("reference adapter passes all 94", () => {
 test("wrong answers fail every vector with exit 1", () => {
   const { code, out } = run(faulty("wrong-result"));
   assert.equal(code, 1);
-  assert.equal(summary(out), "0/94 passed");
+  assert.equal(summary(out), "0/97 passed");
   assert.ok(out.includes('result "REJECT", expected "ACCEPT"'));
   assert.ok(out.includes('verdict "DENY", expected "PERMIT"'));
 });
@@ -137,9 +142,9 @@ test("unterminated quote is a usage error", () => {
 });
 
 test("the JS skeleton fails cleanly", () => {
-  const { code, out } = run(`${process.execPath} ${SKELETON_JS}`);
+  const { code, out } = run(`${q(process.execPath)} ${q(SKELETON_JS)}`);
   assert.equal(code, 1);
-  assert.equal(summary(out), "0/94 passed");
+  assert.equal(summary(out), "0/97 passed");
   assert.ok(out.includes("implementation returned an error: not implemented"));
   assert.ok(!out.includes("exited with status"));
 });

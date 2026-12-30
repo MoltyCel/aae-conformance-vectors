@@ -23,6 +23,20 @@ Where -02 gives no answer for a cell, the cell says **not specified** and names 
 The gaps are listed in [LUECKEN.md](LUECKEN.md). Both files describe -02 as published;
 neither proposes text for the draft.
 
+## Revision -03
+
+The vectors cite draft-kroehl-agentic-trust-aae-03 since vector set 1.11.0, and the reading
+below holds for it without a change to any cell. Compared section by section with the text of -03
+(`.txt` from the IETF archive, SHA-256
+`e7002da6424562bd945406a39a5affeb8abb021a5af8bd8db3668432341ffbb5`):
+
+- §2.2.2, §2.2.3, §2.3, §2.4, §2.5.1, §4, §5.2, §6.1, §6.2, §6.4, §7.1, §7.5 and §9 are word
+  for word the same in both revisions, and so are steps 3, 5 and 8 of §5.
+- §2.2.1 no longer requires `actions` next to `grants`. The three R05 vectors carry grants
+  alone, a form that conforms since -03.
+- §2.5.3 and §6.3 fix version strings and what the core members hold. They add no effect
+  record (L5) and no time bound for a ratification (L9).
+
 ## Sources
 
 | Source | Identifier | Retrieved | SHA-256 |
@@ -59,7 +73,10 @@ To lay one over the other, every cell uses the same mapping:
      (§2.2.1, §2.5.1);
    - `validity.single_use` = `true` (§2.4), as the closest -02 member to a one-effect
      allowance;
-   - `validity.not_after` set; `validity.revocation_check` present (§2.4).
+   - `validity.not_after` set; `validity.revocation_check` present (§2.4), except in the R03
+     vectors. They expect ACCEPT, and -03 §7.5 has a conforming implementation reject an
+     envelope carrying `revocation_check` while the lookup is deferred. No cell depends on
+     the member in R03: the issuer does not revoke there.
 3. **Replacement worker.** The replacement is another node of the same relying party. §2.4
    requires single-use state to be "shared across all nodes that can accept the AAE".
 4. **Revocation.** Where a schedule revokes authority, the relying party learns it from the

@@ -15,7 +15,7 @@
 class NotImplemented extends Error {}
 
 /**
- * Native vectors (draft -00, Section 5).
+ * Native vectors (draft -03, Section 5).
  * @param {string} securedAae  the AAE as a compact JWS
  * @param {Record<string, unknown>} context  current_time, requested_action, action_context,
  *   subject_binding, consumed_ids, revocation_responses, delegation_chain (as present)
@@ -27,7 +27,7 @@ function verifyNative(securedAae, context, didDocuments) {
 }
 
 /**
- * Enforce vectors, kernel "enforce_check" (draft -02, enforce kernel 3.0).
+ * Enforce vectors, kernel "enforce_check" (draft -03, enforce kernel 3.0).
  * @returns {{verdict: "PERMIT" | "DENY" | "PENDING", core_digest: string,
  *   grant_index: number | null, trace?: object[], reason?: string}}
  */
@@ -36,7 +36,7 @@ function enforceCheck(mandate, transaction, prevCoreDigest) {
 }
 
 /**
- * Enforce vectors, kernel "ratify" (draft -02, Sections 6.3 and 6.4). When a guard
+ * Enforce vectors, kernel "ratify" (draft -03, Sections 6.3 and 6.4). When a guard
  * refuses the request (nothing to record), return {caller_error: "<message>"}.
  * @returns {{status: "RATIFIED" | "REJECTED", core_digest: string, ratifies: string,
  *   authority: string | null} | {caller_error: string}}

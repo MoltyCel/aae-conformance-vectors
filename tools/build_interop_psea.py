@@ -98,7 +98,7 @@ NB = "2026-07-29T08:00:00Z"
 NA = "2026-07-29T09:00:00Z"
 NOW = "2026-07-29T08:30:00Z"
 
-AAE_DRAFT = "draft-kroehl-agentic-trust-aae-00"
+AAE_DRAFT = "draft-kroehl-agentic-trust-aae-03"
 
 
 def load_fixture() -> dict:
@@ -548,7 +548,7 @@ def main() -> int:
 
 
 def write_json(path: str, obj) -> None:
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(obj, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 

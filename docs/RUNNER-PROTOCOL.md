@@ -5,7 +5,7 @@ How the conformance runners talk to an implementation under test. Both runners, 
 speak exactly this protocol, compare exactly the fields listed here, and print the same
 result lines. An adapter written against this page works with either.
 
-The protocol covers the 26 native vectors (`vectors/*.json`), the 26 enforce vectors
+The protocol covers the 29 native vectors (`vectors/*.json`), the 26 enforce vectors
 (`vectors/enforce/*.json`) and the 42 resume vectors (`vectors/resume/*.json`). The
 composition vectors under `interop/` are not part of it; they are checked row by row by
 `examples/composition-verify.py`.
@@ -40,8 +40,8 @@ reference.
 
 One process per vector is slower than a long-lived process, and was chosen anyway: a crash,
 a hang or leftover state in one vector cannot leak into the next, there is no framing to
-get wrong, and an adapter is a plain filter from stdin to stdout. A run of all 94 vectors
-starts the implementation 118 times (26 + 26 + 42, plus 24 determinism re-runs: enforce
+get wrong, and an adapter is a plain filter from stdin to stdout. A run of all 97 vectors
+starts the implementation 121 times (29 + 26 + 42, plus 24 determinism re-runs: enforce
 vectors 01-21 and the three R05 resume vectors).
 
 ## Request
@@ -54,7 +54,7 @@ Every request carries these members:
 | `family` | `"native"` or `"enforce"` |
 | `vector_id` | the vector's `id`, e.g. `"aae-vector-06"`, `"aae-enforce-vector-22"` |
 | `vector_file` | path relative to the repository root, e.g. `"vectors/06-delegation-valid-depth-2.json"` |
-| `section_ref` | the draft revision the vector was built against |
+| `section_ref` | the draft revision and section the vector tests |
 | `input` | the vector's `input` object, unchanged (except in the `keys-reversed` variant) |
 
 The vector's `expected` object is never sent. `vector_id` and `vector_file` are there for

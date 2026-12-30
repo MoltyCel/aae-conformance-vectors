@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Reference AAE verifier + conformance-vector harness.
 
-Implements the draft-kroehl-agentic-trust-aae-00 Section 5 verification
-algorithm and runs it against vectors/*.json, comparing each result against the
-vector's expected field.
+Implements the draft-kroehl-agentic-trust-aae-03 Section 5 verification
+algorithm for AAEs that authorize through mandate.actions and runs it against
+vectors/*.json, comparing each result against the vector's expected field. It
+does not evaluate grants and therefore rejects every AAE that carries them, as
+Section 2.2.1 requires; grants are evaluated by enforce-verify.py.
 
 This is a reference implementation skeleton, not production code. It exists to
 show one correct interpretation of the algorithm and to give implementers an
@@ -211,6 +213,22 @@ def check_revocation(vc: dict, ctx: dict, step: int, revoked_reason: str = "revo
         raise Reject(step, "revocation_status_indeterminate")
 
 
+def check_no_grants(vc: dict, step: int, node: int | None = None) -> None:
+    """Reject an AAE whose mandate carries grants, which this verifier does not evaluate.
+
+    -03 §2.2.1: "Where an AAE carries grants, a relying party that does not evaluate them
+    MUST reject the envelope. It MUST NOT fall back to actions". The member decides by its
+    presence: an empty or non-array value is a malformed mandate and is rejected as well.
+
+    For an ancestor the rule of §3 leads to the same result. A delegated AAE under a parent
+    whose mandate carries grants MUST carry grants, and a presented AAE that does has
+    already stopped at step 6.
+    """
+    if "grants" in vc["credentialSubject"]["aae"]["mandate"]:
+        raise Reject(step, "grants_not_evaluated",
+                     None if node is None else f"node {node} carries grants")
+
+
 def check_constraint_value_shapes(constraints: dict, step: int, node: int | None = None) -> None:
     """Reject a constraint whose value is not an object.
 
@@ -382,7 +400,7 @@ def check_link(child_vc: dict, parent_vc: dict, step: int = 9,
     cc = child.get("constraints", {})
     # A required parent constraint "MUST also be present in the delegated AAE
     # and MUST either be marked required: true or omit the required member"
-    # (-00 §3; -02 §5 step 9: "MUST NOT be relaxed to required: false").
+    # (§3; §5 step 9: "MUST NOT be relaxed to required: false").
     for ctype, p in pc.items():
         if p.get("required", True) and (ctype not in cc or not cc[ctype].get("required", True)):
             raise Reject(step, "required_parent_constraint_dropped")
@@ -392,9 +410,9 @@ def check_link(child_vc: dict, parent_vc: dict, step: int = 9,
             continue
         # "If a relying party cannot determine whether a delegated element is
         # equal to or more restrictive than the corresponding parent element,
-        # the delegated AAE MUST be rejected" (-00 §3). For an unrecognized
+        # the delegated AAE MUST be rejected" (§3). For an unrecognized
         # type only an identical value is known to be equal, so everything
-        # except `required` must match. `required` itself is defined by -00
+        # except `required` must match. `required` itself is defined by
         # §2.3, so changing it from false to true is a known tightening. The
         # opposite change is rejected above as required_parent_constraint_dropped.
         if ctype not in RECOGNIZED_CONSTRAINTS and not _json_equal(_without_required(c), _without_required(p)):
@@ -402,12 +420,12 @@ def check_link(child_vc: dict, parent_vc: dict, step: int = 9,
         if ctype in CURRENCY_VALUED and c.get("currency") != p.get("currency"):
             raise Reject(step, "delegation_currency_mismatch")
         # "the delegated rate_limit MUST use the same window value as the
-        # parent constraint" (-00 §3); its value is checked as an upper bound.
+        # parent constraint" (§3); its value is checked as an upper bound.
         if ctype == "rate_limit" and c.get("window") != p.get("window"):
             raise Reject(step, "delegation_rate_limit_window_mismatch")
         if ctype in NUMERIC_UPPER_BOUND:
             # Only two finite numbers can be shown to be equal or more
-            # restrictive (-00 §3). Anything else cannot be compared.
+            # restrictive (§3). Anything else cannot be compared.
             if not (_is_finite_number(c.get("value")) and _is_finite_number(p.get("value"))):
                 raise Reject(step, "constraint_unevaluable")
             if c["value"] > p["value"]:
@@ -510,6 +528,7 @@ def verify_delegation(presented_vc: dict, ctx: dict, now: datetime, step: int = 
         check_signing_authority(vc, signing_did, step=step)
         check_temporal(vc["credentialSubject"]["aae"]["validity"], now, vc.get("validFrom"), step=step)
         check_revocation(vc, ctx, step=step, revoked_reason="ancestor_revoked")
+        check_no_grants(vc, step, node)
         ancestors.append((jws, vc, node))
 
     # cycle detection over the verified documents: AAE id MUST NOT appear more
@@ -561,7 +580,9 @@ def verify(secured_aae: str, ctx: dict) -> dict:
         # Step 5 — single-use
         if aae["validity"].get("single_use") and vc["id"] in (ctx.get("consumed_ids") or []):
             raise Reject(5, "single_use_already_consumed")
-        # Step 6 — action check
+        # Step 6 — action check. Grants come first: actions alone never authorize an AAE
+        # that carries them, and an AAE without actions is not rejected for their absence.
+        check_no_grants(vc, step=6)
         if ctx.get("requested_action") not in aae["mandate"].get("actions", []):
             raise Reject(6, "action_not_in_mandate")
         # Step 7 — constraints
@@ -615,7 +636,7 @@ def main() -> int:
     print(f"\n{passed}/{total} vectors passed  "
           f"({mode_counts['runtime']} runtime, {mode_counts['structural']} structural)")
     if failures:
-        print("\nTo claim AAE conformance against draft-kroehl-agentic-trust-aae-00, all vectors must pass.")
+        print("\nTo claim AAE conformance against draft-kroehl-agentic-trust-aae-03, all vectors must pass.")
         return 1
     return 0
 

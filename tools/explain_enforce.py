@@ -71,7 +71,7 @@ def explain_enforce_check(vector) -> bool:
 
     got = ev.enforce_check(mandate, tx, inp.get("prev_core_digest"))
     print()
-    print("2. Evaluation (draft -02 Sections 2.2.3, 2.5, 6.1). Trace, with the reasons that")
+    print("2. Evaluation (draft -03 Sections 2.2.3, 2.5, 6.1). Trace, with the reasons that")
     print("   stay out of the core:")
     show_trace(got["trace"])
     print(f"  verdict {got['verdict']}, grant_index {json.dumps(got['grant_index'])}")
@@ -100,7 +100,7 @@ def explain_ratify(vector) -> bool:
           f"{verdict_line(d == prior.get('core_digest'))}")
 
     print()
-    print("2. Guards and authority (draft -02 Sections 6.3 and 6.4)")
+    print("2. Guards and authority (draft -03 Sections 6.3 and 6.4)")
     try:
         got = ev.ratify(prior, inp.get("decision"), inp.get("authority_proof"),
                         inp.get("prev_core_digest"))

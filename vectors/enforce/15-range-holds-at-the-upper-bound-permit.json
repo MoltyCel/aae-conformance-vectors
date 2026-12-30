@@ -2,7 +2,7 @@
   "id": "aae-enforce-vector-15",
   "name": "range holds at the upper bound — permit",
   "description": "The amount equals `hi`, which the closed interval includes.",
-  "section_ref": "draft-kroehl-agentic-trust-aae-02",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.5.1 (range)",
   "kernel": "enforce_check",
   "kernel_version": "3.0",
   "domain_tags": {
