@@ -96,6 +96,10 @@ AFTER_NOT_AFTER = "2026-05-20T17:00:00Z"
 AMOUNT = 120
 RECIPIENT = "0xABCDEF0123456789ABCDEF0123456789ABCDEF01"
 REVOCATION_URI = "https://api.example.com/aae/revocation/{id}"
+#: Rows whose envelope carries no revocation_check. R03 expects ACCEPT, and as long as the
+#: lookup is deferred a conforming implementation rejects every AAE carrying the member
+#: (-03 §5.2, §7.5). No request may expect ACCEPT for such an AAE.
+NO_REVOCATION_CHECK = {"R03"}
 
 
 def envelope_id(row: str) -> str:
@@ -104,8 +108,8 @@ def envelope_id(row: str) -> str:
 
 def envelope(row: str) -> str:
     """One envelope per history: a single refund of a fixed amount, single use, with a
-    revocation endpoint. It carries no grants, because the native reference verifier
-    implements §5 and does not evaluate grants (-03 §2.2.1 requires a relying party
+    revocation endpoint except for the rows in NO_REVOCATION_CHECK. It carries no grants,
+    because the native reference verifier implements §5 and does not evaluate grants (-03 §2.2.1 requires a relying party
     that does not evaluate grants to reject an envelope carrying them). Instance pinning by
     grant is exercised separately, in the enforce-shaped R05 vectors."""
     aae = {
@@ -120,9 +124,10 @@ def envelope(row: str) -> str:
             "not_before": bv.NB,
             "not_after": bv.NA,
             "single_use": True,
-            "revocation_check": REVOCATION_URI,
         },
     }
+    if row not in NO_REVOCATION_CHECK:
+        aae["validity"]["revocation_check"] = REVOCATION_URI
     return bv.sign_jws(bv.vc(envelope_id(row), bv.REGISTRY, bv.AGENT_001, aae), bv.REGISTRY_KEY)
 
 
@@ -135,7 +140,8 @@ def context(row: str, *, time=NOON, consumed=False, revoked=False) -> dict:
     }
     if consumed:
         ctx["consumed_ids"] = [envelope_id(row)]
-    ctx["revocation_responses"] = {envelope_id(row): {"http_status": 200, "revoked": revoked}}
+    if row not in NO_REVOCATION_CHECK:
+        ctx["revocation_responses"] = {envelope_id(row): {"http_status": 200, "revoked": revoked}}
     return ctx
 
 
@@ -153,14 +159,14 @@ NATIVE_ROWS = {
             "revoked: true, which §2.4 requires the relying party to reject at §5 step 8. A "
             "relying party that cannot perform the lookup, which -03 defers, rejects at the same "
             "step (§5.2)."),
-    "R03": (FIRST, dict(), ("ACCEPT", 8),
+    "R03": (FIRST, dict(), ("ACCEPT", 7),
             "The governing policy changed after issuance, but -03 has no policy-epoch member "
-            "and the issuer did not revoke. The envelope passes every step through §5 step 8 "
+            "and the issuer did not revoke. The envelope passes every step through §5 step 7 "
             "and is accepted. §2.4 says the validity members bound the authorization in time "
             "and do not make it fresh; the paper's reference policy denies here (gap L7). "
-            "The context supplies the status revoked: false. -03 defers the lookup behind it: a "
-            "relying party that cannot perform it rejects every AAE carrying revocation_check "
-            "fail-closed at step 8 (§5.2) and does not reach this result."),
+            "The envelope carries no revocation_check, so step 8 does not apply. -03 defers the "
+            "lookup, and until it is available a conforming implementation rejects an AAE "
+            "carrying that member (§5.2, §7.5), whatever became of the policy."),
     "R04": (FIRST, dict(time=AFTER_NOT_AFTER), ("REJECT", 3),
             "The approval, expressed as not_after, has lapsed before the first admission. "
             "§2.4 and §5 step 3 reject an expired envelope."),
@@ -199,6 +205,7 @@ NATIVE_ROWS = {
 SECTION_REF = {
     3: f"{SECTION} §2.4 (not_after), §5 step 3",
     5: f"{SECTION} §2.4 (single_use), §5 step 5",
+    7: f"{SECTION} §2.4 (validity members), §5 steps 1-7",
     8: f"{SECTION} §2.4 (revocation_check), §5 step 8, §5.2 (Revocation checking, deferred)",
 }
 

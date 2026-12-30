@@ -3,6 +3,45 @@
 Changes to the vector set and the reference verifiers. Releases before 1.7.0 are
 described under "Release history" in [README.md](README.md#versioning).
 
+## 1.12.0
+
+### Fixed
+
+- The native reference verifier `examples/python-verify.py` ignored grants: it accepted an AAE
+  whose grant forbids the requested action as long as `mandate.actions` lists it, and a chain
+  whose child had dropped its parent's grants. It does not evaluate grants, and -03 §2.2.1
+  requires such a relying party to reject. It now rejects a presented AAE with a `grants`
+  member at step 6 and a chain with grants in an ancestor at step 9, both with the new code
+  `grants_not_evaluated`. An implementation modelled on the earlier version should make the
+  same change.
+- `docs/CONFORMANCE.md`, table for the moltrust-api evaluator: step 4 described the state
+  before the challenge-response at `submit`, and step 1 listed signing-authority case (b) as
+  open although it is rejected, as -03 requires. Both rows, the summary and the follow-up list
+  now state what the two routes do.
+
+### Changed
+
+- The three R03 resume vectors carry no `revocation_check` and expect ACCEPT at step 7,
+  before at step 8. -03 §7.5 has a conforming implementation reject an AAE carrying that
+  member while the lookup is deferred, so the former vectors failed such a verifier
+  (resume 39/42). The row tests a policy change after issuance and does not depend on the
+  member. The signed AAE, the context, `expected.verification_step`, `section_ref` and
+  `rationale` change in these three files. ACCEPT after a recorded lookup stays covered by
+  case C02 of `fixtures/revocation-report-without-lookup-v1`.
+
+### Added
+
+- Native vector 27, `27-grant-forbids-listed-action` (REJECT at step 6, `structural`), and 28,
+  `28-delegation-drops-parent-grants` (REJECT at step 9, `structural`). A verifier that
+  evaluates grants and one that does not give the same result on both.
+- Native vector 29, `29-delegation-parent-status-unknown` (REJECT at step 9, `runtime`): the
+  endpoint for the parent's status answers HTTP 503. A verifier that rejects a parent known to
+  be revoked and lets an undetermined status pass had passed the whole set; the runner tests
+  now run it (mode `ancestor-unknown-passes` of `runner/test-adapters/faulty.py`). The native
+  family has 25 vectors, all runner runs need 93/93. Numbers 20 to 23 stay held for #17.
+- `tests/test_deferred_revocation.py` runs a verifier that rejects every AAE carrying
+  `revocation_check` against all native requests and fails when one of them expects more.
+
 ## 1.11.0
 
 ### Changed

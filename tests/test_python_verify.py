@@ -456,3 +456,73 @@ def test_full_window_chain_still_accepts():
     got = verifier.verify(child_jws, _context(delegation_chain=chain))
     assert got == {"result": "ACCEPT", "verification_step": 9, "rejection_reason": None,
                    "root_issuer": bv.REGISTRY}
+
+
+# --- grants: a verifier that does not evaluate them rejects (-03 §2.2.1, §5 step 9)
+
+FORBID_BOOK = {"action_binding": "sha256:" + "0" * 64, "type_fields": ["verb"],
+               "disposition": "forbid", "constraints": []}
+
+
+def _granting_root(mandate: dict) -> str:
+    """A root AAE whose mandate carries the given members and a purpose."""
+    aae = {
+        "mandate": dict({"purpose": "Business travel booking"}, **mandate),
+        "constraints": {},
+        "validity": dict(FULL_WINDOW),
+    }
+    return bv.sign_jws(bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_001, aae), bv.REGISTRY_KEY)
+
+
+@pytest.mark.parametrize("mandate", [
+    {"actions": ["read"], "grants": [FORBID_BOOK]},
+    {"grants": [FORBID_BOOK]},
+    {"actions": ["read"], "grants": []},
+    {"actions": ["read"], "grants": None},
+    {"actions": ["read"], "grants": "none"},
+    {"actions": ["book"], "grants": [FORBID_BOOK]},
+], ids=["actions-and-grants", "grants-only", "empty-array", "null", "string",
+        "requested-action-not-listed"])
+def test_presented_aae_with_grants_rejected_at_step6(mandate):
+    """-03 §2.2.1: where an AAE carries grants, a relying party that does not evaluate them
+    MUST reject the envelope and MUST NOT fall back to actions. A mandate without actions
+    is not rejected for their absence (§5 step 6), so the reason names the grants."""
+    got = verifier.verify(_granting_root(mandate), _context())
+    assert got == _reject(6, "grants_not_evaluated")
+
+
+def test_mandate_with_neither_member_is_rejected_for_the_action():
+    got = verifier.verify(_granting_root({}), _context())
+    assert got == _reject(6, "action_not_in_mandate")
+
+
+def _depth2_with_grants(node: int) -> tuple[str, list[str]]:
+    """The chain of _honest_depth2() with grants in one ancestor (0 = root, 1 = middle)."""
+    root = bv.vc(ROOT_ID, bv.REGISTRY, bv.AGENT_A, {
+        "mandate": bv.root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+        "constraints": {"max_transaction_value": bv.max_tx(500, "USD")},
+        "validity": dict(FULL_WINDOW),
+    })
+    mid = _delegated(CHILD_ID, bv.AGENT_A, bv.AGENT_B, ROOT_ID, 1, 300)
+    (root, mid)[node]["credentialSubject"]["aae"]["mandate"]["grants"] = [FORBID_BOOK]
+    return _leaf(), [bv.sign_jws(root, bv.REGISTRY_KEY), bv.sign_jws(mid, bv.AGENT_A_KEY)]
+
+
+@pytest.mark.parametrize("node", [0, 1], ids=["root", "middle"])
+def test_ancestor_with_grants_rejected_at_step9(node):
+    """-03 §3: a delegated AAE under a parent whose mandate carries grants MUST carry
+    grants. The presented AAE carries none here, or it would have stopped at step 6, so an
+    ancestor with grants breaks the chain wherever it stands on the path."""
+    leaf, chain = _depth2_with_grants(node)
+    got = verifier.verify(leaf, _context(delegation_chain=chain))
+    assert got == _reject(9, "grants_not_evaluated", f"node {node} carries grants")
+
+
+def test_ancestor_with_grants_off_the_path_is_ignored():
+    leaf, mid, root = _honest_depth2()
+    other = bv.vc(OTHER_ID, bv.REGISTRY, bv.AGENT_A, {
+        "mandate": {"grants": [FORBID_BOOK], "delegation_policy": {"max_depth": 2}},
+        "constraints": {}, "validity": dict(FULL_WINDOW)})
+    got = verifier.verify(leaf, _context(
+        delegation_chain=[root, bv.sign_jws(other, bv.REGISTRY_KEY), mid]))
+    assert got["result"] == "ACCEPT"

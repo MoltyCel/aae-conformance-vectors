@@ -762,6 +762,72 @@ def vectors():
         "rationale": "The consumed-id set holds a different id, so the single-use check at §5 step 5 passes and steps 6 and 7 pass as well. The endpoint named by revocation_check returns a determinate status, revoked: true. Section 2.4 requires the relying party to reject the AAE if the endpoint indicates revoked: true, and §5 step 8 applies that rule. Revocation alone decides the result: a verifier that does not read the status, or reads it and ignores the revoked member, accepts this AAE. The lookup itself is deferred in -03 (§5.2); a relying party that cannot perform it rejects every AAE carrying revocation_check fail-closed, also at step 8.",
     })
 
+    # 27-28: grants (§2.2.1). The grant binds {"verb": "book"}, its digest built as §2.2.2
+    # defines it. For an object of plain ASCII strings compact JSON with sorted keys is the
+    # RFC 8785 form.
+    def grant(verb, disposition):
+        action = json.dumps({"verb": verb}, sort_keys=True, separators=(",", ":")).encode("ascii")
+        return {
+            "action_binding": "sha256:" + hashlib.sha256(b"aae:enforce-action:v1\x00" + action).hexdigest(),
+            "type_fields": ["verb"],
+            "disposition": disposition,
+            "constraints": [],
+        }
+
+    # 27 — actions list the action, a grant forbids it (REJECT at step 6)
+    aae27 = {
+        "mandate": dict(root_mandate(["read", "book"]), grants=[grant("book", "forbid")]),
+        "constraints": {"max_transaction_value": max_tx(500, "USD")},
+        "validity": dict(full_window),
+    }
+    out.append({
+        "id": "aae-vector-27",
+        "name": "Grant forbids an action that actions lists — reject",
+        "description": "Root AAE whose mandate.actions contains the requested action and whose only grant forbids it. Every other check passes.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.2.1 (Presence of grants is binding), §2.2.3, §5 step 6",
+        "input": {"secured_aae": sign_jws(vc("urn:uuid:0000001b-0000-4000-8000-00000000001b", REGISTRY, AGENT_001, aae27), REGISTRY_KEY), "context": {
+            "current_time": NOON,
+            "requested_action": "book",
+            "action_context": {"amount": 300, "currency": "USD"},
+            "subject_binding": {"challenge_response_valid": True},
+        }},
+        "expected": {"result": "REJECT", "verification_step": 6, "rejection_reason": "grants_not_evaluated"},
+        "rationale": "The requested action is in mandate.actions, so a verifier that reads only that member accepts the AAE. Section 2.2.1 rules this out: where an AAE carries grants, a relying party that does not evaluate them MUST reject the envelope and MUST NOT fall back to actions. A relying party that does evaluate them reaches the same result, because the grant binds the action book with disposition forbid and §2.2.3 denies it. Both stop at step 6, where §5 places grant evaluation. The rejection_reason is the one of the reference verifier, which does not evaluate grants.",
+    })
+
+    # 28 — the parent carries grants, the delegated AAE carries none (REJECT at step 9)
+    root28_id, _ = na_ids(28)
+    root28 = sign_jws(vc(root28_id, REGISTRY, AGENT_A, {
+        "mandate": dict(root_mandate(["read", "book"], delegation_policy={"max_depth": 2}),
+                        grants=[grant("read", "hold")]),
+        "constraints": {"max_transaction_value": max_tx(500, "USD")},
+        "validity": dict(full_window),
+    }), REGISTRY_KEY)
+    out.append({
+        "id": "aae-vector-28",
+        "name": "Delegated AAE drops its parent's grants — reject",
+        "description": "Depth-1 delegated AAE without grants under a root AAE whose grant holds the action for a decision. The delegated actions are a subset of the parent's, and every other check passes.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §3 (Actions and grants), §5 step 9 (Grant attenuation)",
+        "input": {"secured_aae": na_child(28, full_window, root28), "context": step9_context([root28])},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "grants_not_evaluated"},
+        "rationale": "Section 3 requires a delegated AAE under a parent whose mandate carries grants to carry grants itself; a child that carries none presents no conditions to compare against the parent's, and the relying party MUST reject the chain. The comparison of mandate.actions alone passes here: read is in the parent's actions. The parent's grant holds read for a decision, and the child would perform it without one. A relying party that evaluates grants and one that does not both reject at step 9. The rejection_reason is the one of the reference verifier, which does not evaluate grants.",
+    })
+
+    # 29 — the parent's revocation status cannot be determined (REJECT at step 9)
+    root29_id, _ = na_ids(29)
+    root29 = na_root(29, dict(full_window, revocation_check="https://api.example.com/aae/revocation/{id}"))
+    ctx29 = step9_context([root29])
+    ctx29["revocation_responses"] = {root29_id: {"http_status": 503}}
+    out.append({
+        "id": "aae-vector-29",
+        "name": "Delegation, parent status cannot be determined — reject",
+        "description": "Depth-1 delegated AAE without a revocation_check of its own. Its parent (root) AAE carries revocation_check, and the endpoint answers HTTP 503. Every other check passes.",
+        "section_ref": "draft-kroehl-agentic-trust-aae-03 §2.4 (revocation_check), §5 step 9, §5.2 (Revocation checking, deferred), §7.5 (Delegation Revocation)",
+        "input": {"secured_aae": na_child(29, full_window, root29), "context": ctx29},
+        "expected": {"result": "REJECT", "verification_step": 9, "rejection_reason": "revocation_status_indeterminate"},
+        "rationale": "The parent AAE carries revocation_check, and its status cannot be determined. Section 2.4 names an HTTP 5xx response as such a case and requires the relying party to reject the AAE; the rule is stated for any AAE that carries the member, and this vector assumes no fail-open policy. Section 5.2 leads to the same result without a lookup: a relying party that cannot perform it rejects an AAE carrying revocation_check, and it names the parent's status as what the missing lookup leaves open. A rejected parent cannot carry the chain, so the descendant is rejected at step 9, which verifies the whole chain of ancestors. Step 9 itself lists steps 1 and 2 for every ancestor and excludes steps 4 and 5; it does not name step 8, so the result follows from §2.4 and §5.2 and not from the list in step 9. Vector 11 covers a parent known to be revoked, vector 04 an undetermined status on the presented AAE.",
+    })
+
     return out
 
 
@@ -790,6 +856,9 @@ def main() -> None:
         "aae-vector-24": "24-delegation-no-not-after.json",
         "aae-vector-25": "25-delegation-ancestor-no-not-after.json",
         "aae-vector-26": "26-revoked-single-use-unconsumed.json",
+        "aae-vector-27": "27-grant-forbids-listed-action.json",
+        "aae-vector-28": "28-delegation-drops-parent-grants.json",
+        "aae-vector-29": "29-delegation-parent-status-unknown.json",
     }
     # verification_mode (#2, enum runtime|structural). Rule: runtime = the
     # determining check consults live external state (clock for §2.4 validity,
@@ -819,6 +888,9 @@ def main() -> None:
         "aae-vector-24": "structural",  # step 2 required not_after absent — document shape
         "aae-vector-25": "structural",  # step 9 ancestor lacks required not_after — document shape
         "aae-vector-26": "runtime",     # step 8 revoked — needs revocation lookup
+        "aae-vector-27": "structural",  # step 6 grants — document field
+        "aae-vector-28": "structural",  # step 9 parent carries grants, child none — document compare
+        "aae-vector-29": "runtime",     # step 9 parent status indeterminate — needs revocation lookup
     }
     for v in vectors():
         v["verification_mode"] = mode[v["id"]]

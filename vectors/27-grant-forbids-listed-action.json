@@ -1,0 +1,27 @@
+{
+  "id": "aae-vector-27",
+  "name": "Grant forbids an action that actions lists \u2014 reject",
+  "description": "Root AAE whose mandate.actions contains the requested action and whose only grant forbids it. Every other check passes.",
+  "section_ref": "draft-kroehl-agentic-trust-aae-03 \u00a72.2.1 (Presence of grants is binding), \u00a72.2.3, \u00a75 step 6",
+  "input": {
+    "secured_aae": "eyJhbGciOiJFZERTQSIsImN0eSI6ImFhZStqc29uIiwia2lkIjoiZGlkOndlYjpleGFtcGxlLmNvbTpyZWdpc3RyeSNrZXktMSJ9.eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvbnMvY3JlZGVudGlhbHMvdjIiLCJodHRwczovL21vbHRydXN0LmNoL2NvbnRleHRzL2FhZS92MSJdLCJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIiwiQWdlbnRBdXRob3JpemF0aW9uRW52ZWxvcGUiXSwiaWQiOiJ1cm46dXVpZDowMDAwMDAxYi0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMWIiLCJpc3N1ZXIiOiJkaWQ6d2ViOmV4YW1wbGUuY29tOnJlZ2lzdHJ5IiwidmFsaWRGcm9tIjoiMjAyNi0wNS0yMFQwODowMDowMFoiLCJjcmVkZW50aWFsU3ViamVjdCI6eyJpZCI6ImRpZDp3ZWI6ZXhhbXBsZS5jb206YWdlbnQtMDAxIiwiYWFlIjp7Im1hbmRhdGUiOnsiYWN0aW9ucyI6WyJyZWFkIiwiYm9vayJdLCJwdXJwb3NlIjoiQnVzaW5lc3MgdHJhdmVsIGJvb2tpbmciLCJzY29wZSI6InRyYXZlbC12ZXJ0aWNhbCIsInByaW5jaXBhbF9kaWQiOiJkaWQ6d2ViOmV4YW1wbGUuY29tOmVudGVycHJpc2UtY29ycCIsImdyYW50cyI6W3siYWN0aW9uX2JpbmRpbmciOiJzaGEyNTY6OGUwMTBjN2M3M2MyNGY4OWI0ZmNkNjgwYWE1ODUxMjViNzUxZTM4MDI2ZjE3YjMxMGM0ZWNkMjBlNjAxNzEzYiIsInR5cGVfZmllbGRzIjpbInZlcmIiXSwiZGlzcG9zaXRpb24iOiJmb3JiaWQiLCJjb25zdHJhaW50cyI6W119XX0sImNvbnN0cmFpbnRzIjp7Im1heF90cmFuc2FjdGlvbl92YWx1ZSI6eyJ2YWx1ZSI6NTAwLCJjdXJyZW5jeSI6IlVTRCIsInJlcXVpcmVkIjp0cnVlfX0sInZhbGlkaXR5Ijp7Im5vdF9iZWZvcmUiOiIyMDI2LTA1LTIwVDA4OjAwOjAwWiIsIm5vdF9hZnRlciI6IjIwMjYtMDUtMjBUMTY6MDA6MDBaIiwic2luZ2xlX3VzZSI6ZmFsc2V9fX19.7mCWLeEW-BGlR8SPWAoVN9Ky-3dWbVBfGQ8fB_Xjw4bO9WaI5HAePBFkMIpIhujdAWuA4WOYodRdJDbbgi0RBA",
+    "context": {
+      "current_time": "2026-05-20T12:00:00Z",
+      "requested_action": "book",
+      "action_context": {
+        "amount": 300,
+        "currency": "USD"
+      },
+      "subject_binding": {
+        "challenge_response_valid": true
+      }
+    }
+  },
+  "expected": {
+    "result": "REJECT",
+    "verification_step": 6,
+    "rejection_reason": "grants_not_evaluated"
+  },
+  "rationale": "The requested action is in mandate.actions, so a verifier that reads only that member accepts the AAE. Section 2.2.1 rules this out: where an AAE carries grants, a relying party that does not evaluate them MUST reject the envelope and MUST NOT fall back to actions. A relying party that does evaluate them reaches the same result, because the grant binds the action book with disposition forbid and \u00a72.2.3 denies it. Both stop at step 6, where \u00a75 places grant evaluation. The rejection_reason is the one of the reference verifier, which does not evaluate grants.",
+  "verification_mode": "structural"
+}

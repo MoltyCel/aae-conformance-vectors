@@ -48,23 +48,23 @@ def summary(stdout: str) -> str:
 
 # --------------------------------------------------------------------- the passing case
 
-def test_reference_adapter_passes_all_90(tmp_path):
+def test_reference_adapter_passes_all_93(tmp_path):
     report = tmp_path / "report.json"
     code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--json", str(report))
     assert code == 0, out
-    assert summary(out) == "90/90 passed"
-    assert "native   22/22 passed" in out
+    assert summary(out) == "93/93 passed"
+    assert "native   25/25 passed" in out
     assert "enforce  26/26 passed" in out
     assert "resume   42/42 passed" in out
     data = json.loads(report.read_text())
     assert data["ok"] is True
-    assert data["families"] == {"native": {"passed": 22, "total": 22},
+    assert data["families"] == {"native": {"passed": 25, "total": 25},
                                 "enforce": {"passed": 26, "total": 26},
                                 "resume": {"passed": 42, "total": 42}}
     assert all(r["status"] == "PASS" for r in data["results"])
 
 
-@pytest.mark.parametrize("family,count", [("native", 22), ("enforce", 26), ("resume", 42)])
+@pytest.mark.parametrize("family,count", [("native", 25), ("enforce", 26), ("resume", 42)])
 def test_family_filter(family, count):
     code, out, _ = run(f"{PY} {shlex.quote(REFERENCE)}", "--family", family)
     assert code == 0
@@ -77,7 +77,7 @@ def test_wrong_result_fails_every_vector(tmp_path):
     report = tmp_path / "report.json"
     code, out, _ = run(faulty("wrong-result"), "--json", str(report))
     assert code == 1
-    assert summary(out) == "0/90 passed"
+    assert summary(out) == "0/93 passed"
     assert 'result "REJECT", expected "ACCEPT"' in out
     assert 'verdict "DENY", expected "PERMIT"' in out
     data = json.loads(report.read_text())
@@ -100,7 +100,7 @@ def test_resume_vectors_go_out_as_native_and_enforce_requests():
 def test_wrong_step_fails_native():
     code, out, _ = run(faulty("wrong-step"), "--family", "native")
     assert code == 1
-    assert summary(out) == "0/22 passed"
+    assert summary(out) == "0/25 passed"
     assert "verification_step 8, expected 7" in out
 
 
@@ -111,6 +111,15 @@ def test_native_family_catches_a_verifier_that_ignores_revoked():
     code, out, _ = run(faulty("leaf-ignores-revoked"), "--family", "native")
     failed = [line.split()[2] for line in out.splitlines() if line.startswith("FAIL")]
     assert failed == ["26-revoked-single-use-unconsumed.json"], out
+    assert code == 1
+
+
+def test_native_family_catches_a_verifier_that_passes_an_unknown_parent_status():
+    # The adapter rejects a parent known to be revoked (vector 11) and accepts one whose
+    # status cannot be determined. Only vector 29 sees that.
+    code, out, _ = run(faulty("ancestor-unknown-passes"), "--family", "native")
+    failed = [line.split()[2] for line in out.splitlines() if line.startswith("FAIL")]
+    assert failed == ["29-delegation-parent-status-unknown.json"], out
     assert code == 1
 
 
@@ -249,7 +258,7 @@ def test_unterminated_quote_is_a_usage_error():
 def test_python_skeleton_fails_cleanly():
     code, out, _ = run(f"{PY} {shlex.quote(SKELETON_PY)}")
     assert code == 1
-    assert summary(out) == "0/90 passed"
+    assert summary(out) == "0/93 passed"
     assert "implementation returned an error: not implemented" in out
     assert "exited with status" not in out
 
@@ -258,7 +267,7 @@ def test_python_skeleton_fails_cleanly():
 def test_js_skeleton_fails_cleanly():
     code, out, _ = run(f"node {shlex.quote(SKELETON_JS)}")
     assert code == 1
-    assert summary(out) == "0/90 passed"
+    assert summary(out) == "0/93 passed"
     assert "implementation returned an error: not implemented" in out
     assert "exited with status" not in out
 
