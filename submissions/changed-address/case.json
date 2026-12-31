@@ -1,0 +1,35 @@
+{
+  "format": "aae-submitted-case/1",
+  "id": "changed-address",
+  "title": "The delivery address changes after the approval",
+  "draft": "draft-kroehl-agentic-trust-aae-03",
+  "kind": "enforce_check",
+  "input": {
+    "mandate": {
+      "mandate_version": "1.0",
+      "grants": [
+        {
+          "action_binding": "sha256:bc534d9c4d293595983c5d96e5b0044434ec98f8b362d7b387f3663a54184bd4",
+          "type_fields": ["verb", "item"],
+          "disposition": "allow",
+          "constraints": [
+            { "type": "exact", "field": "item_price", "value": "49.00 EUR" },
+            { "type": "exact", "field": "delivery_address", "value": "12 Elm Street" }
+          ]
+        }
+      ]
+    },
+    "transaction": {
+      "action": { "verb": "order", "item": "kettle" },
+      "item_price": "49.00 EUR",
+      "delivery_address": "80 Harbour Road"
+    }
+  },
+  "expected": {
+    "outcome": "DENY",
+    "rule": "exact",
+    "why": "The address differs from the one in the mandate (section 2.2.3)."
+  },
+  "source": { "author": "Your name", "created": "2027-01-04" },
+  "license": "Apache-2.0"
+}
