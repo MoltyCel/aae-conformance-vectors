@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MoltyCel/aae-conformance-vectors/schema/verdict-vocabularies-schema.json",
+  "title": "Verdict vocabularies, side by side",
+  "description": "Schema of docs/verdict-vocabularies.json. An empty cell list means that the pinned material publishes no case for the situation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "version", "status", "repository_main_at_collection", "sources", "vocabularies", "rows"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "title": {"type": "string"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "status": {"type": "string"},
+    "repository_main_at_collection": {"$ref": "#/$defs/commit"},
+    "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
+    "vocabularies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vocabulary"}},
+    "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}}
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "text": {"type": "string", "minLength": 1},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "effect": {
+      "description": "What the value alone means for the checked action. no_obstacle: this check does not stand in the way. blocked: the action does not proceed on this value. conditional: a named condition is outstanding. already_performed: the action happened before the check. not_applicable: the value is a reason, a status or an axis and decides nothing alone.",
+      "enum": ["no_obstacle", "blocked", "conditional", "already_performed", "not_applicable"]
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "dependentRequired": {"path": ["line"], "line": ["path"]},
+      "properties": {
+        "source": {"$ref": "#/$defs/text"},
+        "path": {"$ref": "#/$defs/text"},
+        "line": {"type": "integer", "minimum": 1}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "author", "pin", "url", "license", "retrieved_from", "sha256", "retrieved_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["repository", "archive", "file", "message"]},
+        "title": {"$ref": "#/$defs/text"},
+        "author": {"$ref": "#/$defs/text"},
+        "pin": {"$ref": "#/$defs/text"},
+        "url": {"type": "string", "pattern": "^https://"},
+        "license": {"$ref": "#/$defs/text"},
+        "license_note": {"$ref": "#/$defs/text"},
+        "retrieved_from": {"type": "string", "pattern": "^https://"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "retrieved_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"}
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "title", "authors", "column", "question", "precedence", "note", "values"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "label": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "authors": {"$ref": "#/$defs/text"},
+        "column": {"type": "boolean"},
+        "question": {"$ref": "#/$defs/text"},
+        "precedence": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ids"}]},
+        "note": {"$ref": "#/$defs/text"},
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "layer", "meaning", "effect", "effect_basis", "ref"],
+            "properties": {
+              "value": {"$ref": "#/$defs/text"},
+              "layer": {"$ref": "#/$defs/text"},
+              "meaning": {"$ref": "#/$defs/text"},
+              "effect": {"$ref": "#/$defs/effect"},
+              "effect_basis": {"description": "stated: the material says it. derived: our reading of the material.", "enum": ["stated", "derived"]},
+              "ref": {"$ref": "#/$defs/ref"}
+            }
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case", "value", "basis", "ref"],
+      "properties": {
+        "case": {"$ref": "#/$defs/text"},
+        "value": {"$ref": "#/$defs/text"},
+        "detail": {"$ref": "#/$defs/text"},
+        "axes": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/text"}},
+        "basis": {"description": "expected: the published expectation of the case. run: a published result. reading: a reading stated in a list message.", "enum": ["expected", "run", "reading"]},
+        "by": {"$ref": "#/$defs/text"},
+        "ref": {"$ref": "#/$defs/ref"}
+      },
+      "if": {"properties": {"basis": {"const": "reading"}}},
+      "then": {"required": ["by"]}
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "situation", "cells", "consequence", "separation"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^S\\d\\d$"},
+        "situation": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "cells": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/entry"}}},
+        "consequence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["same", "effects"],
+          "properties": {
+            "same": {"description": "null if only one column has a case.", "type": ["boolean", "null"]},
+            "effects": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/effect"}, "additionalProperties": {"$ref": "#/$defs/ids"}}
+          }
+        },
+        "separation": {
+          "description": "Computed against one related row, for the columns that have a case in both.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["compared_with", "separated", "separated_by_reason_only", "same_value", "mixed"],
+          "properties": {
+            "compared_with": {"type": "string", "pattern": "^S\\d\\d$"},
+            "separated": {"$ref": "#/$defs/ids"},
+            "separated_by_reason_only": {"$ref": "#/$defs/ids"},
+            "same_value": {"$ref": "#/$defs/ids"},
+            "mixed": {"$ref": "#/$defs/ids"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Render docs/VERDICT-VOCABULARIES.md from docs/verdict-vocabularies.json.
+
+    python3 tools/render_verdict_vocabularies.py           write the page
+    python3 tools/render_verdict_vocabularies.py --check   exit 1 if the page differs
+
+Standard library only.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+DATA = os.path.join(ROOT, "docs", "verdict-vocabularies.json")
+PAGE = os.path.join(ROOT, "docs", "VERDICT-VOCABULARIES.md")
+EMPTY = "not evidenced"
+
+EFFECT = {
+    "no_obstacle": "no obstacle",
+    "blocked": "blocked",
+    "conditional": "conditional",
+    "already_performed": "already performed",
+    "not_applicable": "–",
+}
+
+INTRO = """\
+# Verdict and state values, side by side
+
+Several groups on the W3C agent lists publish checkers for delegated authority and
+approvals, and each checker has its own result values. This page lists those values and
+shows, for {rows} situations, which value each group's published material assigns.
+
+The page is informative. The authors have not agreed on it as a mapping, and it does not
+rank the vocabularies. Corrections are welcome as an issue or on the list.
+
+This file is generated from [`verdict-vocabularies.json`](verdict-vocabularies.json),
+whose format is defined in
+[`verdict-vocabularies-schema.json`](../schema/verdict-vocabularies-schema.json).
+
+## How to read the table
+
+- A row is a situation. A cell shows the value, the published case it comes from, and the
+  reason code or rule that the material reports beside it.
+- Most cells quote the published expectation of a case. "(run)" marks the published result
+  of a run, "(reading)" a reading that its author stated in a list message.
+- "{empty}" means that no case for the situation was found in the pinned material. The
+  vocabulary may still have a value for it.
+- The cases in one row are similar, and they are not identical inputs. Each checker
+  receives a different record and answers its own question; the questions are listed with
+  the values below.
+- No checker was run for this page. The values were read from the pinned files.
+- The UIBC pack is a zip archive, so its links download the archive. The case ids are in
+  `vectors.json`, and the definitions are in `check.py`.
+"""
+
+CONSEQUENCE = """\
+## Consequence for the action, and where values separate or merge
+
+"Same consequence" compares what the values in a row mean for the checked action. *No
+obstacle* means that this check does not stand in the way; other checks may still. *Blocked*
+means that the action does not proceed on this value, whether it is refused, held or waiting
+for a person. *Conditional* means that a named condition is outstanding. *Already performed*
+means that the action happened before the check.
+
+The three columns after "Compared with" compare the row with one related row, for every vocabulary that has a
+case in both. They show which vocabularies give the two situations different values, which
+use one value and differ only in the reason code, and which use one value without a separate
+reason. "Partly" marks a vocabulary whose cases in the two rows share some values.
+"""
+
+LIMITS = """\
+## What this page does not cover
+
+- The table shows the state of the pins above. Later revisions may change values, and two
+  authors have announced further revisions on the list.
+- {missing} of {total} cells have no published case. An empty cell is no finding about the
+  vocabulary.
+- The effect of a value is marked *stated* where the material describes it and *derived*
+  where it is our reading. All UIBC effects except NOT EVALUABLE are derived.
+- The AAE column covers release v1.11.0; vectors added to main after that release are not
+  included. The composition vectors in `interop/psea` report one value per stage of a
+  combined check and are left out. The parser fixtures in
+  `integer-encoding-v1` also use `accept` and `refuse` for raw input; these are not verdicts
+  on an authorization and are left out.
+- Checkers for stored records and memory restore, such as the `restore-v1` fixtures that
+  Yasha Khandelwal posted with the values `verified` and `rejected`
+  ([message](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0192.html)),
+  are outside this table.
+
+## Checking and changing this page
+
+`tests/test_verdict_vocabularies.py` validates the JSON against its schema, compares every
+AAE cell with the vector or fixture in this repository, recomputes the consequence and
+separation columns, and checks that this page matches the JSON. The cells of the other
+vocabularies cannot be checked offline; follow the link in the cell to the pinned line.
+
+After a change to the JSON, run `python3 tools/render_verdict_vocabularies.py`.
+"""
+
+
+def esc(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def url(ref: dict, sources: dict) -> str:
+    source = sources[ref["source"]]
+    if source["kind"] == "repository":
+        return f"{source['url']}{ref['path']}#L{ref['line']}"
+    return source["url"]
+
+
+def where(ref: dict, sources: dict) -> str:
+    """Link text for a definition: file and line, or the archive message."""
+    source = sources[ref["source"]]
+    if source["kind"] == "message":
+        return f"[{source['pin']}]({source['url']})"
+    name = ref["path"].rsplit("/", 1)[-1]
+    return f"[{name}, line {ref['line']}]({url(ref, sources)})"
+
+
+def entry(e: dict, sources: dict) -> str:
+    out = f"`{e['value']}`"
+    if "axes" in e:
+        out += " (" + ", ".join(f"{k} `{v}`" for k, v in e["axes"].items()) + ")"
+    out += f" [{e['case']}]({url(e['ref'], sources)})"
+    if "detail" in e:
+        out += f": {e['detail']}"
+    if e["basis"] == "reading":
+        out += f" (reading, {e['by']})"
+    elif e["basis"] == "run":
+        out += " (run)"
+    return esc(out)
+
+
+def table(head: list, rows: list) -> list:
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + \
+           ["| " + " | ".join(r) + " |" for r in rows] + [""]
+
+
+def render(doc: dict) -> str:
+    sources = {s["id"]: s for s in doc["sources"]}
+    vocs = {v["id"]: v for v in doc["vocabularies"]}
+    cols = [v for v in doc["vocabularies"] if v["column"]]
+    label = lambda i: vocs[i]["label"]  # noqa: E731
+    total = len(doc["rows"]) * len(cols)
+    missing = sum(not r["cells"][c["id"]] for r in doc["rows"] for c in cols)
+    out = [INTRO.format(rows=len(doc["rows"]), empty=EMPTY)]
+
+    out += ["## Sources", "",
+            f"Collected against main `{doc['repository_main_at_collection']}` of this repository. The",
+            "hash is the SHA-256 of the downloaded archive or page. Archives and pages are generated by",
+            "their hosts, so a later download can have another hash; the pin identifies the content.", ""]
+    out += table(["Source", "Author", "Pin", "Retrieved (UTC)", "SHA-256", "License"], [
+        [f"[{esc(s['title'])}]({s['url']})", esc(s["author"]), f"`{s['pin']}`", s["retrieved_at"], f"`{s['sha256']}`",
+         esc(s["license"] + (f". {s['license_note']}" if "license_note" in s else ""))] for s in doc["sources"]])
+
+    out += ["## Table", ""]
+    out += table(["Situation"] + [c["label"] for c in cols], [
+        [f"**{r['id']}** {esc(r['situation'])}"] +
+        ["<br>".join(entry(e, sources) for e in r["cells"][c["id"]]) or EMPTY for c in cols]
+        for r in doc["rows"]])
+
+    out += [CONSEQUENCE]
+    rows = []
+    for r in doc["rows"]:
+        same, effects, sep = r["consequence"]["same"], r["consequence"]["effects"], r["separation"]
+        if same is None:
+            cons = f"only one column has a case ({EFFECT[next(iter(effects))]})"
+        elif same:
+            cons = f"yes: {EFFECT[next(iter(effects))]}"
+        else:
+            cons = "no: " + "; ".join(f"{EFFECT[k]} ({', '.join(map(label, v))})" for k, v in effects.items())
+        merged = list(map(label, sep["same_value"])) + [f"{label(i)} (partly)" for i in sep["mixed"]]
+        rows.append([r["id"], cons, sep["compared_with"], ", ".join(map(label, sep["separated"])) or "–",
+                     ", ".join(map(label, sep["separated_by_reason_only"])) or "–", ", ".join(merged) or "–",
+                     esc(r.get("note", ""))])
+    out += table(["Row", "Same consequence", "Compared with", "Different value", "Same value, different reason", "Same value", "Note"], rows)
+
+    out += ["## The values", ""]
+    for v in doc["vocabularies"]:
+        out += [f"### {v['label']}: {v['title']}", "", f"Author: {v['authors']}. Question: {v['question']}", "", v["note"], ""]
+        if v["precedence"]:
+            out += ["Precedence if several apply: " + " > ".join(f"`{p}`" for p in v["precedence"]) + ".", ""]
+        out += table(["Value", "Kind", "Meaning, in our words", "Effect on the action", "Source"], [
+            [f"`{x['value']}`", esc(x["layer"]), esc(x["meaning"]),
+             EFFECT[x["effect"]] + (f" ({x['effect_basis']})" if x["effect"] != "not_applicable" else ""),
+             where(x["ref"], sources)] for x in v["values"]])
+    out.append(LIMITS.format(missing=missing, total=total))
+    return "\n".join(out)
+
+
+def main(argv=None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    with open(DATA, encoding="utf-8") as fh:
+        text = render(json.load(fh))
+    if args == ["--check"]:
+        with open(PAGE, encoding="utf-8") as fh:
+            same = fh.read() == text
+        print("docs/VERDICT-VOCABULARIES.md matches the JSON" if same else
+              "docs/VERDICT-VOCABULARIES.md differs; run tools/render_verdict_vocabularies.py")
+        return 0 if same else 1
+    if args:
+        print(__doc__)
+        return 2
+    with open(PAGE, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
