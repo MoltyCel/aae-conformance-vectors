@@ -15,19 +15,19 @@
       "license": "IETF Trust Legal Provisions (BCP 78)",
       "retrieved_from": "https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt",
       "sha256": "e7002da6424562bd945406a39a5affeb8abb021a5af8bd8db3668432341ffbb5",
-      "retrieved_at": "2026-12-31T22:07:34Z"
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "aae-vectors",
       "kind": "repository",
-      "title": "aae-conformance-vectors v1.11.0",
+      "title": "aae-conformance-vectors v1.12.0",
       "author": "MolTrust (Lars Kroehl)",
-      "pin": "f0542380a27e9eb6c5aa3e9eac147baf8d172c55",
-      "url": "https://github.com/MoltyCel/aae-conformance-vectors/blob/f0542380a27e9eb6c5aa3e9eac147baf8d172c55/",
+      "pin": "6e4e89838f0fdcb8878465e6767720e6c517d0bc",
+      "url": "https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/",
       "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/MoltyCel/aae-conformance-vectors/tar.gz/f0542380a27e9eb6c5aa3e9eac147baf8d172c55",
-      "sha256": "11c1bac159692ed134a62c765380aa231feb8897934f37f3ecbbb560db6e9d21",
-      "retrieved_at": "2026-12-31T22:07:35Z"
+      "retrieved_from": "https://codeload.github.com/MoltyCel/aae-conformance-vectors/tar.gz/6e4e89838f0fdcb8878465e6767720e6c517d0bc",
+      "sha256": "b0e640cd07a7095ff7aa8d5955665cae08fa85b5e948a303eeadb987bb4eb7fa",
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "uibc",
@@ -81,14 +81,14 @@
     {
       "id": "softledger",
       "kind": "repository",
-      "title": "softledger-verify, receiver verdict and handoff profile",
+      "title": "softledger-verify v0.4.0, receiver verdict and handoff profile",
       "author": "Seunghyun (Minik) Kim (Blockwave Labs)",
-      "pin": "c2e84fc692650ccacb8f3747b56f62b1b4f41ff9",
-      "url": "https://github.com/minikwave/softledger-verify/blob/c2e84fc692650ccacb8f3747b56f62b1b4f41ff9/",
+      "pin": "276aa41881b67f111af5716d83d87d798b4ce9a2",
+      "url": "https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/",
       "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/minikwave/softledger-verify/tar.gz/c2e84fc692650ccacb8f3747b56f62b1b4f41ff9",
-      "sha256": "35fdb4b4ffb0871f85db7d686b06a93aaadbaf995d86b80edd5a7f3c07978480",
-      "retrieved_at": "2026-12-31T21:57:09Z"
+      "retrieved_from": "https://codeload.github.com/minikwave/softledger-verify/tar.gz/276aa41881b67f111af5716d83d87d798b4ce9a2",
+      "sha256": "13dbc71401eff706243317b8290b0845dd43c39f9a896628d1b7aa079c719954",
+      "retrieved_at": "2026-12-31T22:15:37Z"
     },
     {
       "id": "hopley-reader",
@@ -140,7 +140,7 @@
       "license_note": "Public list archive; cited and summarized, not reproduced.",
       "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html",
       "sha256": "3736f55604d66a5b34445b25226a3b58b4bfef5bb1caa1064b802c656ccf0cac",
-      "retrieved_at": "2026-12-31T22:07:34Z"
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "mail-ac-0144",
@@ -153,7 +153,7 @@
       "license_note": "Public list archive; cited and summarized, not reproduced.",
       "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0144.html",
       "sha256": "d3538d6485b98c71f5d4239100e86ee7abbc678ef5b1fed6a5149dac77811dc0",
-      "retrieved_at": "2026-12-31T22:07:34Z"
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "mail-ac-0148",
@@ -166,7 +166,7 @@
       "license_note": "Public list archive; cited and summarized, not reproduced.",
       "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html",
       "sha256": "b9acead4cc5c1e4d8a00e67788bf03535a15e4a0f32039b33362ce749db6c670",
-      "retrieved_at": "2026-12-31T22:07:34Z"
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "mail-ap-0117",
@@ -179,7 +179,7 @@
       "license_note": "Public list archive; cited and summarized, not reproduced.",
       "retrieved_from": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0117.html",
       "sha256": "8deb9b20012ff480e9a8d37b881befbeeb7d4e3f15a481216cf2b6d534a4f4a8",
-      "retrieved_at": "2026-12-31T22:07:34Z"
+      "retrieved_at": "2026-12-31T22:14:29Z"
     }
   ],
   "vocabularies": [
@@ -202,7 +202,7 @@
           "ref": {
             "source": "aae-vectors",
             "path": "docs/CONFORMANCE.md",
-            "line": 26
+            "line": 27
           }
         },
         {
@@ -214,7 +214,7 @@
           "ref": {
             "source": "aae-vectors",
             "path": "docs/CONFORMANCE.md",
-            "line": 25
+            "line": 26
           }
         },
         {
@@ -879,7 +879,7 @@
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
-            "line": 35
+            "line": 40
           }
         },
         {
@@ -891,7 +891,7 @@
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
-            "line": 36
+            "line": 41
           }
         },
         {
@@ -903,19 +903,19 @@
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
-            "line": 37
+            "line": 42
           }
         },
         {
           "value": "NOT_EVALUABLE",
           "layer": "verdict",
-          "meaning": "Evidence is missing or unproven, or the scenario or a field is unknown.",
+          "meaning": "Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact.",
           "effect": "blocked",
           "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
-            "line": 38
+            "line": 43
           }
         }
       ]
@@ -1477,7 +1477,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 20
+              "line": 22
             }
           }
         ],
@@ -1665,7 +1665,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 663
+              "line": 687
             }
           }
         ],
@@ -2050,6 +2050,17 @@
               "source": "aae-vectors",
               "path": "vectors/04-revocation-endpoint-5xx.json",
               "line": 25
+            }
+          },
+          {
+            "case": "29",
+            "value": "REJECT",
+            "detail": "step 9, revocation_status_indeterminate",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/29-delegation-parent-status-unknown.json",
+              "line": 28
             }
           },
           {
@@ -2632,7 +2643,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 328
+              "line": 342
             }
           }
         ],
@@ -2729,7 +2740,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 391
+              "line": 407
             }
           }
         ],
@@ -2899,7 +2910,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 553
+              "line": 574
             }
           }
         ],
@@ -3262,7 +3273,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 1624
+              "line": 1690
             }
           }
         ],
@@ -3527,7 +3538,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 1390
+              "line": 1449
             }
           }
         ],
@@ -3607,7 +3618,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 1356
+              "line": 1414
             }
           }
         ],
@@ -3650,7 +3661,7 @@
         "same_value": [],
         "mixed": []
       },
-      "note": "AA-28 has no policy on record; HP-41 declares the policy at_dispatch. OQ-01 was an open question in revision 2, and the reader's result is unscored."
+      "note": "AA-28 has no policy on record; in HP-41 the default policy of the receiver checks the right at dispatch. OQ-01 was an open question in revision 2, and the reader's result is unscored."
     },
     {
       "id": "S25",
@@ -3770,7 +3781,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 1062
+              "line": 1113
             }
           }
         ],
@@ -3867,7 +3878,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 829
+              "line": 873
             }
           },
           {
@@ -3878,7 +3889,7 @@
             "ref": {
               "source": "softledger",
               "path": "vectors/handoff-profile.v1.json",
-              "line": 888
+              "line": 934
             }
           }
         ],

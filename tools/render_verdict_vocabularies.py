@@ -80,9 +80,10 @@ LIMITS = """\
   vocabulary.
 - The effect of a value is marked *stated* where the material describes it and *derived*
   where it is our reading. All UIBC effects except NOT EVALUABLE are derived.
-- The AAE column covers release v1.11.0; vectors added to main after that release are not
-  included. The composition vectors in `interop/psea` report one value per stage of a
-  combined check and are left out. The parser fixtures in
+- The AAE column covers release v1.12.0; vectors added to main after that release are not
+  included. Vectors 27 and 28 report that the reference verifier does not evaluate grants
+  (`grants_not_evaluated`), so they have no row. The composition vectors in `interop/psea`
+  report one value per stage of a combined check and are left out. The parser fixtures in
   `integer-encoding-v1` also use `accept` and `refuse` for raw input; these are not verdicts
   on an authorization and are left out.
 - Checkers for stored records and memory restore, such as the `restore-v1` fixtures that
