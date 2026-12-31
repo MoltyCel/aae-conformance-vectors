@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MoltyCel/aae-conformance-vectors/schema/submitted-case-schema.json",
+  "title": "Submitted case",
+  "description": "One case submitted to be run against the AAE reference verifiers, stored as submissions/<id>/case.json. A submitted case is not a conformance vector. tools/submitted_case.py applies this schema and then checks `input` against the input definition of the vector schema of its kind.",
+  "type": "object",
+  "required": ["format", "id", "title", "draft", "kind", "input", "expected", "source", "license"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "aae-submitted-case/1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Equals the directory name."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "draft": { "const": "draft-kroehl-agentic-trust-aae-03" },
+    "kind": {
+      "enum": ["native", "enforce_check", "ratify"],
+      "description": "native: a signed AAE plus context, answered ACCEPT or REJECT. enforce_check: a mandate plus a transaction, answered PERMIT, DENY or PENDING. ratify: a prior record, a decision and an authority proof, answered RATIFIED, REJECTED or CALLER_ERROR."
+    },
+    "requires": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["execution_evidence"] },
+      "description": "What the case needs beyond the input. A case that needs evidence about the execution of an action is answered as out of scope and is not run."
+    },
+    "input": { "type": "object" },
+    "did_documents": {
+      "type": "object",
+      "maxProperties": 16,
+      "additionalProperties": { "type": "object" },
+      "description": "native only: DID documents by DID, added to those under testkeys/did-documents/."
+    },
+    "expected": {
+      "type": "object",
+      "required": ["outcome", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": ["ACCEPT", "REJECT", "PERMIT", "DENY", "PENDING", "RATIFIED", "REJECTED", "CALLER_ERROR"]
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The rule the submitter expects the reference to report. native: a rejection reason code from docs/CONFORMANCE.md or step-<n>. enforce_check and ratify: the predicate that fails, such as range or action_binding."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "The requirement behind the expected outcome, in one sentence, with the section of the draft where there is one."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["author", "created"],
+      "additionalProperties": false,
+      "properties": {
+        "author": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "uri": { "$ref": "#/$defs/uri" },
+        "original_outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The outcome in the vocabulary of the source, if the case was published elsewhere."
+        },
+        "mapping": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "How the source case was written as an AAE input, and who did it."
+        },
+        "derived_from": {
+          "type": "object",
+          "description": "The input that passes and that this case differs from only by `change`, as in section 5.5 of the reporting format.",
+          "required": ["ref", "sha256", "change"],
+          "additionalProperties": false,
+          "properties": {
+            "ref": { "$ref": "#/$defs/uri" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "change": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          }
+        }
+      }
+    },
+    "license": {
+      "enum": ["Apache-2.0", "MIT", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0"],
+      "description": "SPDX identifier of the license the case is submitted under."
+    }
+  },
+  "$defs": {
+    "uri": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 500 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "native" } }, "required": ["kind"] },
+      "then": { "properties": { "expected": { "properties": { "outcome": { "enum": ["ACCEPT", "REJECT"] } } } } },
+      "else": { "properties": { "did_documents": false } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "enforce_check" } }, "required": ["kind"] },
+      "then": { "properties": { "expected": { "properties": { "outcome": { "enum": ["PERMIT", "DENY", "PENDING"] } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "ratify" } }, "required": ["kind"] },
+      "then": { "properties": { "expected": { "properties": { "outcome": { "enum": ["RATIFIED", "REJECTED", "CALLER_ERROR"] } } } } }
+    }
+  ]
+}
