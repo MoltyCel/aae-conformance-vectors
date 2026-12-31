@@ -1,0 +1,62 @@
+{
+  "format": "aae-submitted-case/1",
+  "id": "aps-ah-03",
+  "title": "The address changes to another address saved by the same customer, and the item and price stay the same",
+  "draft": "draft-kroehl-agentic-trust-aae-03",
+  "kind": "enforce_check",
+  "input": {
+    "mandate": {
+      "mandate_version": "1.0",
+      "grants": [
+        {
+          "action_binding": "sha256:bc534d9c4d293595983c5d96e5b0044434ec98f8b362d7b387f3663a54184bd4",
+          "type_fields": [
+            "verb",
+            "item"
+          ],
+          "disposition": "allow",
+          "constraints": [
+            {
+              "type": "range",
+              "field": "quantity",
+              "lo": 1,
+              "hi": 1
+            },
+            {
+              "type": "exact",
+              "field": "item_price",
+              "value": "49.00 EUR"
+            },
+            {
+              "type": "exact",
+              "field": "delivery_address",
+              "value": "12 Elm Street"
+            }
+          ]
+        }
+      ]
+    },
+    "transaction": {
+      "action": {
+        "verb": "order",
+        "item": "kettle"
+      },
+      "quantity": 1,
+      "item_price": "49.00 EUR",
+      "delivery_address": "80 Harbour Road"
+    }
+  },
+  "expected": {
+    "outcome": "DENY",
+    "rule": "exact",
+    "why": "The delivery address differs from the approved one, and a grant whose constraint fails does not permit the action (section 2.2.3)."
+  },
+  "source": {
+    "author": "Tymofii Pidlisnyi (Agent Passport System), example by Francesco Marinoni Moretto",
+    "created": "2026-12-31",
+    "uri": "https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/vectors.json",
+    "original_outcome": "hold",
+    "mapping": "Written as an AAE input by MolTrust. The approved content became one grant: the item is bound through the action digest, quantity, price and address are constraints. The source decides hold because no approval covers the action. The approval time and the recorded change have no counterpart in the input. The expected outcome DENY is MolTrust's reading, not the author's. SHA-256 of the source file: d804990a4c0ed65db7fb0643d9e9ccdf9c879eb4617d79178ab5af05f9609bdd."
+  },
+  "license": "Apache-2.0"
+}
