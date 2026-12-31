@@ -12,6 +12,7 @@ This repository accepts:
 - Schema improvements — proposals against `schema/vector-schema.json`, see open
   issues for current discussion (e.g. #2 for `verification_mode`)
 - Reference verifier patches — fixes or extensions to `examples/python-verify.py`
+- Submitted cases: a single input with the outcome you expect, filed under `submissions/<id>/`, see `submissions/README.md`. The requirements for vectors below do not apply to them.
 
 Out of scope:
 
