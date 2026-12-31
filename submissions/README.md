@@ -10,7 +10,7 @@ A submitted case is one input for the reference verifiers of draft-kroehl-agenti
        pip install './runner/python[reference]' jsonschema
        python3 tools/submitted_case.py run submissions/<id>/case.json
 
-3. Open a pull request. A workflow looks for new cases three times an hour. The comment `/run-case` on the pull request starts it right away.
+3. Open a pull request and comment `/run-case` on it. A scheduled run also picks up cases without the comment, but GitHub can delay scheduled runs.
 
 The workflow posts one comment per case with the full record. A changed file gets a new record, and earlier ones stay. A file that is not a valid case gets a comment with the reasons. The other checks on the pull request may wait for approval by a maintainer; the record does not depend on them.
 
