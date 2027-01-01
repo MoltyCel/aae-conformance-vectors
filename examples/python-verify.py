@@ -198,8 +198,8 @@ def check_revocation(vc: dict, ctx: dict, step: int, revoked_reason: str = "revo
     if "revocation_check" not in validity:
         return
     resp = (ctx.get("revocation_responses") or {}).get(vc["id"])
-    if resp is None:
-        # MUST query; if status cannot be determined, fail closed
+    if not isinstance(resp, dict):
+        # no answer, or not a JSON object: MUST query, and fail closed
         raise Reject(step, "revocation_status_indeterminate")
     status = resp.get("http_status")
     looked_up = isinstance(status, int) and not isinstance(status, bool)
@@ -207,8 +207,10 @@ def check_revocation(vc: dict, ctx: dict, step: int, revoked_reason: str = "revo
         raise Reject(step, "revocation_status_indeterminate")
     if resp.get("revoked") is True:
         raise Reject(step, revoked_reason)
-    if not looked_up:
-        # no http_status: nothing records that the endpoint was queried
+    if not looked_up or status != 200 or resp.get("revoked") is not False:
+        # Only a recorded 200 with a boolean revoked: false establishes the status. Without
+        # http_status nothing records that the endpoint was queried; a 404 or an answer
+        # without a boolean revoked member (§2.4) does not say "not revoked".
         raise Reject(step, "revocation_status_indeterminate")
 
 

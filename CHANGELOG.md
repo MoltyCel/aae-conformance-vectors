@@ -7,6 +7,14 @@ described under "Release history" in [README.md](README.md#versioning).
 
 ### Fixed
 
+- `examples/python-verify.py` accepted an AAE with `validity.revocation_check` when the
+  recorded answer did not establish the revocation status: no `revoked` member, a value that
+  is not a boolean, or HTTP 404. -03 §2.4 requires a boolean `revoked` member and rejection
+  where the status cannot be determined. Only status 200 with `revoked: false` is accepted
+  now, every other answer rejects with `revocation_status_indeterminate` or, for
+  `revoked: true`, as before. The rule covers the presented AAE (step 8) and every ancestor
+  (step 9). 1.12.0 and earlier releases are affected; an implementation modelled on them
+  should make the same change. No vector changes.
 - `interop/octa-reconcile/build_fixture.py` names the encoding and the line ending when it
   writes, so `tools/check_octa_reconcile.py` passes in a Windows clone made with
   `core.autocrlf=false`. Before, the rebuilt `.jsonl` files had CRLF line ends and the check
