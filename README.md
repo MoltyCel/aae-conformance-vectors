@@ -136,6 +136,10 @@ digest from the input, and which conformance claim a result supports. The wire f
 [`adapters/python-reference/`](adapters/python-reference/), the reference verifiers behind
 the protocol, and requires 93/93 from each.
 
+## Submit a case
+
+A case from your own work can be run against the reference verifiers without becoming a vector. Add one file, `submissions/<id>/case.json`, in a pull request. A workflow runs it and posts a record on the pull request with the outcome the verifier returned and the one you expected. The format and an example are in [`submissions/README.md`](submissions/README.md).
+
 ## Resume scenarios
 
 [`scenarios/permission-to-retry/`](scenarios/permission-to-retry/) reads the 14 resume
