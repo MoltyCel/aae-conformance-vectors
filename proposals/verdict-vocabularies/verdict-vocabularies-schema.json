@@ -1,23 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/MoltyCel/aae-conformance-vectors/schema/verdict-vocabularies-schema.json",
   "title": "Verdict vocabularies, side by side",
-  "description": "Schema of docs/verdict-vocabularies.json. An empty cell list means that the pinned material publishes no case for the situation.",
+  "description": "Schema of verdict-vocabularies.json. An empty cell list means that the pinned material publishes no case for the situation.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "title", "version", "status", "repository_main_at_collection", "sources", "vocabularies", "rows"],
+  "required": ["$schema", "title", "status", "date", "drafted_by", "license", "sources", "vocabularies", "rows"],
   "properties": {
     "$schema": {"type": "string"},
     "title": {"type": "string"},
-    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
     "status": {"type": "string"},
-    "repository_main_at_collection": {"$ref": "#/$defs/commit"},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\d$"},
+    "drafted_by": {"$ref": "#/$defs/text"},
+    "license": {"$ref": "#/$defs/text"},
     "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
     "vocabularies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vocabulary"}},
     "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}}
   },
   "$defs": {
-    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "text": {"type": "string", "minLength": 1},
     "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
     "effect": {

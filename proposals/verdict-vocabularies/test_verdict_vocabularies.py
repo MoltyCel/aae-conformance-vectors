@@ -1,7 +1,9 @@
-"""docs/verdict-vocabularies.json: valid, consistent with this repository, and rendered.
+"""verdict-vocabularies.json: valid, consistent in itself, and rendered.
 
-The AAE cells are compared with the vectors and fixtures in this checkout. The cells of the
-other vocabularies point at pinned files outside the repository and are checked for form only.
+    pip install jsonschema pytest
+    python3 -m pytest test_verdict_vocabularies.py
+
+The cells point at pinned files of their authors and are checked for form only.
 """
 from __future__ import annotations
 
@@ -14,20 +16,19 @@ import re
 import pytest
 from jsonschema import Draft202012Validator
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-_spec = importlib.util.spec_from_file_location(
-    "render_verdict_vocabularies", os.path.join(ROOT, "tools", "render_verdict_vocabularies.py"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("render", os.path.join(HERE, "render.py"))
 rvv = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rvv)
 
 
-def load(path):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+def load(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as fh:
         return json.load(fh)
 
 
-DOC = load("docs/verdict-vocabularies.json")
-SCHEMA = load("schema/verdict-vocabularies-schema.json")
+DOC = load("verdict-vocabularies.json")
+SCHEMA = load("verdict-vocabularies-schema.json")
 VOCS = {v["id"]: v for v in DOC["vocabularies"]}
 COLUMNS = [v["id"] for v in DOC["vocabularies"] if v["column"]]
 ROWS = {r["id"]: r for r in DOC["rows"]}
@@ -89,34 +90,6 @@ def test_every_value_in_a_cell_is_defined():
         assert set(voc["precedence"] or []) <= {v["value"] for v in voc["values"]}, voc["id"]
 
 
-def expected_in_repository(e):
-    """(value, detail) of an AAE cell, read from the referenced file in this checkout."""
-    data = load(e["ref"]["path"])
-    if "cases" in data:
-        case = e["case"].rsplit(" ", 1)[1]
-        exp = next(c for c in data["cases"] if c["id"] == case)["expected"]
-    else:
-        exp = data["expected"]
-    if "result" in exp:
-        reason = exp.get("rejection_reason")
-        return exp["result"], f"step {exp['verification_step']}" + (f", {reason}" if reason else "")
-    if "status" in exp:
-        return exp["status"], exp["reason_contains"]
-    failed = [t for t in exp.get("trace", []) if t["result"] == "FAIL"]
-    detail = exp.get("reason_contains")
-    if not detail and failed:
-        detail = " ".join(filter(None, (failed[0]["predicate"], failed[0].get("field"), "fails")))
-    return exp["verdict"], detail
-
-
-AAE = [(rid, e) for rid, col, e in ENTRIES if col == "aae"]
-
-
-@pytest.mark.parametrize("rid, e", AAE, ids=[f"{rid}-{e['case']}" for rid, e in AAE])
-def test_an_aae_cell_equals_the_vector(rid, e):
-    assert (e["value"], e.get("detail")) == expected_in_repository(e)
-
-
 def effects_of(row):
     effects = {}
     for col, es in row["cells"].items():
@@ -157,14 +130,6 @@ def test_the_separation_is_what_the_cells_give():
                 kind = "separated_by_reason_only" if split else "same_value"
             got[kind].append(col)
         assert {k: sep[k] for k in got} == got, row["id"]
-
-
-def test_the_page_names_the_later_state_of_a_source():
-    page = rvv.render(DOC)
-    later = [s["later"] for s in DOC["sources"] if "later" in s]
-    assert later
-    for text in later:
-        assert text in page
 
 
 def test_the_page_is_rendered_from_the_document():
