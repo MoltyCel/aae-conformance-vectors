@@ -43,11 +43,14 @@ whose format is defined in
 ## How to read the table
 
 - A row is a situation. A cell shows the value, the published case it comes from, and the
-  reason code or rule that the material reports beside it.
+  reason code or rule that the material reports beside it. For UIBC it shows the name of the
+  vector.
+- A cell names representative cases. Where fitting cases have different values, each value is
+  shown. The one exception is described with the APS values below.
 - Most cells quote the published expectation of a case. "(run)" marks the published result
   of a run, "(reading)" a reading that its author stated in a list message.
 - "{empty}" means that no case for the situation was found in the pinned material. The
-  vocabulary may still have a value for it.
+  vocabulary may still have a value for it. Cases that fit only in part are left out.
 - The cases in one row are similar, and they are not identical inputs. Each checker
   receives a different record and answers its own question; the questions are listed with
   the values below.
@@ -74,18 +77,20 @@ reason. "Partly" marks a vocabulary whose cases in the two rows share some value
 LIMITS = """\
 ## What this page does not cover
 
-- The table shows the state of the pins above. Later revisions may change values, and two
-  authors have announced further revisions on the list.
+- The table shows the state of the pins above. Later revisions may change values.
 - {missing} of {total} cells have no published case. An empty cell is no finding about the
   vocabulary.
 - The effect of a value is marked *stated* where the material describes it and *derived*
-  where it is our reading. All UIBC effects except NOT EVALUABLE are derived.
-- The AAE column covers release v1.12.0; vectors added to main after that release are not
-  included. Vectors 27 and 28 report that the reference verifier does not evaluate grants
+  where it is our reading. All UIBC effects and the AAE effects of ACCEPT, REJECT, PERMIT
+  and DENY are derived.
+- The AAE column covers release v1.12.0. Main had no further vectors at the commit named
+  above. Vectors 27 and 28 report that the reference verifier does not evaluate grants
   (`grants_not_evaluated`), so they have no row. The composition vectors in `interop/psea`
   report one value per stage of a combined check and are left out. The parser fixtures in
   `integer-encoding-v1` also use `accept` and `refuse` for raw input; these are not verdicts
   on an authorization and are left out.
+- TraceGuard fixture AX-01 uses two tokens for one decision, one after the other, and is not
+  in a row.
 - Checkers for stored records and memory restore, such as the `restore-v1` fixtures that
   Yasha Khandelwal posted with the values `verified` and `rejected`
   ([message](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0192.html)),
@@ -157,6 +162,9 @@ def render(doc: dict) -> str:
     out += table(["Source", "Author", "Pin", "Retrieved (UTC)", "SHA-256", "License"], [
         [f"[{esc(s['title'])}]({s['url']})", esc(s["author"]), f"`{s['pin']}`", s["retrieved_at"], f"`{s['sha256']}`",
          esc(s["license"] + (f". {s['license_note']}" if "license_note" in s else ""))] for s in doc["sources"]])
+
+    out += ["State of the sources when this page was last checked:", ""]
+    out += [f"- {s['title']}: {s['later']}" for s in doc["sources"] if "later" in s] + [""]
 
     out += ["## Table", ""]
     out += table(["Situation"] + [c["label"] for c in cols], [

@@ -159,6 +159,14 @@ def test_the_separation_is_what_the_cells_give():
         assert {k: sep[k] for k in got} == got, row["id"]
 
 
+def test_the_page_names_the_later_state_of_a_source():
+    page = rvv.render(DOC)
+    later = [s["later"] for s in DOC["sources"] if "later" in s]
+    assert later
+    for text in later:
+        assert text in page
+
+
 def test_the_page_is_rendered_from_the_document():
     with open(rvv.PAGE, encoding="utf-8") as fh:
         page = fh.read()

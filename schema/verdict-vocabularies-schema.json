@@ -48,6 +48,7 @@
         "url": {"type": "string", "pattern": "^https://"},
         "license": {"$ref": "#/$defs/text"},
         "license_note": {"$ref": "#/$defs/text"},
+        "later": {"description": "What the author has published after or beside the pin.", "$ref": "#/$defs/text"},
         "retrieved_from": {"type": "string", "pattern": "^https://"},
         "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "retrieved_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"}
