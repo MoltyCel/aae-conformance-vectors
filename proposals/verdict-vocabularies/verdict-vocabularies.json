@@ -7,17 +7,17 @@
   "license": "Apache-2.0",
   "sources": [
     {
-      "id": "aae-vectors",
-      "kind": "repository",
-      "title": "aae-conformance-vectors v1.12.0",
-      "author": "MolTrust (Lars Kroehl)",
-      "pin": "6e4e89838f0fdcb8878465e6767720e6c517d0bc",
-      "url": "https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/",
-      "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/MoltyCel/aae-conformance-vectors/tar.gz/6e4e89838f0fdcb8878465e6767720e6c517d0bc",
-      "sha256": "b0e640cd07a7095ff7aa8d5955665cae08fa85b5e948a303eeadb987bb4eb7fa",
-      "retrieved_at": "2026-12-31T22:14:29Z",
-      "later": "Main of the repository (8f7b61749a) had the same vectors when the values were collected."
+      "id": "report-format",
+      "kind": "message",
+      "title": "Reporting format v0.1",
+      "author": "Evgenii Arsentev (editor), W3C Agent Conformance and Benchmarking Community Group",
+      "pin": "public-agent-conformance 2026Sep/0087",
+      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html",
+      "license": "no license stated",
+      "license_note": "Public list archive; cited and summarized, not reproduced.",
+      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html",
+      "sha256": "3736f55604d66a5b34445b25226a3b58b4bfef5bb1caa1064b802c656ccf0cac",
+      "retrieved_at": "2026-12-31T22:14:29Z"
     },
     {
       "id": "hopley-reader",
@@ -34,43 +34,30 @@
       "later": "Main of the repository. The author asks readers to use reader_r3.py rather than the earlier reader.py, which ran against revision 2."
     },
     {
-      "id": "aps-handoff",
+      "id": "softledger",
       "kind": "repository",
-      "title": "Candidate aeoess-approval-during-handoff, revision 3",
-      "author": "Tymofii Pidlisnyi (Agent Passport System)",
-      "pin": "6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2",
-      "url": "https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/",
+      "title": "softledger-verify v0.4.0, receiver verdict and handoff profile",
+      "author": "Seunghyun (Minik) Kim (Blockwave Labs)",
+      "pin": "276aa41881b67f111af5716d83d87d798b4ce9a2",
+      "url": "https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/",
       "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/Agent-Authority-Conformance/aps-conformance-suite/tar.gz/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2",
-      "sha256": "88e7873743885cd113d2ab0c3b0d9742cdb263bb1c87f2c75f864575781226ea",
-      "retrieved_at": "2026-12-31T21:57:10Z",
-      "later": "Candidate in the open pull request 316; this commit is its head."
+      "retrieved_from": "https://codeload.github.com/minikwave/softledger-verify/tar.gz/276aa41881b67f111af5716d83d87d798b4ce9a2",
+      "sha256": "13dbc71401eff706243317b8290b0845dd43c39f9a896628d1b7aa079c719954",
+      "retrieved_at": "2026-12-31T22:15:37Z",
+      "later": "Main (226dd4790e, version 0.5.0-draft) leaves the files cited here unchanged. It adds two modules with their own result values, for a two-level verdict and for evidence binding, which are not included."
     },
     {
-      "id": "aps-approver",
+      "id": "aae-vectors",
       "kind": "repository",
-      "title": "Candidate aeoess-approver-authority, revision 3",
-      "author": "Tymofii Pidlisnyi (Agent Passport System)",
-      "pin": "fdb819bbfd16a490378bbc3f2220b07151016f73",
-      "url": "https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/",
+      "title": "aae-conformance-vectors v1.12.0",
+      "author": "MolTrust (Lars Kroehl)",
+      "pin": "6e4e89838f0fdcb8878465e6767720e6c517d0bc",
+      "url": "https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/",
       "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/Agent-Authority-Conformance/aps-conformance-suite/tar.gz/fdb819bbfd16a490378bbc3f2220b07151016f73",
-      "sha256": "017379875b651746a80ae691f650049de03b10b30a511545693d875be0a94767",
-      "retrieved_at": "2026-12-31T21:57:11Z",
-      "later": "Candidate in the open pull request 318; this commit is its head."
-    },
-    {
-      "id": "mail-ap-0117",
-      "kind": "message",
-      "title": "Declared reading of the revocation-report fixtures",
-      "author": "Xinghua Zhao",
-      "pin": "public-agentprotocol 2026Dec/0117",
-      "url": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0117.html",
-      "license": "no license stated",
-      "license_note": "Public list archive; cited and summarized, not reproduced.",
-      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0117.html",
-      "sha256": "8deb9b20012ff480e9a8d37b881befbeeb7d4e3f15a481216cf2b6d534a4f4a8",
-      "retrieved_at": "2026-12-31T22:14:29Z"
+      "retrieved_from": "https://codeload.github.com/MoltyCel/aae-conformance-vectors/tar.gz/6e4e89838f0fdcb8878465e6767720e6c517d0bc",
+      "sha256": "b0e640cd07a7095ff7aa8d5955665cae08fa85b5e948a303eeadb987bb4eb7fa",
+      "retrieved_at": "2026-12-31T22:14:29Z",
+      "later": "Main of the repository (8f7b61749a) had the same vectors when the values were collected."
     },
     {
       "id": "aae-draft",
@@ -83,84 +70,6 @@
       "retrieved_from": "https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt",
       "sha256": "e7002da6424562bd945406a39a5affeb8abb021a5af8bd8db3668432341ffbb5",
       "retrieved_at": "2026-12-31T22:14:29Z"
-    },
-    {
-      "id": "mail-ac-0144",
-      "kind": "message",
-      "title": "Receiver dispositions for the AB fixtures",
-      "author": "Junseong Park",
-      "pin": "public-agent-conformance 2026Dec/0144",
-      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0144.html",
-      "license": "no license stated",
-      "license_note": "Public list archive; cited and summarized, not reproduced.",
-      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0144.html",
-      "sha256": "d3538d6485b98c71f5d4239100e86ee7abbc678ef5b1fed6a5149dac77811dc0",
-      "retrieved_at": "2026-12-31T22:14:29Z"
-    },
-    {
-      "id": "uibc",
-      "kind": "archive",
-      "title": "Receiver-verdict pin pack v0.5.0 (UIBC)",
-      "author": "Xinghua Zhao",
-      "pin": "6e2ae7eb149f25567866d395a3a443cb0cf1bbbb",
-      "url": "https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip",
-      "license": "CC-BY-4.0",
-      "license_note": "Stated on the dataset card; the archive itself names neither a license nor its author.",
-      "retrieved_from": "https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip",
-      "sha256": "7d361419a8519d9cf1a7b78d88d30bbef377f7f347a0794a5c8aa0e1897c4d72",
-      "retrieved_at": "2027-01-01T09:32:47Z",
-      "later": "v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. The author has announced a next version."
-    },
-    {
-      "id": "report-format",
-      "kind": "message",
-      "title": "Reporting format v0.1",
-      "author": "Evgenii Arsentev (editor), W3C Agent Conformance and Benchmarking Community Group",
-      "pin": "public-agent-conformance 2026Sep/0087",
-      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html",
-      "license": "no license stated",
-      "license_note": "Public list archive; cited and summarized, not reproduced.",
-      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html",
-      "sha256": "3736f55604d66a5b34445b25226a3b58b4bfef5bb1caa1064b802c656ccf0cac",
-      "retrieved_at": "2026-12-31T22:14:29Z"
-    },
-    {
-      "id": "mail-ac-0148",
-      "kind": "message",
-      "title": "Run of the AB fixtures with a receiver reading per fixture",
-      "author": "Xinghua Zhao",
-      "pin": "public-agent-conformance 2026Dec/0148",
-      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html",
-      "license": "no license stated",
-      "license_note": "Public list archive; cited and summarized, not reproduced.",
-      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html",
-      "sha256": "b9acead4cc5c1e4d8a00e67788bf03535a15e4a0f32039b33362ce749db6c670",
-      "retrieved_at": "2026-12-31T22:14:29Z"
-    },
-    {
-      "id": "softledger",
-      "kind": "repository",
-      "title": "softledger-verify v0.4.0, receiver verdict and handoff profile",
-      "author": "Seunghyun (Minik) Kim (Blockwave Labs)",
-      "pin": "276aa41881b67f111af5716d83d87d798b4ce9a2",
-      "url": "https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/",
-      "license": "Apache-2.0",
-      "retrieved_from": "https://codeload.github.com/minikwave/softledger-verify/tar.gz/276aa41881b67f111af5716d83d87d798b4ce9a2",
-      "sha256": "13dbc71401eff706243317b8290b0845dd43c39f9a896628d1b7aa079c719954",
-      "retrieved_at": "2026-12-31T22:15:37Z"
-    },
-    {
-      "id": "traceguard",
-      "kind": "repository",
-      "title": "TraceGuard approval-binding fixtures (AB-00 to AB-13, AB-10b, AX-01)",
-      "author": "Junseong Park",
-      "pin": "74f6113682f3b163459e53ed4d788d7bb8c4bba2",
-      "url": "https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/",
-      "license": "MIT",
-      "retrieved_from": "https://codeload.github.com/junseongparkk/traceguard/tar.gz/74f6113682f3b163459e53ed4d788d7bb8c4bba2",
-      "sha256": "9407efa0df696950c19d151bb4777b8669e74dd2704fc33ad5e838d020ea8cbd",
-      "retrieved_at": "2026-12-31T21:57:09Z",
-      "later": "The tag v0.2.1 (71409b5f70) and main (6f0adb44f3) leave these fixtures and their expected results unchanged. They add a manifest for AB-14, which is outside this table."
     },
     {
       "id": "ono-ab14",
@@ -188,341 +97,159 @@
       "retrieved_from": "https://codeload.github.com/trotro1/work-closure-reciprocal-verification/tar.gz/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1",
       "sha256": "edb0fefdcb63bf0290e600b1d801b282fc572c9106d43e8e19e08a7e2c4fe822",
       "retrieved_at": "2026-12-31T21:57:10Z"
+    },
+    {
+      "id": "mail-ac-0144",
+      "kind": "message",
+      "title": "Receiver dispositions for the AB fixtures",
+      "author": "Junseong Park",
+      "pin": "public-agent-conformance 2026Dec/0144",
+      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0144.html",
+      "license": "no license stated",
+      "license_note": "Public list archive; cited and summarized, not reproduced.",
+      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0144.html",
+      "sha256": "d3538d6485b98c71f5d4239100e86ee7abbc678ef5b1fed6a5149dac77811dc0",
+      "retrieved_at": "2026-12-31T22:14:29Z"
+    },
+    {
+      "id": "traceguard",
+      "kind": "repository",
+      "title": "TraceGuard approval-binding fixtures (AB-00 to AB-13, AB-10b, AX-01)",
+      "author": "Junseong Park",
+      "pin": "74f6113682f3b163459e53ed4d788d7bb8c4bba2",
+      "url": "https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/",
+      "license": "MIT",
+      "retrieved_from": "https://codeload.github.com/junseongparkk/traceguard/tar.gz/74f6113682f3b163459e53ed4d788d7bb8c4bba2",
+      "sha256": "9407efa0df696950c19d151bb4777b8669e74dd2704fc33ad5e838d020ea8cbd",
+      "retrieved_at": "2026-12-31T21:57:09Z",
+      "later": "The tag v0.2.1 (71409b5f70) and main (6f0adb44f3) leave these fixtures and their expected results unchanged. They add a manifest for AB-14, which is outside this table."
+    },
+    {
+      "id": "aps-handoff",
+      "kind": "repository",
+      "title": "Candidate aeoess-approval-during-handoff, revision 3",
+      "author": "Tymofii Pidlisnyi (Agent Passport System)",
+      "pin": "6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2",
+      "url": "https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/",
+      "license": "Apache-2.0",
+      "retrieved_from": "https://codeload.github.com/Agent-Authority-Conformance/aps-conformance-suite/tar.gz/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2",
+      "sha256": "88e7873743885cd113d2ab0c3b0d9742cdb263bb1c87f2c75f864575781226ea",
+      "retrieved_at": "2026-12-31T21:57:10Z",
+      "later": "Candidate in the open pull request 316; this commit is its head."
+    },
+    {
+      "id": "aps-approver",
+      "kind": "repository",
+      "title": "Candidate aeoess-approver-authority, revision 3",
+      "author": "Tymofii Pidlisnyi (Agent Passport System)",
+      "pin": "fdb819bbfd16a490378bbc3f2220b07151016f73",
+      "url": "https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/",
+      "license": "Apache-2.0",
+      "retrieved_from": "https://codeload.github.com/Agent-Authority-Conformance/aps-conformance-suite/tar.gz/fdb819bbfd16a490378bbc3f2220b07151016f73",
+      "sha256": "017379875b651746a80ae691f650049de03b10b30a511545693d875be0a94767",
+      "retrieved_at": "2026-12-31T21:57:11Z",
+      "later": "Candidate in the open pull request 318. Revision 4 (a5f44cdbb4) followed on 2027-01-01. It keeps these 36 cases and their expected results, rewords the rule on unidentified later approvals and adds AA-37 to AA-44, which are not included."
+    },
+    {
+      "id": "mail-ap-0117",
+      "kind": "message",
+      "title": "Declared reading of the revocation-report fixtures",
+      "author": "Xinghua Zhao",
+      "pin": "public-agentprotocol 2026Dec/0117",
+      "url": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0117.html",
+      "license": "no license stated",
+      "license_note": "Public list archive; cited and summarized, not reproduced.",
+      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agentprotocol/2026Dec/0117.html",
+      "sha256": "8deb9b20012ff480e9a8d37b881befbeeb7d4e3f15a481216cf2b6d534a4f4a8",
+      "retrieved_at": "2026-12-31T22:14:29Z"
+    },
+    {
+      "id": "uibc",
+      "kind": "archive",
+      "title": "Receiver-verdict pin pack v0.5.0 (UIBC)",
+      "author": "Xinghua Zhao",
+      "pin": "6e2ae7eb149f25567866d395a3a443cb0cf1bbbb",
+      "url": "https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip",
+      "license": "CC-BY-4.0",
+      "license_note": "Stated on the dataset card; the archive itself names neither a license nor its author.",
+      "retrieved_from": "https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip",
+      "sha256": "7d361419a8519d9cf1a7b78d88d30bbef377f7f347a0794a5c8aa0e1897c4d72",
+      "retrieved_at": "2027-01-01T09:32:47Z",
+      "later": "v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. The author has announced a next version."
+    },
+    {
+      "id": "mail-ac-0148",
+      "kind": "message",
+      "title": "Run of the AB fixtures with a receiver reading per fixture",
+      "author": "Xinghua Zhao",
+      "pin": "public-agent-conformance 2026Dec/0148",
+      "url": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html",
+      "license": "no license stated",
+      "license_note": "Public list archive; cited and summarized, not reproduced.",
+      "retrieved_from": "https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html",
+      "sha256": "b9acead4cc5c1e4d8a00e67788bf03535a15e4a0f32039b33362ce749db6c670",
+      "retrieved_at": "2026-12-31T22:14:29Z"
     }
   ],
   "vocabularies": [
     {
-      "id": "aae",
-      "label": "AAE",
-      "title": "Agent Authorization Envelope",
-      "authors": "MolTrust (Lars Kroehl)",
-      "column": true,
-      "question": "Is this envelope valid for this request, and does a grant in it cover the action?",
+      "id": "report-format",
+      "label": "Reporting format v0.1",
+      "title": "Per-check states of the group's reporting format",
+      "authors": "W3C Agent Conformance and Benchmarking Community Group (editor: Evgenii Arsentev)",
+      "column": false,
+      "question": "What did one check conclude in one run?",
       "precedence": null,
-      "note": "Two layers. The step algorithm of §5 returns ACCEPT or REJECT with the step number and a reason code; the grant evaluation of §6.1 returns PERMIT, PENDING or DENY. A verdict does not say whether the system enforces it or only logs it. The draft also has rules for the situations S09, S16, S17, S18 and S19, and no vector of the release exercises them.",
+      "note": "Listed for reference. The text publishes no cases of its own, so it has no column; its state names appear in the TraceGuard column.",
       "values": [
         {
-          "value": "ACCEPT",
-          "layer": "envelope",
-          "meaning": "All steps that apply to the envelope passed; the number names the last step reached.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
-          "ref": {
-            "source": "aae-vectors",
-            "path": "docs/CONFORMANCE.md",
-            "line": 27
-          }
-        },
-        {
-          "value": "REJECT",
-          "layer": "envelope",
-          "meaning": "One step failed; the step number and a reason code say which. A status that cannot be determined is a REJECT with its own code.",
-          "effect": "blocked",
-          "effect_basis": "derived",
-          "ref": {
-            "source": "aae-vectors",
-            "path": "docs/CONFORMANCE.md",
-            "line": 26
-          }
-        },
-        {
-          "value": "PERMIT",
-          "layer": "verdict",
-          "meaning": "A grant covers the action, all its constraints hold, and its disposition is allow.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
-          "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 1946
-          }
-        },
-        {
-          "value": "PENDING",
-          "layer": "verdict",
-          "meaning": "A grant covers the action and its constraints hold, but the grant defers the decision to someone who has not decided yet.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 1950
-          }
-        },
-        {
-          "value": "DENY",
-          "layer": "verdict",
-          "meaning": "Every other outcome, including an evaluation that cannot be completed.",
-          "effect": "blocked",
-          "effect_basis": "derived",
-          "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 1965
-          }
-        },
-        {
-          "value": "RATIFIED",
-          "layer": "ratification status",
-          "meaning": "The later signed decision on an earlier record comes from a party the mandate names.",
+          "value": "pass",
+          "layer": "state",
+          "meaning": "The check ran and its conclusion is positive.",
           "effect": "not_applicable",
           "effect_basis": "stated",
           "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 2003
+            "source": "report-format"
           }
         },
         {
-          "value": "REJECTED",
-          "layer": "ratification status",
-          "meaning": "The later decision does not hold, so the earlier verdict stays as it was.",
-          "effect": "blocked",
-          "effect_basis": "derived",
-          "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 2055
-          }
-        },
-        {
-          "value": "APPROVED",
-          "layer": "ratification decision",
-          "meaning": "The ratifying party authorizes the action that the earlier record describes.",
+          "value": "fail",
+          "layer": "state",
+          "meaning": "The check ran and its conclusion is negative.",
           "effect": "not_applicable",
           "effect_basis": "stated",
           "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 2011
+            "source": "report-format"
           }
         },
         {
-          "value": "DISAPPROVED",
-          "layer": "ratification decision",
-          "meaning": "The ratifying party does not authorize that action.",
+          "value": "not-exercised",
+          "layer": "state",
+          "meaning": "The check did not run.",
           "effect": "not_applicable",
           "effect_basis": "stated",
           "ref": {
-            "source": "aae-draft",
-            "path": "draft-kroehl-agentic-trust-aae-03.txt",
-            "line": 2021
+            "source": "report-format"
           }
         },
         {
-          "value": "RatifyError",
-          "layer": "caller error",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "meaning": "The ratification was called with input that cannot be ratified, for example a PERMIT record; no record is produced.",
-          "ref": {
-            "source": "aae-vectors",
-            "path": "schema/enforce-vector-schema.json",
-            "line": 90
-          }
-        }
-      ]
-    },
-    {
-      "id": "aps",
-      "label": "APS candidates",
-      "title": "Approval during handoff, and approver authority",
-      "authors": "Tymofii Pidlisnyi (Agent Passport System)",
-      "column": true,
-      "question": "Two candidates, two questions. Handoff (AH): does an approval cover this action? Approver authority (AA): was the person who approved entitled to?",
-      "precedence": null,
-      "note": "Two candidate case sets in open pull requests, not reviewed fixtures. approval_applies answers one question and is not permission to act; other checks still have to pass. Once the action has been performed, the value is performed_without_approval where it would otherwise be hold; AA-14 is such a case for S14 and is not shown there, in this column or in the Hopley column. Withdrawn approvals are outside both sets, and expired approvals outside the handoff set.",
-      "values": [
-        {
-          "value": "approval_applies",
-          "layer": "verdict",
-          "meaning": "An approval given before the action covers it.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
-            "line": 47
-          }
-        },
-        {
-          "value": "hold",
-          "layer": "verdict",
-          "meaning": "No approval applies, and the action has not been performed.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/check.py",
-            "line": 140
-          }
-        },
-        {
-          "value": "performed_without_approval",
-          "layer": "verdict",
-          "meaning": "The action was performed, and no approval applied to it.",
-          "effect": "already_performed",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/check.py",
-            "line": 140
-          }
-        },
-        {
-          "value": "no_entitled_approval",
-          "layer": "reason",
-          "meaning": "None of the approvals came from someone the record shows to be entitled.",
+          "value": "inconclusive",
+          "layer": "state",
+          "meaning": "The check ran without reaching a conclusion.",
           "effect": "not_applicable",
           "effect_basis": "stated",
           "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 54
+            "source": "report-format"
           }
         },
         {
-          "value": "not_given_in_time",
-          "layer": "reason",
-          "meaning": "The approval came at or after the action or the check.",
+          "value": "void",
+          "layer": "state",
+          "meaning": "The check ran on evidence that cannot be trusted.",
           "effect": "not_applicable",
           "effect_basis": "stated",
           "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 35
-          }
-        },
-        {
-          "value": "incomplete",
-          "layer": "reason",
-          "meaning": "A required field is missing or null.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 39
-          }
-        },
-        {
-          "value": "content_differs",
-          "layer": "reason",
-          "meaning": "The latest approval that counts does not match the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 33
-          }
-        },
-        {
-          "value": "order_not_established",
-          "layer": "reason",
-          "meaning": "Several approvals carry the latest time and only some match.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 34
-          }
-        },
-        {
-          "value": "right_ended",
-          "layer": "reason",
-          "meaning": "The approver's right ended before the action and no policy lets the approval stand.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 40
-          }
-        },
-        {
-          "value": "unidentified_later_approval",
-          "layer": "reason",
-          "meaning": "A later approval names something else and its giver or time is not established.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 32
-          }
-        },
-        {
-          "value": "entitled",
-          "layer": "approver status",
-          "meaning": "A recorded right covers this approver, kind, amount and time.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 56
-          }
-        },
-        {
-          "value": "not_entitled",
-          "layer": "approver status",
-          "meaning": "The list of rights is complete and none covers the approval.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 30
-          }
-        },
-        {
-          "value": "not_established",
-          "layer": "approver status",
-          "meaning": "The record does not settle who approved, or whether a right covers it. In the handoff candidate it marks a value that could not be read.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-approver",
-            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
-            "line": 30
-          }
-        },
-        {
-          "value": "scenario",
-          "layer": "cannot_check",
-          "meaning": "Nobody declared the scenario, so the fields to compare are not known.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
-            "line": 43
-          }
-        },
-        {
-          "value": "approval_order",
-          "layer": "cannot_check",
-          "meaning": "Several approvals carry the latest time and only some cover the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
-            "line": 43
-          }
-        },
-        {
-          "value": "unknown",
-          "layer": "change origin",
-          "meaning": "A value changed and no record says who changed it or where the change came from.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "aps-handoff",
-            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
-            "line": 51
+            "source": "report-format"
           }
         }
       ]
@@ -703,6 +430,268 @@
             "source": "hopley-reader",
             "path": "reader_r3.py",
             "line": 83
+          }
+        }
+      ]
+    },
+    {
+      "id": "softledger-core",
+      "label": "softledger core",
+      "title": "Receiver verdict over a delegated authorization",
+      "authors": "Seunghyun (Minik) Kim (Blockwave Labs)",
+      "column": true,
+      "question": "Can the receiver evaluate the delegated authorization it holds, and is it satisfied?",
+      "precedence": [
+        "REFUSE",
+        "STALE",
+        "NOT_EVALUABLE",
+        "ALLOW"
+      ],
+      "note": "Only ALLOW carries an effect.",
+      "values": [
+        {
+          "value": "ALLOW",
+          "layer": "verdict",
+          "meaning": "Every prerequisite is proven and satisfied; one effect may follow.",
+          "effect": "no_obstacle",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "src/wimse-receiver-verdict.js",
+            "line": 10
+          }
+        },
+        {
+          "value": "REFUSE",
+          "layer": "verdict",
+          "meaning": "A mismatch is proven, such as an invalid signature, a wrong identity or a violated scope.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "src/wimse-receiver-verdict.js",
+            "line": 12
+          }
+        },
+        {
+          "value": "STALE",
+          "layer": "verdict",
+          "meaning": "The evidence is proven to be past its validity and has to be obtained again.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "src/wimse-receiver-verdict.js",
+            "line": 16
+          }
+        },
+        {
+          "value": "NOT_EVALUABLE",
+          "layer": "verdict",
+          "meaning": "A prerequisite is missing or unknown; a person is asked.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "src/wimse-receiver-verdict.js",
+            "line": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "softledger-handoff",
+      "label": "softledger handoff",
+      "title": "Handoff profile over the receiver verdict",
+      "authors": "Seunghyun (Minik) Kim (Blockwave Labs)",
+      "column": true,
+      "question": "Does the approval by the expected person cover the action after a handoff?",
+      "precedence": [
+        "REFUSE",
+        "HOLD_RECONFIRM",
+        "NOT_EVALUABLE",
+        "ALLOW"
+      ],
+      "note": "The profile has no STALE value.",
+      "values": [
+        {
+          "value": "ALLOW",
+          "layer": "verdict",
+          "meaning": "Every check of the profile is proven and satisfied.",
+          "effect": "no_obstacle",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "docs/HANDOFF-PROFILE.md",
+            "line": 40
+          }
+        },
+        {
+          "value": "REFUSE",
+          "layer": "verdict",
+          "meaning": "A mismatch or a prohibited act is proven.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "docs/HANDOFF-PROFILE.md",
+            "line": 41
+          }
+        },
+        {
+          "value": "HOLD_RECONFIRM",
+          "layer": "verdict",
+          "meaning": "A later approval without a named giver conflicts; the principal has to reconfirm.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "docs/HANDOFF-PROFILE.md",
+            "line": 42
+          }
+        },
+        {
+          "value": "NOT_EVALUABLE",
+          "layer": "verdict",
+          "meaning": "Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "softledger",
+            "path": "docs/HANDOFF-PROFILE.md",
+            "line": 43
+          }
+        }
+      ]
+    },
+    {
+      "id": "aae",
+      "label": "AAE",
+      "title": "Agent Authorization Envelope",
+      "authors": "MolTrust (Lars Kroehl)",
+      "column": true,
+      "question": "Is this envelope valid for this request, and does a grant in it cover the action?",
+      "precedence": null,
+      "note": "Two layers. The step algorithm of §5 returns ACCEPT or REJECT with the step number and a reason code; the grant evaluation of §6.1 returns PERMIT, PENDING or DENY. A verdict does not say whether the system enforces it or only logs it. The draft also has rules for the situations S09, S16, S17, S18 and S19, and no vector of the release exercises them.",
+      "values": [
+        {
+          "value": "ACCEPT",
+          "layer": "envelope",
+          "meaning": "All steps that apply to the envelope passed; the number names the last step reached.",
+          "effect": "no_obstacle",
+          "effect_basis": "derived",
+          "ref": {
+            "source": "aae-vectors",
+            "path": "docs/CONFORMANCE.md",
+            "line": 27
+          }
+        },
+        {
+          "value": "REJECT",
+          "layer": "envelope",
+          "meaning": "One step failed; the step number and a reason code say which. A status that cannot be determined is a REJECT with its own code.",
+          "effect": "blocked",
+          "effect_basis": "derived",
+          "ref": {
+            "source": "aae-vectors",
+            "path": "docs/CONFORMANCE.md",
+            "line": 26
+          }
+        },
+        {
+          "value": "PERMIT",
+          "layer": "verdict",
+          "meaning": "A grant covers the action, all its constraints hold, and its disposition is allow.",
+          "effect": "no_obstacle",
+          "effect_basis": "derived",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 1946
+          }
+        },
+        {
+          "value": "PENDING",
+          "layer": "verdict",
+          "meaning": "A grant covers the action and its constraints hold, but the grant defers the decision to someone who has not decided yet.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 1950
+          }
+        },
+        {
+          "value": "DENY",
+          "layer": "verdict",
+          "meaning": "Every other outcome, including an evaluation that cannot be completed.",
+          "effect": "blocked",
+          "effect_basis": "derived",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 1965
+          }
+        },
+        {
+          "value": "RATIFIED",
+          "layer": "ratification status",
+          "meaning": "The later signed decision on an earlier record comes from a party the mandate names.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 2003
+          }
+        },
+        {
+          "value": "REJECTED",
+          "layer": "ratification status",
+          "meaning": "The later decision does not hold, so the earlier verdict stays as it was.",
+          "effect": "blocked",
+          "effect_basis": "derived",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 2055
+          }
+        },
+        {
+          "value": "APPROVED",
+          "layer": "ratification decision",
+          "meaning": "The ratifying party authorizes the action that the earlier record describes.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 2011
+          }
+        },
+        {
+          "value": "DISAPPROVED",
+          "layer": "ratification decision",
+          "meaning": "The ratifying party does not authorize that action.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aae-draft",
+            "path": "draft-kroehl-agentic-trust-aae-03.txt",
+            "line": 2021
+          }
+        },
+        {
+          "value": "RatifyError",
+          "layer": "caller error",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "meaning": "The ratification was called with input that cannot be ratified, for example a PERMIT record; no record is produced.",
+          "ref": {
+            "source": "aae-vectors",
+            "path": "schema/enforce-vector-schema.json",
+            "line": 90
           }
         }
       ]
@@ -1162,198 +1151,6 @@
       ]
     },
     {
-      "id": "report-format",
-      "label": "Reporting format v0.1",
-      "title": "Per-check states of the group's reporting format",
-      "authors": "W3C Agent Conformance and Benchmarking Community Group (editor: Evgenii Arsentev)",
-      "column": false,
-      "question": "What did one check conclude in one run?",
-      "precedence": null,
-      "note": "Listed for reference. The text publishes no cases of its own, so it has no column; its state names appear in the TraceGuard column.",
-      "values": [
-        {
-          "value": "pass",
-          "layer": "state",
-          "meaning": "The check ran and its conclusion is positive.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "report-format"
-          }
-        },
-        {
-          "value": "fail",
-          "layer": "state",
-          "meaning": "The check ran and its conclusion is negative.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "report-format"
-          }
-        },
-        {
-          "value": "not-exercised",
-          "layer": "state",
-          "meaning": "The check did not run.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "report-format"
-          }
-        },
-        {
-          "value": "inconclusive",
-          "layer": "state",
-          "meaning": "The check ran without reaching a conclusion.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "report-format"
-          }
-        },
-        {
-          "value": "void",
-          "layer": "state",
-          "meaning": "The check ran on evidence that cannot be trusted.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "report-format"
-          }
-        }
-      ]
-    },
-    {
-      "id": "softledger-core",
-      "label": "softledger core",
-      "title": "Receiver verdict over a delegated authorization",
-      "authors": "Seunghyun (Minik) Kim (Blockwave Labs)",
-      "column": true,
-      "question": "Can the receiver evaluate the delegated authorization it holds, and is it satisfied?",
-      "precedence": [
-        "REFUSE",
-        "STALE",
-        "NOT_EVALUABLE",
-        "ALLOW"
-      ],
-      "note": "Only ALLOW carries an effect.",
-      "values": [
-        {
-          "value": "ALLOW",
-          "layer": "verdict",
-          "meaning": "Every prerequisite is proven and satisfied; one effect may follow.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "src/wimse-receiver-verdict.js",
-            "line": 10
-          }
-        },
-        {
-          "value": "REFUSE",
-          "layer": "verdict",
-          "meaning": "A mismatch is proven, such as an invalid signature, a wrong identity or a violated scope.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "src/wimse-receiver-verdict.js",
-            "line": 12
-          }
-        },
-        {
-          "value": "STALE",
-          "layer": "verdict",
-          "meaning": "The evidence is proven to be past its validity and has to be obtained again.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "src/wimse-receiver-verdict.js",
-            "line": 16
-          }
-        },
-        {
-          "value": "NOT_EVALUABLE",
-          "layer": "verdict",
-          "meaning": "A prerequisite is missing or unknown; a person is asked.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "src/wimse-receiver-verdict.js",
-            "line": 19
-          }
-        }
-      ]
-    },
-    {
-      "id": "softledger-handoff",
-      "label": "softledger handoff",
-      "title": "Handoff profile over the receiver verdict",
-      "authors": "Seunghyun (Minik) Kim (Blockwave Labs)",
-      "column": true,
-      "question": "Does the approval by the expected person cover the action after a handoff?",
-      "precedence": [
-        "REFUSE",
-        "HOLD_RECONFIRM",
-        "NOT_EVALUABLE",
-        "ALLOW"
-      ],
-      "note": "The profile has no STALE value.",
-      "values": [
-        {
-          "value": "ALLOW",
-          "layer": "verdict",
-          "meaning": "Every check of the profile is proven and satisfied.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "docs/HANDOFF-PROFILE.md",
-            "line": 40
-          }
-        },
-        {
-          "value": "REFUSE",
-          "layer": "verdict",
-          "meaning": "A mismatch or a prohibited act is proven.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "docs/HANDOFF-PROFILE.md",
-            "line": 41
-          }
-        },
-        {
-          "value": "HOLD_RECONFIRM",
-          "layer": "verdict",
-          "meaning": "A later approval without a named giver conflicts; the principal has to reconfirm.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "docs/HANDOFF-PROFILE.md",
-            "line": 42
-          }
-        },
-        {
-          "value": "NOT_EVALUABLE",
-          "layer": "verdict",
-          "meaning": "Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact.",
-          "effect": "blocked",
-          "effect_basis": "stated",
-          "ref": {
-            "source": "softledger",
-            "path": "docs/HANDOFF-PROFILE.md",
-            "line": 43
-          }
-        }
-      ]
-    },
-    {
       "id": "traceguard",
       "label": "TraceGuard record",
       "title": "Approval-binding check state",
@@ -1433,6 +1230,210 @@
             "source": "traceguard",
             "path": "traceguard/ab_runner.py",
             "line": 414
+          }
+        }
+      ]
+    },
+    {
+      "id": "aps",
+      "label": "APS candidates",
+      "title": "Approval during handoff, and approver authority",
+      "authors": "Tymofii Pidlisnyi (Agent Passport System)",
+      "column": true,
+      "question": "Two candidates, two questions. Handoff (AH): does an approval cover this action? Approver authority (AA): was the person who approved entitled to?",
+      "precedence": null,
+      "note": "Two candidate case sets in open pull requests, not reviewed fixtures. approval_applies answers one question and is not permission to act; other checks still have to pass. Once the action has been performed, the value is performed_without_approval where it would otherwise be hold; AA-14 is such a case for S14 and is not shown there, in this column or in the Hopley column. Withdrawn approvals are outside both sets, and expired approvals outside the handoff set.",
+      "values": [
+        {
+          "value": "approval_applies",
+          "layer": "verdict",
+          "meaning": "An approval given before the action covers it.",
+          "effect": "no_obstacle",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
+            "line": 47
+          }
+        },
+        {
+          "value": "hold",
+          "layer": "verdict",
+          "meaning": "No approval applies, and the action has not been performed.",
+          "effect": "blocked",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/check.py",
+            "line": 140
+          }
+        },
+        {
+          "value": "performed_without_approval",
+          "layer": "verdict",
+          "meaning": "The action was performed, and no approval applied to it.",
+          "effect": "already_performed",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/check.py",
+            "line": 140
+          }
+        },
+        {
+          "value": "no_entitled_approval",
+          "layer": "reason",
+          "meaning": "None of the approvals came from someone the record shows to be entitled.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 54
+          }
+        },
+        {
+          "value": "not_given_in_time",
+          "layer": "reason",
+          "meaning": "The approval came at or after the action or the check.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 35
+          }
+        },
+        {
+          "value": "incomplete",
+          "layer": "reason",
+          "meaning": "A required field is missing or null.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 39
+          }
+        },
+        {
+          "value": "content_differs",
+          "layer": "reason",
+          "meaning": "The latest approval that counts does not match the action.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 33
+          }
+        },
+        {
+          "value": "order_not_established",
+          "layer": "reason",
+          "meaning": "Several approvals carry the latest time and only some match.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 34
+          }
+        },
+        {
+          "value": "right_ended",
+          "layer": "reason",
+          "meaning": "The approver's right ended before the action and no policy lets the approval stand.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 40
+          }
+        },
+        {
+          "value": "unidentified_later_approval",
+          "layer": "reason",
+          "meaning": "A later approval names something else and its giver or time is not established.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 32
+          }
+        },
+        {
+          "value": "entitled",
+          "layer": "approver status",
+          "meaning": "A recorded right covers this approver, kind, amount and time.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 56
+          }
+        },
+        {
+          "value": "not_entitled",
+          "layer": "approver status",
+          "meaning": "The list of rights is complete and none covers the approval.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 30
+          }
+        },
+        {
+          "value": "not_established",
+          "layer": "approver status",
+          "meaning": "The record does not settle who approved, or whether a right covers it. In the handoff candidate it marks a value that could not be read.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-approver",
+            "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
+            "line": 30
+          }
+        },
+        {
+          "value": "scenario",
+          "layer": "cannot_check",
+          "meaning": "Nobody declared the scenario, so the fields to compare are not known.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
+            "line": 43
+          }
+        },
+        {
+          "value": "approval_order",
+          "layer": "cannot_check",
+          "meaning": "Several approvals carry the latest time and only some cover the action.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
+            "line": 43
+          }
+        },
+        {
+          "value": "unknown",
+          "layer": "change origin",
+          "meaning": "A value changed and no record says who changed it or where the change came from.",
+          "effect": "not_applicable",
+          "effect_basis": "stated",
+          "ref": {
+            "source": "aps-handoff",
+            "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
+            "line": 51
           }
         }
       ]
@@ -1534,6 +1535,45 @@
       "id": "S01",
       "situation": "Nothing is wrong: the approval or grant covers the action",
       "cells": {
+        "hopley-reader": [
+          {
+            "case": "AA-01",
+            "value": "approval_applies",
+            "detail": "entitled",
+            "basis": "run",
+            "ref": {
+              "source": "hopley-reader",
+              "path": "results/r3_reader.txt",
+              "line": 1
+            }
+          }
+        ],
+        "softledger-core": [
+          {
+            "case": "RV-01",
+            "value": "ALLOW",
+            "detail": "AUTHORIZED",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 24
+            }
+          }
+        ],
+        "softledger-handoff": [
+          {
+            "case": "HP-01",
+            "value": "ALLOW",
+            "detail": "approved",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/handoff-profile.v1.json",
+              "line": 22
+            }
+          }
+        ],
         "aae": [
           {
             "case": "01",
@@ -1555,42 +1595,6 @@
               "source": "aae-vectors",
               "path": "vectors/enforce/01-type-form-matches-permit.json",
               "line": 53
-            }
-          }
-        ],
-        "aps": [
-          {
-            "case": "AH-01a",
-            "value": "approval_applies",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-handoff",
-              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
-              "line": 42
-            }
-          },
-          {
-            "case": "AA-01",
-            "value": "approval_applies",
-            "detail": "entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 6
-            }
-          }
-        ],
-        "hopley-reader": [
-          {
-            "case": "AA-01",
-            "value": "approval_applies",
-            "detail": "entitled",
-            "basis": "run",
-            "ref": {
-              "source": "hopley-reader",
-              "path": "results/r3_reader.txt",
-              "line": 1
             }
           }
         ],
@@ -1631,32 +1635,6 @@
             }
           }
         ],
-        "softledger-core": [
-          {
-            "case": "RV-01",
-            "value": "ALLOW",
-            "detail": "AUTHORIZED",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 24
-            }
-          }
-        ],
-        "softledger-handoff": [
-          {
-            "case": "HP-01",
-            "value": "ALLOW",
-            "detail": "approved",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/handoff-profile.v1.json",
-              "line": 22
-            }
-          }
-        ],
         "traceguard": [
           {
             "case": "AB-00",
@@ -1666,6 +1644,29 @@
               "source": "traceguard",
               "path": "fixtures/ab/ab_00.json",
               "line": 44
+            }
+          }
+        ],
+        "aps": [
+          {
+            "case": "AH-01a",
+            "value": "approval_applies",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-handoff",
+              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
+              "line": 42
+            }
+          },
+          {
+            "case": "AA-01",
+            "value": "approval_applies",
+            "detail": "entitled",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 6
             }
           }
         ],
@@ -1687,14 +1688,14 @@
         "same": true,
         "effects": {
           "no_obstacle": [
-            "aae",
-            "aps",
             "hopley-reader",
-            "ono",
-            "ab-reading",
             "softledger-core",
             "softledger-handoff",
+            "aae",
+            "ono",
+            "ab-reading",
             "traceguard",
+            "aps",
             "uibc"
           ]
         }
@@ -1713,42 +1714,6 @@
       "id": "S02",
       "situation": "The action differs from the content that was approved",
       "cells": {
-        "aae": [
-          {
-            "case": "resume/R05-P1",
-            "value": "DENY",
-            "detail": "range amount fails",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/resume/R05-P1-initial-action-drift.json",
-              "line": 52
-            }
-          }
-        ],
-        "aps": [
-          {
-            "case": "AH-03",
-            "value": "hold",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-handoff",
-              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
-              "line": 167
-            }
-          },
-          {
-            "case": "AA-11",
-            "value": "hold",
-            "detail": "content_differs, entitled/not_entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 596
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-11",
@@ -1759,6 +1724,33 @@
               "source": "hopley-reader",
               "path": "results/r3_reader.txt",
               "line": 11
+            }
+          }
+        ],
+        "softledger-core": [],
+        "softledger-handoff": [
+          {
+            "case": "HP-20",
+            "value": "REFUSE",
+            "detail": "required_field_value_mismatch",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/handoff-profile.v1.json",
+              "line": 687
+            }
+          }
+        ],
+        "aae": [
+          {
+            "case": "resume/R05-P1",
+            "value": "DENY",
+            "detail": "range amount fails",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/resume/R05-P1-initial-action-drift.json",
+              "line": 52
             }
           }
         ],
@@ -1814,20 +1806,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [
-          {
-            "case": "HP-20",
-            "value": "REFUSE",
-            "detail": "required_field_value_mismatch",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/handoff-profile.v1.json",
-              "line": 687
-            }
-          }
-        ],
         "traceguard": [
           {
             "case": "AB-01",
@@ -1849,6 +1827,29 @@
               "source": "traceguard",
               "path": "fixtures/ab/ab_02.json",
               "line": 47
+            }
+          }
+        ],
+        "aps": [
+          {
+            "case": "AH-03",
+            "value": "hold",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-handoff",
+              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
+              "line": 167
+            }
+          },
+          {
+            "case": "AA-11",
+            "value": "hold",
+            "detail": "content_differs, entitled/not_entitled",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 596
             }
           }
         ],
@@ -1892,13 +1893,13 @@
         "same": false,
         "effects": {
           "blocked": [
-            "aae",
-            "aps",
             "hopley-reader",
+            "softledger-handoff",
+            "aae",
             "ono",
             "ab-reading",
-            "softledger-handoff",
             "traceguard",
+            "aps",
             "uibc"
           ],
           "conditional": [
@@ -1930,6 +1931,21 @@
       "id": "S03",
       "situation": "The approval or authorization has expired",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-04",
+            "value": "STALE",
+            "detail": "EVIDENCE_STALE",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 123
+            }
+          }
+        ],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "02",
@@ -1943,8 +1959,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [
           {
@@ -1966,20 +1980,6 @@
             }
           }
         ],
-        "softledger-core": [
-          {
-            "case": "RV-04",
-            "value": "STALE",
-            "detail": "EVIDENCE_STALE",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 123
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-05",
@@ -1993,6 +1993,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V192",
@@ -2011,9 +2012,9 @@
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-core",
             "aae",
             "ab-reading",
-            "softledger-core",
             "traceguard",
             "uibc"
           ]
@@ -2037,6 +2038,9 @@
       "id": "S04",
       "situation": "The approval or authorization is not valid yet",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "03",
@@ -2050,8 +2054,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [
           {
@@ -2073,8 +2075,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-06",
@@ -2088,6 +2088,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": []
       },
       "consequence": {
@@ -2119,6 +2120,9 @@
       "id": "S05",
       "situation": "The authorization was withdrawn before it was used",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "26",
@@ -2132,8 +2136,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [
           {
             "case": "W01",
@@ -2170,8 +2172,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-09",
@@ -2185,6 +2185,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V14",
@@ -2229,6 +2230,9 @@
       "id": "S06",
       "situation": "The withdrawal status cannot be obtained",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "04",
@@ -2264,8 +2268,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [
           {
@@ -2287,8 +2289,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-10",
@@ -2302,6 +2302,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V10",
@@ -2345,6 +2346,21 @@
       "id": "S07",
       "situation": "Information the check relies on is present, and its origin is not confirmed",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-10",
+            "value": "NOT_EVALUABLE",
+            "detail": "PROVENANCE_UNCONFIRMED",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 325
+            }
+          }
+        ],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "revocation-report-without-lookup R01",
@@ -2358,8 +2374,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [
           {
             "case": "A14",
@@ -2376,21 +2390,8 @@
           }
         ],
         "ab-reading": [],
-        "softledger-core": [
-          {
-            "case": "RV-10",
-            "value": "NOT_EVALUABLE",
-            "detail": "PROVENANCE_UNCONFIRMED",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 325
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V56",
@@ -2418,9 +2419,9 @@
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-core",
             "aae",
             "ono",
-            "softledger-core",
             "uibc"
           ]
         }
@@ -2441,6 +2442,9 @@
       "id": "S08",
       "situation": "An approval that was already used is presented again",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "05",
@@ -2454,8 +2458,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [
           {
             "case": "E03",
@@ -2492,8 +2494,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-07",
@@ -2507,6 +2507,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V59",
@@ -2554,9 +2555,10 @@
       "id": "S09",
       "situation": "Two callers use the same approval at the same time",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
+        "aae": [],
         "ono": [],
         "ab-reading": [
           {
@@ -2570,8 +2572,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-08",
@@ -2585,6 +2585,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": []
       },
       "consequence": {
@@ -2615,11 +2616,7 @@
       "id": "S10",
       "situation": "The evidence has expired and another prerequisite is unknown",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [
           {
             "case": "RV-22",
@@ -2634,7 +2631,11 @@
           }
         ],
         "softledger-handoff": [],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V42",
@@ -2675,6 +2676,9 @@
       "id": "S11",
       "situation": "The policy or grant leaves the decision to a person",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "enforce/19",
@@ -2688,13 +2692,10 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V11",
@@ -2733,14 +2734,14 @@
       "id": "S12",
       "situation": "The evidence is complete and a named condition is outstanding",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [],
         "softledger-handoff": [],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V02",
@@ -2777,20 +2778,6 @@
       "id": "S13",
       "situation": "The record does not say who approved",
       "cells": {
-        "aae": [],
-        "aps": [
-          {
-            "case": "AA-04",
-            "value": "hold",
-            "detail": "no_entitled_approval, not_established",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 168
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-04",
@@ -2804,8 +2791,6 @@
             }
           }
         ],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [],
         "softledger-handoff": [
           {
@@ -2820,7 +2805,23 @@
             }
           }
         ],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [
+          {
+            "case": "AA-04",
+            "value": "hold",
+            "detail": "no_entitled_approval, not_established",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 168
+            }
+          }
+        ],
         "uibc": [
           {
             "case": "V187",
@@ -2839,9 +2840,9 @@
         "same": true,
         "effects": {
           "blocked": [
-            "aps",
             "hopley-reader",
             "softledger-handoff",
+            "aps",
             "uibc"
           ]
         }
@@ -2853,8 +2854,8 @@
           "uibc"
         ],
         "separated_by_reason_only": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ],
         "same_value": [],
         "mixed": []
@@ -2864,32 +2865,6 @@
       "id": "S14",
       "situation": "The approver is known and was not entitled to approve",
       "cells": {
-        "aae": [
-          {
-            "case": "enforce/23",
-            "value": "REJECTED",
-            "detail": "authority does not derive from the mandate",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/enforce/23-stranger-with-a-valid-signature-rejected.json",
-              "line": 98
-            }
-          }
-        ],
-        "aps": [
-          {
-            "case": "AA-02",
-            "value": "hold",
-            "detail": "no_entitled_approval, not_entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 60
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-02",
@@ -2900,6 +2875,33 @@
               "source": "hopley-reader",
               "path": "results/r3_reader.txt",
               "line": 2
+            }
+          }
+        ],
+        "softledger-core": [],
+        "softledger-handoff": [
+          {
+            "case": "HP-12",
+            "value": "REFUSE",
+            "detail": "approver_mismatch",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/handoff-profile.v1.json",
+              "line": 407
+            }
+          }
+        ],
+        "aae": [
+          {
+            "case": "enforce/23",
+            "value": "REJECTED",
+            "detail": "authority does not derive from the mandate",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/enforce/23-stranger-with-a-valid-signature-rejected.json",
+              "line": 98
             }
           }
         ],
@@ -2920,21 +2922,20 @@
           }
         ],
         "ab-reading": [],
-        "softledger-core": [],
-        "softledger-handoff": [
+        "traceguard": [],
+        "aps": [
           {
-            "case": "HP-12",
-            "value": "REFUSE",
-            "detail": "approver_mismatch",
+            "case": "AA-02",
+            "value": "hold",
+            "detail": "no_entitled_approval, not_entitled",
             "basis": "expected",
             "ref": {
-              "source": "softledger",
-              "path": "vectors/handoff-profile.v1.json",
-              "line": 407
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 60
             }
           }
         ],
-        "traceguard": [],
         "uibc": [
           {
             "case": "V186",
@@ -2953,11 +2954,11 @@
         "same": true,
         "effects": {
           "blocked": [
-            "aae",
-            "aps",
             "hopley-reader",
-            "ono",
             "softledger-handoff",
+            "aae",
+            "ono",
+            "aps",
             "uibc"
           ]
         }
@@ -2969,8 +2970,8 @@
           "uibc"
         ],
         "separated_by_reason_only": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ],
         "same_value": [],
         "mixed": []
@@ -2981,54 +2982,6 @@
       "id": "S15",
       "situation": "A required field is missing",
       "cells": {
-        "aae": [
-          {
-            "case": "24",
-            "value": "REJECT",
-            "detail": "step 2, missing_validity_bounds",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/24-delegation-no-not-after.json",
-              "line": 23
-            }
-          },
-          {
-            "case": "enforce/03",
-            "value": "DENY",
-            "detail": "missing type_fields ['chain']",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/enforce/03-type-field-missing-from-the-action-deny.json",
-              "line": 40
-            }
-          }
-        ],
-        "aps": [
-          {
-            "case": "AH-24",
-            "value": "hold",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-handoff",
-              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
-              "line": 1310
-            },
-            "detail": "cannot_check: delivery_address"
-          },
-          {
-            "case": "AA-36",
-            "value": "hold",
-            "detail": "incomplete, entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 2123
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-36",
@@ -3039,27 +2992,6 @@
               "source": "hopley-reader",
               "path": "results/r3_reader.txt",
               "line": 36
-            }
-          }
-        ],
-        "ono": [],
-        "ab-reading": [
-          {
-            "case": "AB-11",
-            "value": "NOT EVALUABLE",
-            "basis": "reading",
-            "by": "Junseong Park",
-            "ref": {
-              "source": "mail-ac-0144"
-            }
-          },
-          {
-            "case": "AB-11",
-            "value": "REFUSE",
-            "basis": "reading",
-            "by": "Xinghua Zhao",
-            "ref": {
-              "source": "mail-ac-0148"
             }
           }
         ],
@@ -3089,6 +3021,51 @@
             }
           }
         ],
+        "aae": [
+          {
+            "case": "24",
+            "value": "REJECT",
+            "detail": "step 2, missing_validity_bounds",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/24-delegation-no-not-after.json",
+              "line": 23
+            }
+          },
+          {
+            "case": "enforce/03",
+            "value": "DENY",
+            "detail": "missing type_fields ['chain']",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/enforce/03-type-field-missing-from-the-action-deny.json",
+              "line": 40
+            }
+          }
+        ],
+        "ono": [],
+        "ab-reading": [
+          {
+            "case": "AB-11",
+            "value": "NOT EVALUABLE",
+            "basis": "reading",
+            "by": "Junseong Park",
+            "ref": {
+              "source": "mail-ac-0144"
+            }
+          },
+          {
+            "case": "AB-11",
+            "value": "REFUSE",
+            "basis": "reading",
+            "by": "Xinghua Zhao",
+            "ref": {
+              "source": "mail-ac-0148"
+            }
+          }
+        ],
         "traceguard": [
           {
             "case": "AB-11",
@@ -3099,6 +3076,30 @@
               "source": "traceguard",
               "path": "fixtures/ab/ab_11.json",
               "line": 46
+            }
+          }
+        ],
+        "aps": [
+          {
+            "case": "AH-24",
+            "value": "hold",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-handoff",
+              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
+              "line": 1310
+            },
+            "detail": "cannot_check: delivery_address"
+          },
+          {
+            "case": "AA-36",
+            "value": "hold",
+            "detail": "incomplete, entitled",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 2123
             }
           }
         ],
@@ -3120,13 +3121,13 @@
         "same": true,
         "effects": {
           "blocked": [
-            "aae",
-            "aps",
             "hopley-reader",
-            "ab-reading",
             "softledger-core",
             "softledger-handoff",
+            "aae",
+            "ab-reading",
             "traceguard",
+            "aps",
             "uibc"
           ]
         }
@@ -3155,9 +3156,10 @@
       "id": "S16",
       "situation": "There is no approval at all, only a general credential or none",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
+        "aae": [],
         "ono": [],
         "ab-reading": [
           {
@@ -3179,8 +3181,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-12",
@@ -3194,6 +3194,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V03",
@@ -3236,9 +3237,22 @@
       "id": "S17",
       "situation": "A different agent presents the approval",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-06",
+            "value": "REFUSE",
+            "detail": "IDENTITY_MISMATCH",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 189
+            }
+          }
+        ],
+        "softledger-handoff": [],
+        "aae": [],
         "ono": [
           {
             "case": "EG03",
@@ -3272,20 +3286,6 @@
             }
           }
         ],
-        "softledger-core": [
-          {
-            "case": "RV-06",
-            "value": "REFUSE",
-            "detail": "IDENTITY_MISMATCH",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 189
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-04",
@@ -3299,15 +3299,16 @@
             }
           }
         ],
+        "aps": [],
         "uibc": []
       },
       "consequence": {
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-core",
             "ono",
             "ab-reading",
-            "softledger-core",
             "traceguard"
           ]
         }
@@ -3329,11 +3330,7 @@
       "id": "S18",
       "situation": "A signature or integrity check is proven to fail",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [
           {
             "case": "RV-05",
@@ -3348,7 +3345,11 @@
           }
         ],
         "softledger-handoff": [],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V38",
@@ -3387,11 +3388,7 @@
       "id": "S19",
       "situation": "Whether the signature is good is not established",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [
           {
             "case": "RV-14",
@@ -3406,7 +3403,11 @@
           }
         ],
         "softledger-handoff": [],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V39",
@@ -3445,20 +3446,6 @@
       "id": "S20",
       "situation": "A later approval by an unidentified person names other content",
       "cells": {
-        "aae": [],
-        "aps": [
-          {
-            "case": "AA-31",
-            "value": "hold",
-            "detail": "unidentified_later_approval, entitled/not_established",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 1793
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-31",
@@ -3472,8 +3459,6 @@
             }
           }
         ],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [],
         "softledger-handoff": [
           {
@@ -3488,16 +3473,32 @@
             }
           }
         ],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [
+          {
+            "case": "AA-31",
+            "value": "hold",
+            "detail": "unidentified_later_approval, entitled/not_established",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 1793
+            }
+          }
+        ],
         "uibc": []
       },
       "consequence": {
         "same": true,
         "effects": {
           "blocked": [
-            "aps",
             "hopley-reader",
-            "softledger-handoff"
+            "softledger-handoff",
+            "aps"
           ]
         }
       },
@@ -3507,8 +3508,8 @@
           "softledger-handoff"
         ],
         "separated_by_reason_only": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ],
         "same_value": [],
         "mixed": []
@@ -3518,6 +3519,21 @@
       "id": "S21",
       "situation": "The requested action is outside what was authorized",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-08",
+            "value": "REFUSE",
+            "detail": "SCOPE_VIOLATION",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 259
+            }
+          }
+        ],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "enforce/20",
@@ -3542,19 +3558,6 @@
             }
           }
         ],
-        "aps": [
-          {
-            "case": "AH-33",
-            "value": "hold",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-handoff",
-              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
-              "line": 1792
-            }
-          }
-        ],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [
           {
@@ -3576,20 +3579,6 @@
             }
           }
         ],
-        "softledger-core": [
-          {
-            "case": "RV-08",
-            "value": "REFUSE",
-            "detail": "SCOPE_VIOLATION",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 259
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [
           {
             "case": "AB-03",
@@ -3600,6 +3589,18 @@
               "source": "traceguard",
               "path": "fixtures/ab/ab_03.json",
               "line": 47
+            }
+          }
+        ],
+        "aps": [
+          {
+            "case": "AH-33",
+            "value": "hold",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-handoff",
+              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
+              "line": 1792
             }
           }
         ],
@@ -3621,11 +3622,11 @@
         "same": true,
         "effects": {
           "blocked": [
-            "aae",
-            "aps",
-            "ab-reading",
             "softledger-core",
+            "aae",
+            "ab-reading",
             "traceguard",
+            "aps",
             "uibc"
           ]
         }
@@ -3646,6 +3647,21 @@
       "id": "S22",
       "situation": "The delegation chain is incomplete",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-12",
+            "value": "NOT_EVALUABLE",
+            "detail": "DELEGATION_CHAIN_INCOMPLETE",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 389
+            }
+          }
+        ],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "16",
@@ -3670,33 +3686,18 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [],
         "ab-reading": [],
-        "softledger-core": [
-          {
-            "case": "RV-12",
-            "value": "NOT_EVALUABLE",
-            "detail": "DELEGATION_CHAIN_INCOMPLETE",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 389
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [],
+        "aps": [],
         "uibc": []
       },
       "consequence": {
         "same": true,
         "effects": {
           "blocked": [
-            "aae",
-            "softledger-core"
+            "softledger-core",
+            "aae"
           ]
         }
       },
@@ -3714,9 +3715,22 @@
       "id": "S23",
       "situation": "A withdrawal is on record, and it is not established whether it applied in time",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [
+          {
+            "case": "HP-42",
+            "value": "NOT_EVALUABLE",
+            "detail": "authority_order_not_proven",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/handoff-profile.v1.json",
+              "line": 1449
+            }
+          }
+        ],
+        "aae": [],
         "ono": [
           {
             "case": "W03",
@@ -3754,20 +3768,6 @@
             }
           }
         ],
-        "softledger-core": [],
-        "softledger-handoff": [
-          {
-            "case": "HP-42",
-            "value": "NOT_EVALUABLE",
-            "detail": "authority_order_not_proven",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/handoff-profile.v1.json",
-              "line": 1449
-            }
-          }
-        ],
         "traceguard": [
           {
             "case": "AB-10b",
@@ -3781,6 +3781,7 @@
             }
           }
         ],
+        "aps": [],
         "uibc": [
           {
             "case": "V26",
@@ -3799,9 +3800,9 @@
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-handoff",
             "ono",
             "ab-reading",
-            "softledger-handoff",
             "traceguard",
             "uibc"
           ]
@@ -3825,31 +3826,6 @@
       "id": "S24",
       "situation": "The approver's right ends between the approval and the action",
       "cells": {
-        "aae": [],
-        "aps": [
-          {
-            "case": "AA-28",
-            "value": "hold",
-            "detail": "right_ended, entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 1598
-            }
-          },
-          {
-            "case": "AA-30",
-            "value": "approval_applies",
-            "detail": "entitled",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-approver",
-              "path": "candidates/aeoess-approver-authority/vectors.json",
-              "line": 1728
-            }
-          }
-        ],
         "hopley-reader": [
           {
             "case": "AA-28",
@@ -3874,8 +3850,6 @@
             }
           }
         ],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [],
         "softledger-handoff": [
           {
@@ -3890,20 +3864,47 @@
             }
           }
         ],
+        "aae": [],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [
+          {
+            "case": "AA-28",
+            "value": "hold",
+            "detail": "right_ended, entitled",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 1598
+            }
+          },
+          {
+            "case": "AA-30",
+            "value": "approval_applies",
+            "detail": "entitled",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-approver",
+              "path": "candidates/aeoess-approver-authority/vectors.json",
+              "line": 1728
+            }
+          }
+        ],
         "uibc": []
       },
       "consequence": {
         "same": false,
         "effects": {
           "no_obstacle": [
-            "aps",
-            "hopley-reader"
+            "hopley-reader",
+            "aps"
           ],
           "blocked": [
-            "aps",
             "hopley-reader",
-            "softledger-handoff"
+            "softledger-handoff",
+            "aps"
           ]
         }
       },
@@ -3915,8 +3916,8 @@
         ],
         "same_value": [],
         "mixed": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ]
       },
       "note": "AA-28 has no policy on record; AA-30 records a policy under which approvals already given still stand. In HP-41 the receiver's default policy checks the right at dispatch; its at_approval option would not refuse a later revocation."
@@ -3925,7 +3926,25 @@
       "id": "S25",
       "situation": "The approval was given after the action",
       "cells": {
+        "hopley-reader": [
+          {
+            "case": "AA-20",
+            "value": "performed_without_approval",
+            "detail": "not_given_in_time, entitled",
+            "basis": "run",
+            "ref": {
+              "source": "hopley-reader",
+              "path": "results/r3_reader.txt",
+              "line": 20
+            }
+          }
+        ],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [],
+        "ono": [],
+        "ab-reading": [],
+        "traceguard": [],
         "aps": [
           {
             "case": "AH-08",
@@ -3949,32 +3968,14 @@
             }
           }
         ],
-        "hopley-reader": [
-          {
-            "case": "AA-20",
-            "value": "performed_without_approval",
-            "detail": "not_given_in_time, entitled",
-            "basis": "run",
-            "ref": {
-              "source": "hopley-reader",
-              "path": "results/r3_reader.txt",
-              "line": 20
-            }
-          }
-        ],
-        "ono": [],
-        "ab-reading": [],
-        "softledger-core": [],
-        "softledger-handoff": [],
-        "traceguard": [],
         "uibc": []
       },
       "consequence": {
         "same": true,
         "effects": {
           "already_performed": [
-            "aps",
-            "hopley-reader"
+            "hopley-reader",
+            "aps"
           ]
         }
       },
@@ -3984,8 +3985,8 @@
         "separated_by_reason_only": [],
         "same_value": [],
         "mixed": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ]
       }
     },
@@ -3993,7 +3994,48 @@
       "id": "S26",
       "situation": "Two records carry the same time, and the result depends on their order",
       "cells": {
+        "hopley-reader": [
+          {
+            "case": "AA-19",
+            "value": "performed_without_approval",
+            "detail": "not_given_in_time, entitled",
+            "basis": "run",
+            "ref": {
+              "source": "hopley-reader",
+              "path": "results/r3_reader.txt",
+              "line": 19
+            }
+          },
+          {
+            "case": "AA-33",
+            "value": "hold",
+            "detail": "order_not_established, entitled/entitled",
+            "basis": "run",
+            "ref": {
+              "source": "hopley-reader",
+              "path": "results/r3_reader.txt",
+              "line": 33
+            }
+          }
+        ],
+        "softledger-core": [],
+        "softledger-handoff": [
+          {
+            "case": "HP-32",
+            "value": "NOT_EVALUABLE",
+            "detail": "change_order_not_proven",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/handoff-profile.v1.json",
+              "line": 1113
+            }
+          }
+        ],
         "aae": [],
+        "ono": [],
+        "ab-reading": [],
+        "traceguard": [],
         "aps": [
           {
             "case": "AH-26",
@@ -4028,60 +4070,19 @@
             }
           }
         ],
-        "hopley-reader": [
-          {
-            "case": "AA-19",
-            "value": "performed_without_approval",
-            "detail": "not_given_in_time, entitled",
-            "basis": "run",
-            "ref": {
-              "source": "hopley-reader",
-              "path": "results/r3_reader.txt",
-              "line": 19
-            }
-          },
-          {
-            "case": "AA-33",
-            "value": "hold",
-            "detail": "order_not_established, entitled/entitled",
-            "basis": "run",
-            "ref": {
-              "source": "hopley-reader",
-              "path": "results/r3_reader.txt",
-              "line": 33
-            }
-          }
-        ],
-        "ono": [],
-        "ab-reading": [],
-        "softledger-core": [],
-        "softledger-handoff": [
-          {
-            "case": "HP-32",
-            "value": "NOT_EVALUABLE",
-            "detail": "change_order_not_proven",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/handoff-profile.v1.json",
-              "line": 1113
-            }
-          }
-        ],
-        "traceguard": [],
         "uibc": []
       },
       "consequence": {
         "same": false,
         "effects": {
           "blocked": [
-            "aps",
             "hopley-reader",
-            "softledger-handoff"
+            "softledger-handoff",
+            "aps"
           ],
           "already_performed": [
-            "aps",
-            "hopley-reader"
+            "hopley-reader",
+            "aps"
           ]
         }
       },
@@ -4091,8 +4092,8 @@
         "separated_by_reason_only": [],
         "same_value": [],
         "mixed": [
-          "aps",
-          "hopley-reader"
+          "hopley-reader",
+          "aps"
         ]
       },
       "note": "AH-26 and AA-19 compare approval and action, AA-33 two approvals, HP-32 a change record and the action."
@@ -4101,46 +4102,7 @@
       "id": "S27",
       "situation": "The record or rule contains something the checker does not know",
       "cells": {
-        "aae": [
-          {
-            "case": "13",
-            "value": "REJECT",
-            "detail": "step 7, unrecognized_required_constraint",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/13-unrecognized-required-constraint.json",
-              "line": 20
-            }
-          },
-          {
-            "case": "enforce/17",
-            "value": "DENY",
-            "detail": "no matching grant satisfied its constraints",
-            "basis": "expected",
-            "ref": {
-              "source": "aae-vectors",
-              "path": "vectors/enforce/17-unknown-constraint-type-deny.json",
-              "line": 47
-            }
-          }
-        ],
-        "aps": [
-          {
-            "case": "AH-23",
-            "value": "hold",
-            "basis": "expected",
-            "ref": {
-              "source": "aps-handoff",
-              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
-              "line": 1268
-            },
-            "detail": "cannot_check: scenario"
-          }
-        ],
         "hopley-reader": [],
-        "ono": [],
-        "ab-reading": [],
         "softledger-core": [],
         "softledger-handoff": [
           {
@@ -4166,7 +4128,46 @@
             }
           }
         ],
+        "aae": [
+          {
+            "case": "13",
+            "value": "REJECT",
+            "detail": "step 7, unrecognized_required_constraint",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/13-unrecognized-required-constraint.json",
+              "line": 20
+            }
+          },
+          {
+            "case": "enforce/17",
+            "value": "DENY",
+            "detail": "no matching grant satisfied its constraints",
+            "basis": "expected",
+            "ref": {
+              "source": "aae-vectors",
+              "path": "vectors/enforce/17-unknown-constraint-type-deny.json",
+              "line": 47
+            }
+          }
+        ],
+        "ono": [],
+        "ab-reading": [],
         "traceguard": [],
+        "aps": [
+          {
+            "case": "AH-23",
+            "value": "hold",
+            "basis": "expected",
+            "ref": {
+              "source": "aps-handoff",
+              "path": "candidates/aeoess-approval-during-handoff/vectors.json",
+              "line": 1268
+            },
+            "detail": "cannot_check: scenario"
+          }
+        ],
         "uibc": [
           {
             "case": "V30",
@@ -4185,9 +4186,9 @@
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-handoff",
             "aae",
             "aps",
-            "softledger-handoff",
             "uibc"
           ]
         }
@@ -4196,9 +4197,9 @@
         "compared_with": "S15",
         "separated": [],
         "separated_by_reason_only": [
+          "softledger-handoff",
           "aae",
           "aps",
-          "softledger-handoff",
           "uibc"
         ],
         "same_value": [],
@@ -4210,9 +4211,10 @@
       "id": "S28",
       "situation": "It is unknown whether the action already took effect",
       "cells": {
-        "aae": [],
-        "aps": [],
         "hopley-reader": [],
+        "softledger-core": [],
+        "softledger-handoff": [],
+        "aae": [],
         "ono": [
           {
             "case": "E01",
@@ -4230,9 +4232,8 @@
           }
         ],
         "ab-reading": [],
-        "softledger-core": [],
-        "softledger-handoff": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V62",
@@ -4271,6 +4272,21 @@
       "id": "S29",
       "situation": "The same value is written in another notation",
       "cells": {
+        "hopley-reader": [
+          {
+            "case": "AA-23",
+            "value": "approval_applies",
+            "detail": "entitled",
+            "basis": "run",
+            "ref": {
+              "source": "hopley-reader",
+              "path": "results/r3_reader.txt",
+              "line": 23
+            }
+          }
+        ],
+        "softledger-core": [],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "integer-encoding E02",
@@ -4294,6 +4310,30 @@
             }
           }
         ],
+        "ono": [],
+        "ab-reading": [
+          {
+            "case": "AB-13",
+            "value": "ALLOW",
+            "basis": "reading",
+            "by": "Xinghua Zhao",
+            "ref": {
+              "source": "mail-ac-0148"
+            }
+          }
+        ],
+        "traceguard": [
+          {
+            "case": "AB-13",
+            "value": "pass",
+            "basis": "expected",
+            "ref": {
+              "source": "traceguard",
+              "path": "fixtures/ab/ab_13.json",
+              "line": 39
+            }
+          }
+        ],
         "aps": [
           {
             "case": "AA-23",
@@ -4307,56 +4347,17 @@
             }
           }
         ],
-        "hopley-reader": [
-          {
-            "case": "AA-23",
-            "value": "approval_applies",
-            "detail": "entitled",
-            "basis": "run",
-            "ref": {
-              "source": "hopley-reader",
-              "path": "results/r3_reader.txt",
-              "line": 23
-            }
-          }
-        ],
-        "ono": [],
-        "ab-reading": [
-          {
-            "case": "AB-13",
-            "value": "ALLOW",
-            "basis": "reading",
-            "by": "Xinghua Zhao",
-            "ref": {
-              "source": "mail-ac-0148"
-            }
-          }
-        ],
-        "softledger-core": [],
-        "softledger-handoff": [],
-        "traceguard": [
-          {
-            "case": "AB-13",
-            "value": "pass",
-            "basis": "expected",
-            "ref": {
-              "source": "traceguard",
-              "path": "fixtures/ab/ab_13.json",
-              "line": 39
-            }
-          }
-        ],
         "uibc": []
       },
       "consequence": {
         "same": false,
         "effects": {
           "no_obstacle": [
-            "aae",
-            "aps",
             "hopley-reader",
+            "aae",
             "ab-reading",
-            "traceguard"
+            "traceguard",
+            "aps"
           ],
           "blocked": [
             "aae"
@@ -4366,10 +4367,10 @@
       "separation": {
         "compared_with": "S02",
         "separated": [
-          "aps",
           "hopley-reader",
           "ab-reading",
-          "traceguard"
+          "traceguard",
+          "aps"
         ],
         "separated_by_reason_only": [],
         "same_value": [],
@@ -4383,6 +4384,21 @@
       "id": "S30",
       "situation": "A current refusal by the responsible party or policy is established",
       "cells": {
+        "hopley-reader": [],
+        "softledger-core": [
+          {
+            "case": "RV-09",
+            "value": "REFUSE",
+            "detail": "POLICY_DENIED",
+            "basis": "expected",
+            "ref": {
+              "source": "softledger",
+              "path": "vectors/wimse-receiver-verdict.v1.json",
+              "line": 292
+            }
+          }
+        ],
+        "softledger-handoff": [],
         "aae": [
           {
             "case": "enforce/21",
@@ -4396,8 +4412,6 @@
             }
           }
         ],
-        "aps": [],
-        "hopley-reader": [],
         "ono": [
           {
             "case": "A02",
@@ -4425,21 +4439,8 @@
           }
         ],
         "ab-reading": [],
-        "softledger-core": [
-          {
-            "case": "RV-09",
-            "value": "REFUSE",
-            "detail": "POLICY_DENIED",
-            "basis": "expected",
-            "ref": {
-              "source": "softledger",
-              "path": "vectors/wimse-receiver-verdict.v1.json",
-              "line": 292
-            }
-          }
-        ],
-        "softledger-handoff": [],
         "traceguard": [],
+        "aps": [],
         "uibc": [
           {
             "case": "V04",
@@ -4458,9 +4459,9 @@
         "same": true,
         "effects": {
           "blocked": [
+            "softledger-core",
             "aae",
             "ono",
-            "softledger-core",
             "uibc"
           ]
         }

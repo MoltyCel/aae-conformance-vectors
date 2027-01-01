@@ -43,7 +43,9 @@ approvals, and each checker has its own result values. This page lists those val
 shows, for {rows} situations, which value each group's published material assigns.
 
 The page is informative. The authors have not agreed on it as a mapping, and it does not
-rank the vocabularies. Columns, sources and value sections are in alphabetical order.
+rank the vocabularies. Columns, sources and value sections are ordered by the surname of the
+author, and alphabetically where an author has several. Where two authors are named, the
+first one counts; the reporting format is placed under its editor.
 
 The folder can be copied as a whole. [`render.py`](render.py) writes this page from
 [`verdict-vocabularies.json`](verdict-vocabularies.json), whose format is defined in
