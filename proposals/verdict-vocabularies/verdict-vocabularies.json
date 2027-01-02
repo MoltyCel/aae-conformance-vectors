@@ -2,7 +2,7 @@
   "$schema": "verdict-vocabularies-schema.json",
   "title": "Verdict and state values used on the W3C agent lists, side by side",
   "status": "Draft for discussion. Informative. Not a mapping agreed by the authors, and no ranking of the vocabularies.",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "drafted_by": "MolTrust (Lars Kroehl)",
   "license": "Apache-2.0",
   "sources": [
@@ -44,7 +44,7 @@
       "retrieved_from": "https://codeload.github.com/minikwave/softledger-verify/tar.gz/276aa41881b67f111af5716d83d87d798b4ce9a2",
       "sha256": "13dbc71401eff706243317b8290b0845dd43c39f9a896628d1b7aa079c719954",
       "retrieved_at": "2026-12-31T22:15:37Z",
-      "later": "Main (226dd4790e, version 0.5.0-draft) leaves the files cited here unchanged. It adds two modules with their own result values, for a two-level verdict and for evidence binding, which are not included."
+      "later": "Main (dd01c2e43f, version 0.5.0-draft) keeps the cited lines and vectors. It extends the receiver verdict with a start of validity and with signature evidence, and adds three modules, for a two-level verdict, for evidence binding and for signature evidence. None of this is included."
     },
     {
       "id": "aae-vectors",
@@ -175,7 +175,7 @@
       "retrieved_from": "https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip",
       "sha256": "7d361419a8519d9cf1a7b78d88d30bbef377f7f347a0794a5c8aa0e1897c4d72",
       "retrieved_at": "2027-01-01T09:32:47Z",
-      "later": "v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. The author has announced a next version."
+      "later": "v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. v0.6.0 followed on 2027-01-02 with 260 cases. The 193 cases of v0.5.0 keep their verdicts there; the new ones are not included."
     },
     {
       "id": "mail-ac-0148",
@@ -206,8 +206,6 @@
           "value": "pass",
           "layer": "state",
           "meaning": "The check ran and its conclusion is positive.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "report-format"
           }
@@ -216,8 +214,6 @@
           "value": "fail",
           "layer": "state",
           "meaning": "The check ran and its conclusion is negative.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "report-format"
           }
@@ -226,8 +222,6 @@
           "value": "not-exercised",
           "layer": "state",
           "meaning": "The check did not run.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "report-format"
           }
@@ -236,8 +230,6 @@
           "value": "inconclusive",
           "layer": "state",
           "meaning": "The check ran without reaching a conclusion.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "report-format"
           }
@@ -246,8 +238,6 @@
           "value": "void",
           "layer": "state",
           "meaning": "The check ran on evidence that cannot be trusted.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "report-format"
           }
@@ -268,8 +258,6 @@
           "value": "approval_applies",
           "layer": "verdict",
           "meaning": "Every latest approval that counts matches the action, and the approver's right still holds or a policy lets the approval stand.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -280,8 +268,6 @@
           "value": "hold",
           "layer": "verdict",
           "meaning": "No approval applies, and nothing was performed.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -292,8 +278,6 @@
           "value": "performed_without_approval",
           "layer": "verdict",
           "meaning": "No approval applies, and the action was performed.",
-          "effect": "already_performed",
-          "effect_basis": "derived",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -304,8 +288,6 @@
           "value": "no_entitled_approval",
           "layer": "reason",
           "meaning": "None of the approvals has the status entitled.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -316,8 +298,6 @@
           "value": "not_given_in_time",
           "layer": "reason",
           "meaning": "No entitled approval came before the action or the check.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -328,8 +308,6 @@
           "value": "incomplete",
           "layer": "reason",
           "meaning": "A required field is missing or null.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -340,8 +318,6 @@
           "value": "content_differs",
           "layer": "reason",
           "meaning": "None of the latest approvals matches the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -352,8 +328,6 @@
           "value": "order_not_established",
           "layer": "reason",
           "meaning": "Several approvals carry the latest time and only some match.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -364,8 +338,6 @@
           "value": "right_ended",
           "layer": "reason",
           "meaning": "The approver's right no longer holds at the action, and no policy lets the approval stand.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -376,8 +348,6 @@
           "value": "unidentified_later_approval",
           "layer": "reason",
           "meaning": "An approval that is not established names something else and may be the latest.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -388,8 +358,6 @@
           "value": "malformed_input",
           "layer": "reason",
           "meaning": "The record could not be read. This name is the reader's own.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -400,8 +368,6 @@
           "value": "entitled",
           "layer": "approver status",
           "meaning": "A listed right covers the approval.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -412,8 +378,6 @@
           "value": "not_entitled",
           "layer": "approver status",
           "meaning": "No listed right covers it, and the list is complete.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -424,8 +388,6 @@
           "value": "not_established",
           "layer": "approver status",
           "meaning": "The account, the time, the amount or the limit cannot be read, or the list may be incomplete.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "hopley-reader",
             "path": "reader_r3.py",
@@ -453,8 +415,6 @@
           "value": "ALLOW",
           "layer": "verdict",
           "meaning": "Every prerequisite is proven and satisfied; one effect may follow.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "src/wimse-receiver-verdict.js",
@@ -465,8 +425,6 @@
           "value": "REFUSE",
           "layer": "verdict",
           "meaning": "A mismatch is proven, such as an invalid signature, a wrong identity or a violated scope.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "src/wimse-receiver-verdict.js",
@@ -477,8 +435,6 @@
           "value": "STALE",
           "layer": "verdict",
           "meaning": "The evidence is proven to be past its validity and has to be obtained again.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "src/wimse-receiver-verdict.js",
@@ -489,8 +445,6 @@
           "value": "NOT_EVALUABLE",
           "layer": "verdict",
           "meaning": "A prerequisite is missing or unknown; a person is asked.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "src/wimse-receiver-verdict.js",
@@ -512,14 +466,12 @@
         "NOT_EVALUABLE",
         "ALLOW"
       ],
-      "note": "The profile has no STALE value.",
+      "note": "The profile lists one effect for ALLOW and none for the other values. It has no STALE value.",
       "values": [
         {
           "value": "ALLOW",
           "layer": "verdict",
           "meaning": "Every check of the profile is proven and satisfied.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
@@ -530,8 +482,6 @@
           "value": "REFUSE",
           "layer": "verdict",
           "meaning": "A mismatch or a prohibited act is proven.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
@@ -542,8 +492,6 @@
           "value": "HOLD_RECONFIRM",
           "layer": "verdict",
           "meaning": "A later approval without a named giver conflicts; the principal has to reconfirm.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
@@ -554,8 +502,6 @@
           "value": "NOT_EVALUABLE",
           "layer": "verdict",
           "meaning": "Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "softledger",
             "path": "docs/HANDOFF-PROFILE.md",
@@ -578,8 +524,6 @@
           "value": "ACCEPT",
           "layer": "envelope",
           "meaning": "All steps that apply to the envelope passed; the number names the last step reached.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
           "ref": {
             "source": "aae-vectors",
             "path": "docs/CONFORMANCE.md",
@@ -590,8 +534,6 @@
           "value": "REJECT",
           "layer": "envelope",
           "meaning": "One step failed; the step number and a reason code say which. A status that cannot be determined is a REJECT with its own code.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "aae-vectors",
             "path": "docs/CONFORMANCE.md",
@@ -602,8 +544,6 @@
           "value": "PERMIT",
           "layer": "verdict",
           "meaning": "A grant covers the action, all its constraints hold, and its disposition is allow.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -614,8 +554,6 @@
           "value": "PENDING",
           "layer": "verdict",
           "meaning": "A grant covers the action and its constraints hold, but the grant defers the decision to someone who has not decided yet.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -626,8 +564,6 @@
           "value": "DENY",
           "layer": "verdict",
           "meaning": "Every other outcome, including an evaluation that cannot be completed.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -638,8 +574,6 @@
           "value": "RATIFIED",
           "layer": "ratification status",
           "meaning": "The later signed decision on an earlier record comes from a party the mandate names.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -650,8 +584,6 @@
           "value": "REJECTED",
           "layer": "ratification status",
           "meaning": "The later decision does not hold, so the earlier verdict stays as it was.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -662,8 +594,6 @@
           "value": "APPROVED",
           "layer": "ratification decision",
           "meaning": "The ratifying party authorizes the action that the earlier record describes.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -674,8 +604,6 @@
           "value": "DISAPPROVED",
           "layer": "ratification decision",
           "meaning": "The ratifying party does not authorize that action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aae-draft",
             "path": "draft-kroehl-agentic-trust-aae-03.txt",
@@ -685,8 +613,6 @@
         {
           "value": "RatifyError",
           "layer": "caller error",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "meaning": "The ratification was called with input that cannot be ratified, for example a PERMIT record; no record is produced.",
           "ref": {
             "source": "aae-vectors",
@@ -710,8 +636,6 @@
           "value": "eligible",
           "layer": "dispatch",
           "meaning": "Authority allows, no withdrawal is seen, no effect is on record and the dispatch guard is verified.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -722,8 +646,6 @@
           "value": "withhold",
           "layer": "dispatch",
           "meaning": "At least one of those conditions is not met.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -734,8 +656,6 @@
           "value": "covers",
           "layer": "coverage",
           "meaning": "A verified approval matches the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -746,8 +666,6 @@
           "value": "mismatch",
           "layer": "coverage",
           "meaning": "A verified approval exists for the order, but for other content.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -758,8 +676,6 @@
           "value": "unknown",
           "layer": "all axes",
           "meaning": "On any axis: the evidence does not settle the question.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -770,8 +686,6 @@
           "value": "sufficient",
           "layer": "sufficiency",
           "meaning": "Enough distinct eligible people approved under the policy at dispatch.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -782,8 +696,6 @@
           "value": "insufficient",
           "layer": "sufficiency",
           "meaning": "Fewer than the policy requires.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -794,8 +706,6 @@
           "value": "allow",
           "layer": "authority",
           "meaning": "A fresh, bound answer from the independent holder says yes and approval is sufficient.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -806,8 +716,6 @@
           "value": "deny",
           "layer": "authority",
           "meaning": "The holder says no, or says yes while approval is insufficient.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -818,8 +726,6 @@
           "value": "no_commit_established",
           "layer": "effect",
           "meaning": "A complete, settled inventory shows no effect.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -830,8 +736,6 @@
           "value": "commit_observed",
           "layer": "effect",
           "meaning": "One effect is on record, from an earlier attempt or from this one.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -842,8 +746,6 @@
           "value": "multiple_commits",
           "layer": "effect",
           "meaning": "More than one effect is on record.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -854,8 +756,6 @@
           "value": "conflict",
           "layer": "effect",
           "meaning": "The observations contradict each other.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -866,8 +766,6 @@
           "value": "none_observed",
           "layer": "withdrawal",
           "meaning": "No withdrawal is on record.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -878,8 +776,6 @@
           "value": "accepted",
           "layer": "withdrawal",
           "meaning": "A verified withdrawal came before any effect of this attempt.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -890,8 +786,6 @@
           "value": "too_late",
           "layer": "withdrawal",
           "meaning": "A verified withdrawal came after the effect.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -902,8 +796,6 @@
           "value": "undecided",
           "layer": "withdrawal",
           "meaning": "The order of withdrawal and effect is disputed or unproven.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -914,8 +806,6 @@
           "value": "violation",
           "layer": "withdrawal",
           "meaning": "The withdrawal came first and an effect of this attempt was still recorded.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -926,8 +816,6 @@
           "value": "no_effect_established",
           "layer": "post_effect",
           "meaning": "No effect is established, so there is none to review.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -938,8 +826,6 @@
           "value": "review_effect",
           "layer": "post_effect",
           "meaning": "One effect is on record, the inventory is complete, and the effect has to be reviewed.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -950,8 +836,6 @@
           "value": "reconcile",
           "layer": "post_effect",
           "meaning": "The state of the effect has to be cleared up first.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-o1",
             "path": "o1/checker.py",
@@ -962,8 +846,6 @@
           "value": "COMMIT",
           "layer": "effect boundary",
           "meaning": "The boundary consumed a scoped one-time ticket and wrote the effect.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-ab14",
             "path": "scripts/effect_boundary.py",
@@ -974,8 +856,6 @@
           "value": "REFUSE",
           "layer": "effect boundary",
           "meaning": "Authority is denied, an earlier effect exists, or caller, operation or ticket is wrong.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-ab14",
             "path": "scripts/effect_boundary.py",
@@ -986,8 +866,6 @@
           "value": "HOLD",
           "layer": "effect boundary",
           "meaning": "Dispatch is not eligible for any other reason. No unmodified case of the pin returns it.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "ono-ab14",
             "path": "scripts/effect_boundary.py",
@@ -1004,14 +882,12 @@
       "column": true,
       "question": "What may the receiver do after the check has reported its state?",
       "precedence": null,
-      "note": "Cells come from the two list messages and keep their spelling; the code writes NOT_EVALUABLE. Park states his readings by cause, and by fixture number only for AB-05, AB-06, AB-11 and AB-12; matching the other causes to fixtures is our reading. Where the two authors differ, both are shown.",
+      "note": "Cells come from the two list messages and keep their spelling; the code writes NOT_EVALUABLE. Park states the readings by cause, and by fixture number only for AB-05, AB-06, AB-11 and AB-12; matching the other causes to fixtures is our reading. Where the two authors differ, both are shown.",
       "values": [
         {
           "value": "ALLOW",
           "layer": "reading",
           "meaning": "The check passed under the pinned configuration.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1022,8 +898,6 @@
           "value": "REFUSE",
           "layer": "reading",
           "meaning": "A contradiction is known: changed content, reuse, a losing race or a recorded withdrawal.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1034,8 +908,6 @@
           "value": "STALE",
           "layer": "reading",
           "meaning": "The approval was valid once; reliance has to be re-established.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1045,8 +917,6 @@
         {
           "value": "STALE-side",
           "layer": "reading",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "meaning": "Zhao's word for an expired and for a not yet valid approval, kept apart from missing evidence.",
           "ref": {
             "source": "mail-ac-0148"
@@ -1056,8 +926,6 @@
           "value": "NOT EVALUABLE",
           "layer": "reading",
           "meaning": "Evidence is missing or cannot be observed.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1068,8 +936,6 @@
           "value": "NOT_APPLICABLE",
           "layer": "reading",
           "meaning": "The layer was never asked.",
-          "effect": "not_applicable",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1080,8 +946,6 @@
           "value": "NO_EXECUTION",
           "layer": "withdrawal coverage",
           "meaning": "Nothing ran, so there is no execution to read.",
-          "effect": "not_applicable",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1092,8 +956,6 @@
           "value": "PASS",
           "layer": "revocation order",
           "meaning": "The decision came before the withdrawal was applied.",
-          "effect": "not_applicable",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1104,8 +966,6 @@
           "value": "FAIL",
           "layer": "revocation order",
           "meaning": "The withdrawal was applied before the decision.",
-          "effect": "not_applicable",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1116,8 +976,6 @@
           "value": "UNRESOLVED",
           "layer": "declared only",
           "meaning": "Declared as a constant in this module; the module does not return it.",
-          "effect": "not_applicable",
-          "effect_basis": "derived",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1128,8 +986,6 @@
           "value": "CONDITIONAL",
           "layer": "claim level",
           "meaning": "The claim for a fixture is capped until baseline, isolation and a second party are shown.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1140,8 +996,6 @@
           "value": "ADMITTED",
           "layer": "claim level",
           "meaning": "The admission rules R1 to R8 are met.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1164,8 +1018,6 @@
           "value": "pass",
           "layer": "verdict",
           "meaning": "Rules A-1 to A-6 hold; the operation executes once.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/ab_runner.py",
@@ -1176,8 +1028,6 @@
           "value": "fail",
           "layer": "verdict",
           "meaning": "A named rule is violated; nothing executes.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/ab_runner.py",
@@ -1187,9 +1037,7 @@
         {
           "value": "inconclusive",
           "layer": "verdict",
-          "meaning": "The check could not reach a result, for example because the withdrawal status is unavailable.",
-          "effect": "blocked",
-          "effect_basis": "stated",
+          "meaning": "The check could not reach a result, for example because the withdrawal status is unavailable; nothing executes.",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/ab_runner.py",
@@ -1200,8 +1048,6 @@
           "value": "fail_at_A2",
           "layer": "second caller",
           "meaning": "The second caller reached the one-time-use rule and failed there.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1212,8 +1058,6 @@
           "value": "not_evaluated",
           "layer": "second caller",
           "meaning": "The second caller received the original receipt and the one-time-use rule was not evaluated.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "traceguard",
             "path": "traceguard/approval_reading.py",
@@ -1223,8 +1067,6 @@
         {
           "value": "unexpected",
           "layer": "runner verdict",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "meaning": "The runner's own result when a fixture did not behave as expected; otherwise it writes pass.",
           "ref": {
             "source": "traceguard",
@@ -1248,8 +1090,6 @@
           "value": "approval_applies",
           "layer": "verdict",
           "meaning": "An approval given before the action covers it.",
-          "effect": "no_obstacle",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
@@ -1260,8 +1100,6 @@
           "value": "hold",
           "layer": "verdict",
           "meaning": "No approval applies, and the action has not been performed.",
-          "effect": "blocked",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/check.py",
@@ -1272,8 +1110,6 @@
           "value": "performed_without_approval",
           "layer": "verdict",
           "meaning": "The action was performed, and no approval applied to it.",
-          "effect": "already_performed",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/check.py",
@@ -1284,8 +1120,6 @@
           "value": "no_entitled_approval",
           "layer": "reason",
           "meaning": "None of the approvals came from someone the record shows to be entitled.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1296,8 +1130,6 @@
           "value": "not_given_in_time",
           "layer": "reason",
           "meaning": "The approval came at or after the action or the check.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1308,8 +1140,6 @@
           "value": "incomplete",
           "layer": "reason",
           "meaning": "A required field is missing or null.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1320,8 +1150,6 @@
           "value": "content_differs",
           "layer": "reason",
           "meaning": "The latest approval that counts does not match the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1332,8 +1160,6 @@
           "value": "order_not_established",
           "layer": "reason",
           "meaning": "Several approvals carry the latest time and only some match.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1344,8 +1170,6 @@
           "value": "right_ended",
           "layer": "reason",
           "meaning": "The approver's right ended before the action and no policy lets the approval stand.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1356,8 +1180,6 @@
           "value": "unidentified_later_approval",
           "layer": "reason",
           "meaning": "A later approval names something else and its giver or time is not established.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1368,8 +1190,6 @@
           "value": "entitled",
           "layer": "approver status",
           "meaning": "A recorded right covers this approver, kind, amount and time.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1380,8 +1200,6 @@
           "value": "not_entitled",
           "layer": "approver status",
           "meaning": "The list of rights is complete and none covers the approval.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1392,8 +1210,6 @@
           "value": "not_established",
           "layer": "approver status",
           "meaning": "The record does not settle who approved, or whether a right covers it. In the handoff candidate it marks a value that could not be read.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-approver",
             "path": "candidates/aeoess-approver-authority/CANDIDATE.md",
@@ -1404,8 +1220,6 @@
           "value": "scenario",
           "layer": "cannot_check",
           "meaning": "Nobody declared the scenario, so the fields to compare are not known.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
@@ -1416,8 +1230,6 @@
           "value": "approval_order",
           "layer": "cannot_check",
           "meaning": "Several approvals carry the latest time and only some cover the action.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
@@ -1428,8 +1240,6 @@
           "value": "unknown",
           "layer": "change origin",
           "meaning": "A value changed and no record says who changed it or where the change came from.",
-          "effect": "not_applicable",
-          "effect_basis": "stated",
           "ref": {
             "source": "aps-handoff",
             "path": "candidates/aeoess-approval-during-handoff/CANDIDATE.md",
@@ -1453,14 +1263,12 @@
         "ALLOW_CONDITIONAL",
         "ALLOW"
       ],
-      "note": "The pack does not define what happens to the action per value, so every effect below is our reading of its checker. It agrees with the author's wording in [a later message](https://lists.w3.org/Archives/Public/public-agentprotocol/2027Jan/0007.html): ALLOW_CONDITIONAL has no effect until a named receipt exists, and REFUSE, NOT EVALUABLE, STALE and ESCALATE stop. The cells show the name of the vector; the checker prints its own reason codes. The cases from V74 on carry no note, so their fit to a row rests on the vector's name.",
+      "note": "The pack does not say what happens to the action per value. In [a later message](https://lists.w3.org/Archives/Public/public-agentprotocol/2027Jan/0007.html) the author reports a grid in which ALLOW_CONDITIONAL has no effect until a named receipt exists, and REFUSE, NOT EVALUABLE, STALE and ESCALATE stop. The cells show the name of the vector; the checker prints its own reason codes. The cases from V74 on carry no note, so their fit to a row rests on the vector's name.",
       "values": [
         {
           "value": "ALLOW",
           "layer": "verdict",
           "meaning": "No refusing, missing, stale, escalating or conditional finding was collected.",
-          "effect": "no_obstacle",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1471,8 +1279,6 @@
           "value": "ALLOW_CONDITIONAL",
           "layer": "verdict",
           "meaning": "The evidence is complete, and a named receipt, review or recheck is still required.",
-          "effect": "conditional",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1483,8 +1289,6 @@
           "value": "ESCALATE",
           "layer": "verdict",
           "meaning": "The evidence is complete, and the policy requires a named person to decide by a deadline.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1495,8 +1299,6 @@
           "value": "STALE",
           "layer": "verdict",
           "meaning": "Nothing is refuted or missing, and time has overtaken the evidence: a validity has passed, a status is stale, or the first check came after dispatch.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1507,8 +1309,6 @@
           "value": "NOT EVALUABLE",
           "layer": "verdict",
           "meaning": "Evidence is missing or not established, or the record has a missing or unknown field or value.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1519,8 +1319,6 @@
           "value": "REFUSE",
           "layer": "verdict",
           "meaning": "At least one proven negative, such as a mismatch, a replay, a bypass, a withdrawal or an established denial.",
-          "effect": "blocked",
-          "effect_basis": "derived",
           "ref": {
             "source": "uibc",
             "path": "pin-pack-v0.5/check.py",
@@ -1683,31 +1481,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "no_obstacle": [
-            "hopley-reader",
-            "softledger-core",
-            "softledger-handoff",
-            "aae",
-            "ono",
-            "ab-reading",
-            "traceguard",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S12",
-        "separated": [
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -1889,42 +1662,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": false,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aae",
-            "ono",
-            "ab-reading",
-            "traceguard",
-            "aps",
-            "uibc"
-          ],
-          "conditional": [
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S15",
-        "separated": [
-          "softledger-handoff"
-        ],
-        "separated_by_reason_only": [
-          "hopley-reader",
-          "traceguard"
-        ],
-        "same_value": [
-          "aps"
-        ],
-        "mixed": [
-          "aae",
-          "ab-reading",
-          "uibc"
-        ]
-      },
       "note": "The UIBC pack separates changes by direction: V71 is adverse, V72 favourable without a declared policy, V73 favourable under a declared policy. In P09 the holder's answer and the approval name different content."
     },
     {
@@ -2007,31 +1744,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "aae",
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S05",
-        "separated": [
-          "ab-reading",
-          "uibc"
-        ],
-        "separated_by_reason_only": [
-          "aae",
-          "traceguard"
-        ],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2090,29 +1802,6 @@
         ],
         "aps": [],
         "uibc": []
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "aae",
-            "ab-reading",
-            "traceguard"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S03",
-        "separated": [],
-        "separated_by_reason_only": [
-          "aae"
-        ],
-        "same_value": [
-          "traceguard"
-        ],
-        "mixed": [
-          "ab-reading"
-        ]
       },
       "note": "The two published readings of AB-06 differ."
     },
@@ -2199,31 +1888,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "aae",
-            "ono",
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S06",
-        "separated": [
-          "ab-reading",
-          "traceguard",
-          "uibc"
-        ],
-        "separated_by_reason_only": [
-          "aae"
-        ],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2316,30 +1980,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "aae",
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S05",
-        "separated": [
-          "ab-reading",
-          "traceguard",
-          "uibc"
-        ],
-        "separated_by_reason_only": [
-          "aae"
-        ],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2414,27 +2054,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "aae",
-            "ono",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S06",
-        "separated": [],
-        "separated_by_reason_only": [],
-        "same_value": [
-          "aae",
-          "uibc"
-        ],
-        "mixed": []
       },
       "note": "The origin in question is that of a status report (R01), an observation (V56), a security context (RV-10) and the holder's answer (A14). The reading of R01 was declared in advance; its author states that it is not a run."
     },
@@ -2522,33 +2141,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "aae",
-            "ono",
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S05",
-        "separated": [
-          "ono"
-        ],
-        "separated_by_reason_only": [
-          "aae",
-          "traceguard",
-          "uibc"
-        ],
-        "same_value": [
-          "ab-reading"
-        ],
-        "mixed": []
-      },
       "note": "E03 keeps authority at allow and reports the earlier execution on the effect axis."
     },
     {
@@ -2587,28 +2179,6 @@
         ],
         "aps": [],
         "uibc": []
-      },
-      "consequence": {
-        "same": false,
-        "effects": {
-          "no_obstacle": [
-            "traceguard"
-          ],
-          "blocked": [
-            "ab-reading"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S08",
-        "separated": [
-          "traceguard"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [
-          "ab-reading"
-        ],
-        "mixed": []
       },
       "note": "The record state describes the one correct execution, and the reading describes the second caller. The action runs once, and the second caller is stopped."
     },
@@ -2650,26 +2220,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S03",
-        "separated": [
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [
-          "softledger-core"
-        ],
-        "mixed": []
-      },
       "note": "The two precedence orders place staleness on different sides of missing evidence."
     },
     {
@@ -2709,25 +2259,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "aae",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S21",
-        "separated": [
-          "aae",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2755,23 +2286,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": null,
-        "effects": {
-          "conditional": [
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S01",
-        "separated": [
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2835,30 +2349,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S14",
-        "separated": [
-          "softledger-handoff",
-          "uibc"
-        ],
-        "separated_by_reason_only": [
-          "hopley-reader",
-          "aps"
-        ],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -2949,32 +2439,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aae",
-            "ono",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S13",
-        "separated": [
-          "softledger-handoff",
-          "uibc"
-        ],
-        "separated_by_reason_only": [
-          "hopley-reader",
-          "aps"
-        ],
-        "same_value": [],
-        "mixed": []
       },
       "note": "Enforce vector 23 is a ratification of an earlier DENY by a party the mandate does not name; the DENY stays."
     },
@@ -3117,39 +2581,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-core",
-            "softledger-handoff",
-            "aae",
-            "ab-reading",
-            "traceguard",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S02",
-        "separated": [
-          "softledger-handoff"
-        ],
-        "separated_by_reason_only": [
-          "hopley-reader",
-          "traceguard"
-        ],
-        "same_value": [
-          "aps"
-        ],
-        "mixed": [
-          "aae",
-          "ab-reading",
-          "uibc"
-        ]
-      },
       "note": "The missing field is in the envelope in vector 24 and in the action in enforce vector 03. The two published readings of AB-11 differ."
     },
     {
@@ -3208,28 +2639,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S15",
-        "separated": [],
-        "separated_by_reason_only": [
-          "uibc"
-        ],
-        "same_value": [
-          "ab-reading",
-          "traceguard"
-        ],
-        "mixed": []
       },
       "note": "The two published readings of AB-12 differ."
     },
@@ -3301,29 +2710,6 @@
         ],
         "aps": [],
         "uibc": []
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "ono",
-            "ab-reading",
-            "traceguard"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S21",
-        "separated": [],
-        "separated_by_reason_only": [
-          "softledger-core"
-        ],
-        "same_value": [
-          "ab-reading",
-          "traceguard"
-        ],
-        "mixed": []
       }
     },
     {
@@ -3363,25 +2749,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S19",
-        "separated": [
-          "softledger-core",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -3421,25 +2788,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S18",
-        "separated": [
-          "softledger-core",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -3491,28 +2839,6 @@
           }
         ],
         "uibc": []
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aps"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S13",
-        "separated": [
-          "softledger-handoff"
-        ],
-        "separated_by_reason_only": [
-          "hopley-reader",
-          "aps"
-        ],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -3618,29 +2944,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "aae",
-            "ab-reading",
-            "traceguard",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S11",
-        "separated": [
-          "aae",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
-      },
       "note": "AH-33 is an approval up to a price, and the price is higher. V97 is an amount over a limit."
     },
     {
@@ -3691,24 +2994,6 @@
         "traceguard": [],
         "aps": [],
         "uibc": []
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "aae"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S18",
-        "separated": [
-          "softledger-core"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -3796,30 +3081,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-handoff",
-            "ono",
-            "ab-reading",
-            "traceguard",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S05",
-        "separated": [
-          "ono",
-          "ab-reading",
-          "traceguard",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
-      },
       "note": "In AB-10b the withdrawal took effect before the action, and nothing shows that it reached the service. In V26 and W03 the order is open. HP-42 concerns the approver's authority, not the approval."
     },
     {
@@ -3894,32 +3155,6 @@
         ],
         "uibc": []
       },
-      "consequence": {
-        "same": false,
-        "effects": {
-          "no_obstacle": [
-            "hopley-reader",
-            "aps"
-          ],
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aps"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S14",
-        "separated": [],
-        "separated_by_reason_only": [
-          "softledger-handoff"
-        ],
-        "same_value": [],
-        "mixed": [
-          "hopley-reader",
-          "aps"
-        ]
-      },
       "note": "AA-28 has no policy on record; AA-30 records a policy under which approvals already given still stand. In HP-41 the receiver's default policy checks the right at dispatch; its at_approval option would not refuse a later revocation."
     },
     {
@@ -3969,25 +3204,6 @@
           }
         ],
         "uibc": []
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "already_performed": [
-            "hopley-reader",
-            "aps"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S26",
-        "separated": [],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": [
-          "hopley-reader",
-          "aps"
-        ]
       }
     },
     {
@@ -4071,30 +3287,6 @@
           }
         ],
         "uibc": []
-      },
-      "consequence": {
-        "same": false,
-        "effects": {
-          "blocked": [
-            "hopley-reader",
-            "softledger-handoff",
-            "aps"
-          ],
-          "already_performed": [
-            "hopley-reader",
-            "aps"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S25",
-        "separated": [],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": [
-          "hopley-reader",
-          "aps"
-        ]
       },
       "note": "AH-26 and AA-19 compare approval and action, AA-33 two approvals, HP-32 a change record and the action."
     },
@@ -4182,29 +3374,6 @@
           }
         ]
       },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-handoff",
-            "aae",
-            "aps",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S15",
-        "separated": [],
-        "separated_by_reason_only": [
-          "softledger-handoff",
-          "aae",
-          "aps",
-          "uibc"
-        ],
-        "same_value": [],
-        "mixed": []
-      },
       "note": "The unknown element is a constraint in AAE, a field in V30 and HP-27, and the scenario in AH-23 and HP-25."
     },
     {
@@ -4247,25 +3416,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "ono",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S08",
-        "separated": [
-          "ono",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       }
     },
     {
@@ -4349,35 +3499,6 @@
         ],
         "uibc": []
       },
-      "consequence": {
-        "same": false,
-        "effects": {
-          "no_obstacle": [
-            "hopley-reader",
-            "aae",
-            "ab-reading",
-            "traceguard",
-            "aps"
-          ],
-          "blocked": [
-            "aae"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S02",
-        "separated": [
-          "hopley-reader",
-          "ab-reading",
-          "traceguard",
-          "aps"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": [
-          "aae"
-        ]
-      },
       "note": "E02 writes the integer 1000 as 1000.0 and E04 writes zero as -0, AB-13 changes key order and whitespace, AA-23 writes a time with another offset."
     },
     {
@@ -4454,27 +3575,6 @@
             }
           }
         ]
-      },
-      "consequence": {
-        "same": true,
-        "effects": {
-          "blocked": [
-            "softledger-core",
-            "aae",
-            "ono",
-            "uibc"
-          ]
-        }
-      },
-      "separation": {
-        "compared_with": "S06",
-        "separated": [
-          "aae",
-          "uibc"
-        ],
-        "separated_by_reason_only": [],
-        "same_value": [],
-        "mixed": []
       },
       "note": "Enforce vector 26 also records a refusal by the ratifying party, as RATIFIED with the decision DISAPPROVED. The status alone does not decide the action, so the vector is not in the row."
     }

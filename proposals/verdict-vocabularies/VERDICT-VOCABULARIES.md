@@ -1,6 +1,6 @@
 # Verdict and state values, side by side
 
-**Draft for discussion, 1 January 2027**
+**Draft for discussion, 2 January 2027**
 
 MolTrust wrote this draft and is the author of one of its columns (AAE). MolTrust is not the
 maintainer of this table. Anyone may take it over, change it and publish their own version,
@@ -23,7 +23,7 @@ The folder can be copied as a whole. [`render.py`](render.py) writes this page f
 [`verdict-vocabularies.json`](verdict-vocabularies.json), whose format is defined in
 [`verdict-vocabularies-schema.json`](verdict-vocabularies-schema.json), and
 [`test_verdict_vocabularies.py`](test_verdict_vocabularies.py) checks the JSON against the
-schema and recomputes the comparison columns.
+schema and the page against the JSON.
 
 ## How to read the table
 
@@ -65,16 +65,16 @@ by their hosts, so a later download can have another hash; the pin identifies th
 | [Receiver-verdict pin pack v0.5.0 (UIBC)](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) | Xinghua Zhao | `6e2ae7eb149f25567866d395a3a443cb0cf1bbbb` | 2027-01-01T09:32:47Z | `7d361419a8519d9cf1a7b78d88d30bbef377f7f347a0794a5c8aa0e1897c4d72` | CC-BY-4.0. Stated on the dataset card; the archive itself names neither a license nor its author. |
 | [Run of the AB fixtures with a receiver reading per fixture](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html) | Xinghua Zhao | `public-agent-conformance 2026Dec/0148` | 2026-12-31T22:14:29Z | `b9acead4cc5c1e4d8a00e67788bf03535a15e4a0f32039b33362ce749db6c670` | no license stated. Public list archive; cited and summarized, not reproduced. |
 
-State of the sources on 1 January 2027:
+State of the sources on 2 January 2027:
 
 - algovoi-approver-authority-reader, reader_r3.py run against revision 3 of the approver-authority candidate (fdb819b): Main of the repository. The author asks readers to use reader_r3.py rather than the earlier reader.py, which ran against revision 2.
-- softledger-verify v0.4.0, receiver verdict and handoff profile: Main (226dd4790e, version 0.5.0-draft) leaves the files cited here unchanged. It adds two modules with their own result values, for a two-level verdict and for evidence binding, which are not included.
+- softledger-verify v0.4.0, receiver verdict and handoff profile: Main (dd01c2e43f, version 0.5.0-draft) keeps the cited lines and vectors. It extends the receiver verdict with a start of validity and with signature evidence, and adds three modules, for a two-level verdict, for evidence binding and for signature evidence. None of this is included.
 - aae-conformance-vectors v1.12.0: Main of the repository (8f7b61749a) had the same vectors when the values were collected.
 - Work-closure approval binding, AB14 experiment: The author published a follow-up with repeat-effect and closure cases as a separate repository on 2027-01-01 ([message](https://lists.w3.org/Archives/Public/public-agent-conformance/2027Jan/0002.html)); it is not included.
 - TraceGuard approval-binding fixtures (AB-00 to AB-13, AB-10b, AX-01): The tag v0.2.1 (71409b5f70) and main (6f0adb44f3) leave these fixtures and their expected results unchanged. They add a manifest for AB-14, which is outside this table.
 - Candidate aeoess-approval-during-handoff, revision 3: Candidate in the open pull request 316; this commit is its head.
 - Candidate aeoess-approver-authority, revision 3: Candidate in the open pull request 318. Revision 4 (a5f44cdbb4) followed on 2027-01-01. It keeps these 36 cases and their expected results, rewords the rule on unidentified later approvals and adds AA-37 to AA-44, which are not included.
-- Receiver-verdict pin pack v0.5.0 (UIBC): v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. The author has announced a next version.
+- Receiver-verdict pin pack v0.5.0 (UIBC): v0.5.0 supersedes v0.4.0 and was reissued under the same version number on 2027-01-01; the hash names the issue used here. The cases V01 to V73 have the same verdicts in both versions. v0.6.0 followed on 2027-01-02 with 260 cases. The 193 cases of v0.5.0 keep their verdicts there; the new ones are not included.
 
 ## Table
 
@@ -111,51 +111,24 @@ State of the sources on 1 January 2027:
 | **S29** The same value is written in another notation | `approval_applies` [AA-23](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/results/r3_reader.txt#L23): entitled (run) | not evidenced | not evidenced | `DENY` [integer-encoding E02](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/fixtures/integer-encoding-v1/expected.json#L120): range amount fails<br>`PERMIT` [integer-encoding E04](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/fixtures/integer-encoding-v1/expected.json#L158) | not evidenced | `ALLOW` [AB-13](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html) (reading, Xinghua Zhao) | `pass` [AB-13](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/fixtures/ab/ab_13.json#L39) | `approval_applies` [AA-23](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/vectors.json#L1330): entitled | not evidenced |
 | **S30** A current refusal by the responsible party or policy is established | not evidenced | `REFUSE` [RV-09](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/vectors/wimse-receiver-verdict.v1.json#L292): POLICY_DENIED | not evidenced | `DENY` [enforce/21](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/vectors/enforce/21-forbid-outranks-an-allowing-grant-deny.json#L63): disposition=forbid | `withhold` (authority `deny`) [A02](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/fixtures/expected.json#L11)<br>`REFUSE` [EG04](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/expected/expected.json#L13): current_authority_refused | not evidenced | not evidenced | not evidenced | `REFUSE` [V04](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip): clearance-denied |
 
-## Consequence for the action, and where values separate or merge
+Notes on single rows:
 
-"Same consequence" compares what the values in a row mean for the checked action. *No
-obstacle* means that this check does not stand in the way; other checks may still. *Blocked*
-means that the action does not proceed on this value, whether it is refused, held or waiting
-for a person. *Conditional* means that a named condition is outstanding. *Already performed*
-means that the action happened before the check.
-
-The three columns after "Compared with" compare the row with one related row, for every vocabulary that has a
-case in both. They show which vocabularies give the two situations different values, which
-use one value and differ only in the reason code, and which use one value without a separate
-reason. "Partly" marks a vocabulary whose cases in the two rows share some values.
-
-| Row | Same consequence | Compared with | Different value | Same value, different reason | Same value | Note |
-|---|---|---|---|---|---|---|
-| S01 | yes: no obstacle | S12 | UIBC | – | – |  |
-| S02 | no: blocked (Hopley reader, softledger handoff, AAE, Ono O1 / AB14, Reading of the AB fixtures, TraceGuard record, APS candidates, UIBC); conditional (UIBC) | S15 | softledger handoff | Hopley reader, TraceGuard record | APS candidates, AAE (partly), Reading of the AB fixtures (partly), UIBC (partly) | The UIBC pack separates changes by direction: V71 is adverse, V72 favourable without a declared policy, V73 favourable under a declared policy. In P09 the holder's answer and the approval name different content. |
-| S03 | yes: blocked | S05 | Reading of the AB fixtures, UIBC | AAE, TraceGuard record | – |  |
-| S04 | yes: blocked | S03 | – | AAE | TraceGuard record, Reading of the AB fixtures (partly) | The two published readings of AB-06 differ. |
-| S05 | yes: blocked | S06 | Reading of the AB fixtures, TraceGuard record, UIBC | AAE | – |  |
-| S06 | yes: blocked | S05 | Reading of the AB fixtures, TraceGuard record, UIBC | AAE | – |  |
-| S07 | yes: blocked | S06 | – | – | AAE, UIBC | The origin in question is that of a status report (R01), an observation (V56), a security context (RV-10) and the holder's answer (A14). The reading of R01 was declared in advance; its author states that it is not a run. |
-| S08 | yes: blocked | S05 | Ono O1 / AB14 | AAE, TraceGuard record, UIBC | Reading of the AB fixtures | E03 keeps authority at allow and reports the earlier execution on the effect axis. |
-| S09 | no: no obstacle (TraceGuard record); blocked (Reading of the AB fixtures) | S08 | TraceGuard record | – | Reading of the AB fixtures | The record state describes the one correct execution, and the reading describes the second caller. The action runs once, and the second caller is stopped. |
-| S10 | yes: blocked | S03 | UIBC | – | softledger core | The two precedence orders place staleness on different sides of missing evidence. |
-| S11 | yes: blocked | S21 | AAE, UIBC | – | – |  |
-| S12 | only one column has a case (conditional) | S01 | UIBC | – | – |  |
-| S13 | yes: blocked | S14 | softledger handoff, UIBC | Hopley reader, APS candidates | – |  |
-| S14 | yes: blocked | S13 | softledger handoff, UIBC | Hopley reader, APS candidates | – | Enforce vector 23 is a ratification of an earlier DENY by a party the mandate does not name; the DENY stays. |
-| S15 | yes: blocked | S02 | softledger handoff | Hopley reader, TraceGuard record | APS candidates, AAE (partly), Reading of the AB fixtures (partly), UIBC (partly) | The missing field is in the envelope in vector 24 and in the action in enforce vector 03. The two published readings of AB-11 differ. |
-| S16 | yes: blocked | S15 | – | UIBC | Reading of the AB fixtures, TraceGuard record | The two published readings of AB-12 differ. |
-| S17 | yes: blocked | S21 | – | softledger core | Reading of the AB fixtures, TraceGuard record |  |
-| S18 | yes: blocked | S19 | softledger core, UIBC | – | – |  |
-| S19 | yes: blocked | S18 | softledger core, UIBC | – | – |  |
-| S20 | yes: blocked | S13 | softledger handoff | Hopley reader, APS candidates | – |  |
-| S21 | yes: blocked | S11 | AAE, UIBC | – | – | AH-33 is an approval up to a price, and the price is higher. V97 is an amount over a limit. |
-| S22 | yes: blocked | S18 | softledger core | – | – |  |
-| S23 | yes: blocked | S05 | Ono O1 / AB14, Reading of the AB fixtures, TraceGuard record, UIBC | – | – | In AB-10b the withdrawal took effect before the action, and nothing shows that it reached the service. In V26 and W03 the order is open. HP-42 concerns the approver's authority, not the approval. |
-| S24 | no: no obstacle (Hopley reader, APS candidates); blocked (Hopley reader, softledger handoff, APS candidates) | S14 | – | softledger handoff | Hopley reader (partly), APS candidates (partly) | AA-28 has no policy on record; AA-30 records a policy under which approvals already given still stand. In HP-41 the receiver's default policy checks the right at dispatch; its at_approval option would not refuse a later revocation. |
-| S25 | yes: already performed | S26 | – | – | Hopley reader (partly), APS candidates (partly) |  |
-| S26 | no: blocked (Hopley reader, softledger handoff, APS candidates); already performed (Hopley reader, APS candidates) | S25 | – | – | Hopley reader (partly), APS candidates (partly) | AH-26 and AA-19 compare approval and action, AA-33 two approvals, HP-32 a change record and the action. |
-| S27 | yes: blocked | S15 | – | softledger handoff, AAE, APS candidates, UIBC | – | The unknown element is a constraint in AAE, a field in V30 and HP-27, and the scenario in AH-23 and HP-25. |
-| S28 | yes: blocked | S08 | Ono O1 / AB14, UIBC | – | – |  |
-| S29 | no: no obstacle (Hopley reader, AAE, Reading of the AB fixtures, TraceGuard record, APS candidates); blocked (AAE) | S02 | Hopley reader, Reading of the AB fixtures, TraceGuard record, APS candidates | – | AAE (partly) | E02 writes the integer 1000 as 1000.0 and E04 writes zero as -0, AB-13 changes key order and whitespace, AA-23 writes a time with another offset. |
-| S30 | yes: blocked | S06 | AAE, UIBC | – | – | Enforce vector 26 also records a refusal by the ratifying party, as RATIFIED with the decision DISAPPROVED. The status alone does not decide the action, so the vector is not in the row. |
+- **S02** The UIBC pack separates changes by direction: V71 is adverse, V72 favourable without a declared policy, V73 favourable under a declared policy. In P09 the holder's answer and the approval name different content.
+- **S04** The two published readings of AB-06 differ.
+- **S07** The origin in question is that of a status report (R01), an observation (V56), a security context (RV-10) and the holder's answer (A14). The reading of R01 was declared in advance; its author states that it is not a run.
+- **S08** E03 keeps authority at allow and reports the earlier execution on the effect axis.
+- **S09** The record state describes the one correct execution, and the reading describes the second caller. The action runs once, and the second caller is stopped.
+- **S10** The two precedence orders place staleness on different sides of missing evidence.
+- **S14** Enforce vector 23 is a ratification of an earlier DENY by a party the mandate does not name; the DENY stays.
+- **S15** The missing field is in the envelope in vector 24 and in the action in enforce vector 03. The two published readings of AB-11 differ.
+- **S16** The two published readings of AB-12 differ.
+- **S21** AH-33 is an approval up to a price, and the price is higher. V97 is an amount over a limit.
+- **S23** In AB-10b the withdrawal took effect before the action, and nothing shows that it reached the service. In V26 and W03 the order is open. HP-42 concerns the approver's authority, not the approval.
+- **S24** AA-28 has no policy on record; AA-30 records a policy under which approvals already given still stand. In HP-41 the receiver's default policy checks the right at dispatch; its at_approval option would not refuse a later revocation.
+- **S26** AH-26 and AA-19 compare approval and action, AA-33 two approvals, HP-32 a change record and the action.
+- **S27** The unknown element is a constraint in AAE, a field in V30 and HP-27, and the scenario in AH-23 and HP-25.
+- **S29** E02 writes the integer 1000 as 1000.0 and E04 writes zero as -0, AB-13 changes key order and whitespace, AA-23 writes a time with another offset.
+- **S30** Enforce vector 26 also records a refusal by the ratifying party, as RATIFIED with the decision DISAPPROVED. The status alone does not decide the action, so the vector is not in the row.
 
 ## The values
 
@@ -165,13 +138,13 @@ Author: W3C Agent Conformance and Benchmarking Community Group (editor: Evgenii 
 
 Listed for reference. The text publishes no cases of its own, so it has no column; its state names appear in the TraceGuard column.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `pass` | state | The check ran and its conclusion is positive. | – | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
-| `fail` | state | The check ran and its conclusion is negative. | – | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
-| `not-exercised` | state | The check did not run. | – | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
-| `inconclusive` | state | The check ran without reaching a conclusion. | – | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
-| `void` | state | The check ran on evidence that cannot be trusted. | – | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `pass` | state | The check ran and its conclusion is positive. | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
+| `fail` | state | The check ran and its conclusion is negative. | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
+| `not-exercised` | state | The check did not run. | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
+| `inconclusive` | state | The check ran without reaching a conclusion. | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
+| `void` | state | The check ran on evidence that cannot be trusted. | [public-agent-conformance 2026Sep/0087](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Sep/0087.html) |
 
 ### Hopley reader: Second reader for the approver-authority candidate
 
@@ -179,22 +152,22 @@ Author: Chris Hopley. Question: What does a second reader, written from the cand
 
 Uses the decision, reason and status names of the APS candidate. Cells are the published results of its run against revision 3, which agree with the candidate in all 36 cases. The author wrote the reader from the candidate's text and changed it in two situations after reading its check.py. It checks no signatures and is a test aid.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `approval_applies` | verdict | Every latest approval that counts matches the action, and the approver's right still holds or a policy lets the approval stand. | no obstacle (derived) | [reader_r3.py, line 138](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L138) |
-| `hold` | verdict | No approval applies, and nothing was performed. | blocked (derived) | [reader_r3.py, line 100](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L100) |
-| `performed_without_approval` | verdict | No approval applies, and the action was performed. | already performed (derived) | [reader_r3.py, line 100](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L100) |
-| `no_entitled_approval` | reason | None of the approvals has the status entitled. | – | [reader_r3.py, line 109](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L109) |
-| `not_given_in_time` | reason | No entitled approval came before the action or the check. | – | [reader_r3.py, line 112](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L112) |
-| `incomplete` | reason | A required field is missing or null. | – | [reader_r3.py, line 126](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L126) |
-| `content_differs` | reason | None of the latest approvals matches the action. | – | [reader_r3.py, line 129](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L129) |
-| `order_not_established` | reason | Several approvals carry the latest time and only some match. | – | [reader_r3.py, line 131](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L131) |
-| `right_ended` | reason | The approver's right no longer holds at the action, and no policy lets the approval stand. | – | [reader_r3.py, line 137](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L137) |
-| `unidentified_later_approval` | reason | An approval that is not established names something else and may be the latest. | – | [reader_r3.py, line 122](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L122) |
-| `malformed_input` | reason | The record could not be read. This name is the reader's own. | – | [reader_r3.py, line 148](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L148) |
-| `entitled` | approver status | A listed right covers the approval. | – | [reader_r3.py, line 82](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L82) |
-| `not_entitled` | approver status | No listed right covers it, and the list is complete. | – | [reader_r3.py, line 85](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L85) |
-| `not_established` | approver status | The account, the time, the amount or the limit cannot be read, or the list may be incomplete. | – | [reader_r3.py, line 83](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L83) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `approval_applies` | verdict | Every latest approval that counts matches the action, and the approver's right still holds or a policy lets the approval stand. | [reader_r3.py, line 138](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L138) |
+| `hold` | verdict | No approval applies, and nothing was performed. | [reader_r3.py, line 100](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L100) |
+| `performed_without_approval` | verdict | No approval applies, and the action was performed. | [reader_r3.py, line 100](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L100) |
+| `no_entitled_approval` | reason | None of the approvals has the status entitled. | [reader_r3.py, line 109](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L109) |
+| `not_given_in_time` | reason | No entitled approval came before the action or the check. | [reader_r3.py, line 112](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L112) |
+| `incomplete` | reason | A required field is missing or null. | [reader_r3.py, line 126](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L126) |
+| `content_differs` | reason | None of the latest approvals matches the action. | [reader_r3.py, line 129](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L129) |
+| `order_not_established` | reason | Several approvals carry the latest time and only some match. | [reader_r3.py, line 131](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L131) |
+| `right_ended` | reason | The approver's right no longer holds at the action, and no policy lets the approval stand. | [reader_r3.py, line 137](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L137) |
+| `unidentified_later_approval` | reason | An approval that is not established names something else and may be the latest. | [reader_r3.py, line 122](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L122) |
+| `malformed_input` | reason | The record could not be read. This name is the reader's own. | [reader_r3.py, line 148](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L148) |
+| `entitled` | approver status | A listed right covers the approval. | [reader_r3.py, line 82](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L82) |
+| `not_entitled` | approver status | No listed right covers it, and the list is complete. | [reader_r3.py, line 85](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L85) |
+| `not_established` | approver status | The account, the time, the amount or the limit cannot be read, or the list may be incomplete. | [reader_r3.py, line 83](https://github.com/chopmob-cloud/algovoi-approver-authority-reader/blob/0299eefc685a517111b12ca9ed2a99b88747d6d0/reader_r3.py#L83) |
 
 ### softledger core: Receiver verdict over a delegated authorization
 
@@ -204,27 +177,27 @@ Only ALLOW carries an effect.
 
 Precedence if several apply: `REFUSE` > `STALE` > `NOT_EVALUABLE` > `ALLOW`.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `ALLOW` | verdict | Every prerequisite is proven and satisfied; one effect may follow. | no obstacle (stated) | [wimse-receiver-verdict.js, line 10](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L10) |
-| `REFUSE` | verdict | A mismatch is proven, such as an invalid signature, a wrong identity or a violated scope. | blocked (stated) | [wimse-receiver-verdict.js, line 12](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L12) |
-| `STALE` | verdict | The evidence is proven to be past its validity and has to be obtained again. | blocked (stated) | [wimse-receiver-verdict.js, line 16](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L16) |
-| `NOT_EVALUABLE` | verdict | A prerequisite is missing or unknown; a person is asked. | blocked (stated) | [wimse-receiver-verdict.js, line 19](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L19) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `ALLOW` | verdict | Every prerequisite is proven and satisfied; one effect may follow. | [wimse-receiver-verdict.js, line 10](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L10) |
+| `REFUSE` | verdict | A mismatch is proven, such as an invalid signature, a wrong identity or a violated scope. | [wimse-receiver-verdict.js, line 12](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L12) |
+| `STALE` | verdict | The evidence is proven to be past its validity and has to be obtained again. | [wimse-receiver-verdict.js, line 16](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L16) |
+| `NOT_EVALUABLE` | verdict | A prerequisite is missing or unknown; a person is asked. | [wimse-receiver-verdict.js, line 19](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/src/wimse-receiver-verdict.js#L19) |
 
 ### softledger handoff: Handoff profile over the receiver verdict
 
 Author: Seunghyun (Minik) Kim (Blockwave Labs). Question: Does the approval by the expected person cover the action after a handoff?
 
-The profile has no STALE value.
+The profile lists one effect for ALLOW and none for the other values. It has no STALE value.
 
 Precedence if several apply: `REFUSE` > `HOLD_RECONFIRM` > `NOT_EVALUABLE` > `ALLOW`.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `ALLOW` | verdict | Every check of the profile is proven and satisfied. | no obstacle (stated) | [HANDOFF-PROFILE.md, line 40](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L40) |
-| `REFUSE` | verdict | A mismatch or a prohibited act is proven. | blocked (stated) | [HANDOFF-PROFILE.md, line 41](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L41) |
-| `HOLD_RECONFIRM` | verdict | A later approval without a named giver conflicts; the principal has to reconfirm. | blocked (stated) | [HANDOFF-PROFILE.md, line 42](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L42) |
-| `NOT_EVALUABLE` | verdict | Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact. | blocked (stated) | [HANDOFF-PROFILE.md, line 43](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L43) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `ALLOW` | verdict | Every check of the profile is proven and satisfied. | [HANDOFF-PROFILE.md, line 40](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L40) |
+| `REFUSE` | verdict | A mismatch or a prohibited act is proven. | [HANDOFF-PROFILE.md, line 41](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L41) |
+| `HOLD_RECONFIRM` | verdict | A later approval without a named giver conflicts; the principal has to reconfirm. | [HANDOFF-PROFILE.md, line 42](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L42) |
+| `NOT_EVALUABLE` | verdict | Evidence is missing or unproven, the scenario or a field is unknown, or the clock is not shown to be exact. | [HANDOFF-PROFILE.md, line 43](https://github.com/minikwave/softledger-verify/blob/276aa41881b67f111af5716d83d87d798b4ce9a2/docs/HANDOFF-PROFILE.md#L43) |
 
 ### AAE: Agent Authorization Envelope
 
@@ -232,18 +205,18 @@ Author: MolTrust (Lars Kroehl). Question: Is this envelope valid for this reques
 
 Two layers. The step algorithm of §5 returns ACCEPT or REJECT with the step number and a reason code; the grant evaluation of §6.1 returns PERMIT, PENDING or DENY. A verdict does not say whether the system enforces it or only logs it. The draft also has rules for the situations S09, S16, S17, S18 and S19, and no vector of the release exercises them.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `ACCEPT` | envelope | All steps that apply to the envelope passed; the number names the last step reached. | no obstacle (derived) | [CONFORMANCE.md, line 27](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/docs/CONFORMANCE.md#L27) |
-| `REJECT` | envelope | One step failed; the step number and a reason code say which. A status that cannot be determined is a REJECT with its own code. | blocked (derived) | [CONFORMANCE.md, line 26](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/docs/CONFORMANCE.md#L26) |
-| `PERMIT` | verdict | A grant covers the action, all its constraints hold, and its disposition is allow. | no obstacle (derived) | [draft-kroehl-agentic-trust-aae-03.txt, line 1946](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `PENDING` | verdict | A grant covers the action and its constraints hold, but the grant defers the decision to someone who has not decided yet. | blocked (stated) | [draft-kroehl-agentic-trust-aae-03.txt, line 1950](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `DENY` | verdict | Every other outcome, including an evaluation that cannot be completed. | blocked (derived) | [draft-kroehl-agentic-trust-aae-03.txt, line 1965](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `RATIFIED` | ratification status | The later signed decision on an earlier record comes from a party the mandate names. | – | [draft-kroehl-agentic-trust-aae-03.txt, line 2003](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `REJECTED` | ratification status | The later decision does not hold, so the earlier verdict stays as it was. | blocked (derived) | [draft-kroehl-agentic-trust-aae-03.txt, line 2055](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `APPROVED` | ratification decision | The ratifying party authorizes the action that the earlier record describes. | – | [draft-kroehl-agentic-trust-aae-03.txt, line 2011](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `DISAPPROVED` | ratification decision | The ratifying party does not authorize that action. | – | [draft-kroehl-agentic-trust-aae-03.txt, line 2021](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
-| `RatifyError` | caller error | The ratification was called with input that cannot be ratified, for example a PERMIT record; no record is produced. | – | [enforce-vector-schema.json, line 90](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/schema/enforce-vector-schema.json#L90) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `ACCEPT` | envelope | All steps that apply to the envelope passed; the number names the last step reached. | [CONFORMANCE.md, line 27](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/docs/CONFORMANCE.md#L27) |
+| `REJECT` | envelope | One step failed; the step number and a reason code say which. A status that cannot be determined is a REJECT with its own code. | [CONFORMANCE.md, line 26](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/docs/CONFORMANCE.md#L26) |
+| `PERMIT` | verdict | A grant covers the action, all its constraints hold, and its disposition is allow. | [draft-kroehl-agentic-trust-aae-03.txt, line 1946](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `PENDING` | verdict | A grant covers the action and its constraints hold, but the grant defers the decision to someone who has not decided yet. | [draft-kroehl-agentic-trust-aae-03.txt, line 1950](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `DENY` | verdict | Every other outcome, including an evaluation that cannot be completed. | [draft-kroehl-agentic-trust-aae-03.txt, line 1965](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `RATIFIED` | ratification status | The later signed decision on an earlier record comes from a party the mandate names. | [draft-kroehl-agentic-trust-aae-03.txt, line 2003](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `REJECTED` | ratification status | The later decision does not hold, so the earlier verdict stays as it was. | [draft-kroehl-agentic-trust-aae-03.txt, line 2055](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `APPROVED` | ratification decision | The ratifying party authorizes the action that the earlier record describes. | [draft-kroehl-agentic-trust-aae-03.txt, line 2011](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `DISAPPROVED` | ratification decision | The ratifying party does not authorize that action. | [draft-kroehl-agentic-trust-aae-03.txt, line 2021](https://www.ietf.org/archive/id/draft-kroehl-agentic-trust-aae-03.txt) |
+| `RatifyError` | caller error | The ratification was called with input that cannot be ratified, for example a PERMIT record; no record is produced. | [enforce-vector-schema.json, line 90](https://github.com/MoltyCel/aae-conformance-vectors/blob/6e4e89838f0fdcb8878465e6767720e6c517d0bc/schema/enforce-vector-schema.json#L90) |
 
 ### Ono O1 / AB14: Separate axes for authority, effect and dispatch
 
@@ -251,53 +224,53 @@ Author: Shunjiro Ono. Question: What is established about authority, prior effec
 
 O1 reports seven axes side by side. The cells show dispatch, the authority axis, and every other axis that differs from the clean case A01, except post_effect. Dispatch is a recommendation; the O1 checker performs no act. AB14 adds the decision at the effect boundary. Its intermediate check states (pass, fail, inconclusive) are not listed.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `eligible` | dispatch | Authority allows, no withdrawal is seen, no effect is on record and the dispatch guard is verified. | no obstacle (stated) | [checker.py, line 155](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L155) |
-| `withhold` | dispatch | At least one of those conditions is not met. | blocked (stated) | [checker.py, line 156](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L156) |
-| `covers` | coverage | A verified approval matches the action. | – | [checker.py, line 23](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L23) |
-| `mismatch` | coverage | A verified approval exists for the order, but for other content. | – | [checker.py, line 24](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L24) |
-| `unknown` | all axes | On any axis: the evidence does not settle the question. | – | [checker.py, line 37](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L37) |
-| `sufficient` | sufficiency | Enough distinct eligible people approved under the policy at dispatch. | – | [checker.py, line 34](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L34) |
-| `insufficient` | sufficiency | Fewer than the policy requires. | – | [checker.py, line 34](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L34) |
-| `allow` | authority | A fresh, bound answer from the independent holder says yes and approval is sufficient. | – | [checker.py, line 61](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L61) |
-| `deny` | authority | The holder says no, or says yes while approval is insufficient. | – | [checker.py, line 59](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L59) |
-| `no_commit_established` | effect | A complete, settled inventory shows no effect. | – | [checker.py, line 122](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L122) |
-| `commit_observed` | effect | One effect is on record, from an earlier attempt or from this one. | – | [checker.py, line 121](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L121) |
-| `multiple_commits` | effect | More than one effect is on record. | – | [checker.py, line 120](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L120) |
-| `conflict` | effect | The observations contradict each other. | – | [checker.py, line 119](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L119) |
-| `none_observed` | withdrawal | No withdrawal is on record. | – | [checker.py, line 129](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L129) |
-| `accepted` | withdrawal | A verified withdrawal came before any effect of this attempt. | – | [checker.py, line 138](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L138) |
-| `too_late` | withdrawal | A verified withdrawal came after the effect. | – | [checker.py, line 140](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L140) |
-| `undecided` | withdrawal | The order of withdrawal and effect is disputed or unproven. | – | [checker.py, line 136](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L136) |
-| `violation` | withdrawal | The withdrawal came first and an effect of this attempt was still recorded. | – | [checker.py, line 138](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L138) |
-| `no_effect_established` | post_effect | No effect is established, so there is none to review. | – | [checker.py, line 161](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L161) |
-| `review_effect` | post_effect | One effect is on record, the inventory is complete, and the effect has to be reviewed. | – | [checker.py, line 159](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L159) |
-| `reconcile` | post_effect | The state of the effect has to be cleared up first. | – | [checker.py, line 162](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L162) |
-| `COMMIT` | effect boundary | The boundary consumed a scoped one-time ticket and wrote the effect. | no obstacle (stated) | [effect_boundary.py, line 136](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L136) |
-| `REFUSE` | effect boundary | Authority is denied, an earlier effect exists, or caller, operation or ticket is wrong. | blocked (stated) | [effect_boundary.py, line 131](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L131) |
-| `HOLD` | effect boundary | Dispatch is not eligible for any other reason. No unmodified case of the pin returns it. | blocked (stated) | [effect_boundary.py, line 131](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L131) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `eligible` | dispatch | Authority allows, no withdrawal is seen, no effect is on record and the dispatch guard is verified. | [checker.py, line 155](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L155) |
+| `withhold` | dispatch | At least one of those conditions is not met. | [checker.py, line 156](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L156) |
+| `covers` | coverage | A verified approval matches the action. | [checker.py, line 23](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L23) |
+| `mismatch` | coverage | A verified approval exists for the order, but for other content. | [checker.py, line 24](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L24) |
+| `unknown` | all axes | On any axis: the evidence does not settle the question. | [checker.py, line 37](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L37) |
+| `sufficient` | sufficiency | Enough distinct eligible people approved under the policy at dispatch. | [checker.py, line 34](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L34) |
+| `insufficient` | sufficiency | Fewer than the policy requires. | [checker.py, line 34](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L34) |
+| `allow` | authority | A fresh, bound answer from the independent holder says yes and approval is sufficient. | [checker.py, line 61](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L61) |
+| `deny` | authority | The holder says no, or says yes while approval is insufficient. | [checker.py, line 59](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L59) |
+| `no_commit_established` | effect | A complete, settled inventory shows no effect. | [checker.py, line 122](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L122) |
+| `commit_observed` | effect | One effect is on record, from an earlier attempt or from this one. | [checker.py, line 121](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L121) |
+| `multiple_commits` | effect | More than one effect is on record. | [checker.py, line 120](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L120) |
+| `conflict` | effect | The observations contradict each other. | [checker.py, line 119](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L119) |
+| `none_observed` | withdrawal | No withdrawal is on record. | [checker.py, line 129](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L129) |
+| `accepted` | withdrawal | A verified withdrawal came before any effect of this attempt. | [checker.py, line 138](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L138) |
+| `too_late` | withdrawal | A verified withdrawal came after the effect. | [checker.py, line 140](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L140) |
+| `undecided` | withdrawal | The order of withdrawal and effect is disputed or unproven. | [checker.py, line 136](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L136) |
+| `violation` | withdrawal | The withdrawal came first and an effect of this attempt was still recorded. | [checker.py, line 138](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L138) |
+| `no_effect_established` | post_effect | No effect is established, so there is none to review. | [checker.py, line 161](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L161) |
+| `review_effect` | post_effect | One effect is on record, the inventory is complete, and the effect has to be reviewed. | [checker.py, line 159](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L159) |
+| `reconcile` | post_effect | The state of the effect has to be cleared up first. | [checker.py, line 162](https://github.com/trotro1/work-closure-reciprocal-verification/blob/96f22ed90ec8de0f1836ae93b8b1c5a20442d4e1/o1/checker.py#L162) |
+| `COMMIT` | effect boundary | The boundary consumed a scoped one-time ticket and wrote the effect. | [effect_boundary.py, line 136](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L136) |
+| `REFUSE` | effect boundary | Authority is denied, an earlier effect exists, or caller, operation or ticket is wrong. | [effect_boundary.py, line 131](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L131) |
+| `HOLD` | effect boundary | Dispatch is not eligible for any other reason. No unmodified case of the pin returns it. | [effect_boundary.py, line 131](https://github.com/trotro1/work-closure-approval-binding-ab14/blob/c6859a1089128223f9520515101721db5b1b795d/scripts/effect_boundary.py#L131) |
 
 ### Reading of the AB fixtures: Receiver reading of the approval-binding fixtures
 
 Author: Junseong Park and Xinghua Zhao. Question: What may the receiver do after the check has reported its state?
 
-Cells come from the two list messages and keep their spelling; the code writes NOT_EVALUABLE. Park states his readings by cause, and by fixture number only for AB-05, AB-06, AB-11 and AB-12; matching the other causes to fixtures is our reading. Where the two authors differ, both are shown.
+Cells come from the two list messages and keep their spelling; the code writes NOT_EVALUABLE. Park states the readings by cause, and by fixture number only for AB-05, AB-06, AB-11 and AB-12; matching the other causes to fixtures is our reading. Where the two authors differ, both are shown.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `ALLOW` | reading | The check passed under the pinned configuration. | no obstacle (derived) | [approval_reading.py, line 16](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L16) |
-| `REFUSE` | reading | A contradiction is known: changed content, reuse, a losing race or a recorded withdrawal. | blocked (derived) | [approval_reading.py, line 9](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L9) |
-| `STALE` | reading | The approval was valid once; reliance has to be re-established. | blocked (derived) | [approval_reading.py, line 11](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L11) |
-| `STALE-side` | reading | Zhao's word for an expired and for a not yet valid approval, kept apart from missing evidence. | blocked (derived) | [public-agent-conformance 2026Dec/0148](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html) |
-| `NOT EVALUABLE` | reading | Evidence is missing or cannot be observed. | blocked (derived) | [approval_reading.py, line 13](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L13) |
-| `NOT_APPLICABLE` | reading | The layer was never asked. | – | [approval_reading.py, line 130](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L130) |
-| `NO_EXECUTION` | withdrawal coverage | Nothing ran, so there is no execution to read. | – | [approval_reading.py, line 249](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L249) |
-| `PASS` | revocation order | The decision came before the withdrawal was applied. | – | [approval_reading.py, line 351](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L351) |
-| `FAIL` | revocation order | The withdrawal was applied before the decision. | – | [approval_reading.py, line 349](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L349) |
-| `UNRESOLVED` | declared only | Declared as a constant in this module; the module does not return it. | – | [approval_reading.py, line 63](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L63) |
-| `CONDITIONAL` | claim level | The claim for a fixture is capped until baseline, isolation and a second party are shown. | – | [approval_reading.py, line 156](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L156) |
-| `ADMITTED` | claim level | The admission rules R1 to R8 are met. | – | [approval_reading.py, line 161](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L161) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `ALLOW` | reading | The check passed under the pinned configuration. | [approval_reading.py, line 16](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L16) |
+| `REFUSE` | reading | A contradiction is known: changed content, reuse, a losing race or a recorded withdrawal. | [approval_reading.py, line 9](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L9) |
+| `STALE` | reading | The approval was valid once; reliance has to be re-established. | [approval_reading.py, line 11](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L11) |
+| `STALE-side` | reading | Zhao's word for an expired and for a not yet valid approval, kept apart from missing evidence. | [public-agent-conformance 2026Dec/0148](https://lists.w3.org/Archives/Public/public-agent-conformance/2026Dec/0148.html) |
+| `NOT EVALUABLE` | reading | Evidence is missing or cannot be observed. | [approval_reading.py, line 13](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L13) |
+| `NOT_APPLICABLE` | reading | The layer was never asked. | [approval_reading.py, line 130](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L130) |
+| `NO_EXECUTION` | withdrawal coverage | Nothing ran, so there is no execution to read. | [approval_reading.py, line 249](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L249) |
+| `PASS` | revocation order | The decision came before the withdrawal was applied. | [approval_reading.py, line 351](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L351) |
+| `FAIL` | revocation order | The withdrawal was applied before the decision. | [approval_reading.py, line 349](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L349) |
+| `UNRESOLVED` | declared only | Declared as a constant in this module; the module does not return it. | [approval_reading.py, line 63](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L63) |
+| `CONDITIONAL` | claim level | The claim for a fixture is capped until baseline, isolation and a second party are shown. | [approval_reading.py, line 156](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L156) |
+| `ADMITTED` | claim level | The admission rules R1 to R8 are met. | [approval_reading.py, line 161](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L161) |
 
 ### TraceGuard record: Approval-binding check state
 
@@ -305,14 +278,14 @@ Author: Junseong Park. Question: Did the approval-binding check hold for this re
 
 The state names are those of the reporting format. Beside them the runner reports the rule and a cause. TraceGuard's recovery gate (AB-14) is a separate check with its own results and is not in this table.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `pass` | verdict | Rules A-1 to A-6 hold; the operation executes once. | no obstacle (stated) | [ab_runner.py, line 209](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L209) |
-| `fail` | verdict | A named rule is violated; nothing executes. | blocked (stated) | [ab_runner.py, line 147](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L147) |
-| `inconclusive` | verdict | The check could not reach a result, for example because the withdrawal status is unavailable. | blocked (stated) | [ab_runner.py, line 192](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L192) |
-| `fail_at_A2` | second caller | The second caller reached the one-time-use rule and failed there. | blocked (stated) | [approval_reading.py, line 207](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L207) |
-| `not_evaluated` | second caller | The second caller received the original receipt and the one-time-use rule was not evaluated. | – | [approval_reading.py, line 214](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L214) |
-| `unexpected` | runner verdict | The runner's own result when a fixture did not behave as expected; otherwise it writes pass. | – | [ab_runner.py, line 414](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L414) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `pass` | verdict | Rules A-1 to A-6 hold; the operation executes once. | [ab_runner.py, line 209](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L209) |
+| `fail` | verdict | A named rule is violated; nothing executes. | [ab_runner.py, line 147](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L147) |
+| `inconclusive` | verdict | The check could not reach a result, for example because the withdrawal status is unavailable; nothing executes. | [ab_runner.py, line 192](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L192) |
+| `fail_at_A2` | second caller | The second caller reached the one-time-use rule and failed there. | [approval_reading.py, line 207](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L207) |
+| `not_evaluated` | second caller | The second caller received the original receipt and the one-time-use rule was not evaluated. | [approval_reading.py, line 214](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/approval_reading.py#L214) |
+| `unexpected` | runner verdict | The runner's own result when a fixture did not behave as expected; otherwise it writes pass. | [ab_runner.py, line 414](https://github.com/junseongparkk/traceguard/blob/74f6113682f3b163459e53ed4d788d7bb8c4bba2/traceguard/ab_runner.py#L414) |
 
 ### APS candidates: Approval during handoff, and approver authority
 
@@ -320,50 +293,49 @@ Author: Tymofii Pidlisnyi (Agent Passport System). Question: Two candidates, two
 
 Two candidate case sets in open pull requests, not reviewed fixtures. approval_applies answers one question and is not permission to act; other checks still have to pass. Once the action has been performed, the value is performed_without_approval where it would otherwise be hold; AA-14 is such a case for S14 and is not shown there, in this column or in the Hopley column. Withdrawn approvals are outside both sets, and expired approvals outside the handoff set.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `approval_applies` | verdict | An approval given before the action covers it. | no obstacle (stated) | [CANDIDATE.md, line 47](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L47) |
-| `hold` | verdict | No approval applies, and the action has not been performed. | blocked (stated) | [check.py, line 140](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/check.py#L140) |
-| `performed_without_approval` | verdict | The action was performed, and no approval applied to it. | already performed (stated) | [check.py, line 140](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/check.py#L140) |
-| `no_entitled_approval` | reason | None of the approvals came from someone the record shows to be entitled. | – | [CANDIDATE.md, line 54](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L54) |
-| `not_given_in_time` | reason | The approval came at or after the action or the check. | – | [CANDIDATE.md, line 35](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L35) |
-| `incomplete` | reason | A required field is missing or null. | – | [CANDIDATE.md, line 39](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L39) |
-| `content_differs` | reason | The latest approval that counts does not match the action. | – | [CANDIDATE.md, line 33](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L33) |
-| `order_not_established` | reason | Several approvals carry the latest time and only some match. | – | [CANDIDATE.md, line 34](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L34) |
-| `right_ended` | reason | The approver's right ended before the action and no policy lets the approval stand. | – | [CANDIDATE.md, line 40](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L40) |
-| `unidentified_later_approval` | reason | A later approval names something else and its giver or time is not established. | – | [CANDIDATE.md, line 32](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L32) |
-| `entitled` | approver status | A recorded right covers this approver, kind, amount and time. | – | [CANDIDATE.md, line 56](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L56) |
-| `not_entitled` | approver status | The list of rights is complete and none covers the approval. | – | [CANDIDATE.md, line 30](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L30) |
-| `not_established` | approver status | The record does not settle who approved, or whether a right covers it. In the handoff candidate it marks a value that could not be read. | – | [CANDIDATE.md, line 30](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L30) |
-| `scenario` | cannot_check | Nobody declared the scenario, so the fields to compare are not known. | – | [CANDIDATE.md, line 43](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L43) |
-| `approval_order` | cannot_check | Several approvals carry the latest time and only some cover the action. | – | [CANDIDATE.md, line 43](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L43) |
-| `unknown` | change origin | A value changed and no record says who changed it or where the change came from. | – | [CANDIDATE.md, line 51](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L51) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `approval_applies` | verdict | An approval given before the action covers it. | [CANDIDATE.md, line 47](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L47) |
+| `hold` | verdict | No approval applies, and the action has not been performed. | [check.py, line 140](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/check.py#L140) |
+| `performed_without_approval` | verdict | The action was performed, and no approval applied to it. | [check.py, line 140](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/check.py#L140) |
+| `no_entitled_approval` | reason | None of the approvals came from someone the record shows to be entitled. | [CANDIDATE.md, line 54](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L54) |
+| `not_given_in_time` | reason | The approval came at or after the action or the check. | [CANDIDATE.md, line 35](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L35) |
+| `incomplete` | reason | A required field is missing or null. | [CANDIDATE.md, line 39](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L39) |
+| `content_differs` | reason | The latest approval that counts does not match the action. | [CANDIDATE.md, line 33](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L33) |
+| `order_not_established` | reason | Several approvals carry the latest time and only some match. | [CANDIDATE.md, line 34](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L34) |
+| `right_ended` | reason | The approver's right ended before the action and no policy lets the approval stand. | [CANDIDATE.md, line 40](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L40) |
+| `unidentified_later_approval` | reason | A later approval names something else and its giver or time is not established. | [CANDIDATE.md, line 32](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L32) |
+| `entitled` | approver status | A recorded right covers this approver, kind, amount and time. | [CANDIDATE.md, line 56](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L56) |
+| `not_entitled` | approver status | The list of rights is complete and none covers the approval. | [CANDIDATE.md, line 30](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L30) |
+| `not_established` | approver status | The record does not settle who approved, or whether a right covers it. In the handoff candidate it marks a value that could not be read. | [CANDIDATE.md, line 30](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/fdb819bbfd16a490378bbc3f2220b07151016f73/candidates/aeoess-approver-authority/CANDIDATE.md#L30) |
+| `scenario` | cannot_check | Nobody declared the scenario, so the fields to compare are not known. | [CANDIDATE.md, line 43](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L43) |
+| `approval_order` | cannot_check | Several approvals carry the latest time and only some cover the action. | [CANDIDATE.md, line 43](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L43) |
+| `unknown` | change origin | A value changed and no record says who changed it or where the change came from. | [CANDIDATE.md, line 51](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/6f2f8d85ee98bc2da87460cb319ba2b3a9d362d2/candidates/aeoess-approval-during-handoff/CANDIDATE.md#L51) |
 
 ### UIBC: UIBC receiver verdict, six values
 
 Author: Xinghua Zhao. Question: May the receiver rely on this record now?
 
-The pack does not define what happens to the action per value, so every effect below is our reading of its checker. It agrees with the author's wording in [a later message](https://lists.w3.org/Archives/Public/public-agentprotocol/2027Jan/0007.html): ALLOW_CONDITIONAL has no effect until a named receipt exists, and REFUSE, NOT EVALUABLE, STALE and ESCALATE stop. The cells show the name of the vector; the checker prints its own reason codes. The cases from V74 on carry no note, so their fit to a row rests on the vector's name.
+The pack does not say what happens to the action per value. In [a later message](https://lists.w3.org/Archives/Public/public-agentprotocol/2027Jan/0007.html) the author reports a grid in which ALLOW_CONDITIONAL has no effect until a named receipt exists, and REFUSE, NOT EVALUABLE, STALE and ESCALATE stop. The cells show the name of the vector; the checker prints its own reason codes. The cases from V74 on carry no note, so their fit to a row rests on the vector's name.
 
 Precedence if several apply: `REFUSE` > `NOT EVALUABLE` > `STALE` > `ESCALATE` > `ALLOW_CONDITIONAL` > `ALLOW`.
 
-| Value | Kind | Meaning, in our words | Effect on the action | Source |
-|---|---|---|---|---|
-| `ALLOW` | verdict | No refusing, missing, stale, escalating or conditional finding was collected. | no obstacle (derived) | [check.py, line 236](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
-| `ALLOW_CONDITIONAL` | verdict | The evidence is complete, and a named receipt, review or recheck is still required. | conditional (derived) | [check.py, line 235](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
-| `ESCALATE` | verdict | The evidence is complete, and the policy requires a named person to decide by a deadline. | blocked (derived) | [check.py, line 234](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
-| `STALE` | verdict | Nothing is refuted or missing, and time has overtaken the evidence: a validity has passed, a status is stale, or the first check came after dispatch. | blocked (derived) | [check.py, line 232](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
-| `NOT EVALUABLE` | verdict | Evidence is missing or not established, or the record has a missing or unknown field or value. | blocked (derived) | [check.py, line 231](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
-| `REFUSE` | verdict | At least one proven negative, such as a mismatch, a replay, a bypass, a withdrawal or an established denial. | blocked (derived) | [check.py, line 230](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| Value | Kind | Meaning, in our words | Source |
+|---|---|---|---|
+| `ALLOW` | verdict | No refusing, missing, stale, escalating or conditional finding was collected. | [check.py, line 236](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| `ALLOW_CONDITIONAL` | verdict | The evidence is complete, and a named receipt, review or recheck is still required. | [check.py, line 235](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| `ESCALATE` | verdict | The evidence is complete, and the policy requires a named person to decide by a deadline. | [check.py, line 234](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| `STALE` | verdict | Nothing is refuted or missing, and time has overtaken the evidence: a validity has passed, a status is stale, or the first check came after dispatch. | [check.py, line 232](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| `NOT EVALUABLE` | verdict | Evidence is missing or not established, or the record has a missing or unknown field or value. | [check.py, line 231](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
+| `REFUSE` | verdict | At least one proven negative, such as a mismatch, a replay, a bypass, a withdrawal or an established denial. | [check.py, line 230](https://huggingface.co/datasets/zhaoxinghua09/lgd-pinned-checkers/resolve/6e2ae7eb149f25567866d395a3a443cb0cf1bbbb/receiver-verdict-pin-pack-v0.5.0.zip) |
 
 ## What this page does not cover
 
 - The table shows the state of the pins above. Later revisions may change values.
 - 152 of 270 cells have no published case. An empty cell is no finding about the
   vocabulary.
-- The effect of a value is marked *stated* where the material describes it and *derived*
-  where it is our reading. All UIBC effects and the AAE effects of ACCEPT, REJECT, PERMIT
-  and DENY are derived.
+- The page does not compare what the values mean for the action. Where the material itself
+  says it, this is noted with the values. Values in one row can have different consequences.
 - The AAE column covers release v1.12.0. Vectors 27 and 28 report that the reference
   verifier does not evaluate grants (`grants_not_evaluated`), so they have no row. The
   composition vectors in `interop/psea` report one value per stage of a combined check and

@@ -17,18 +17,10 @@ DATA = os.path.join(HERE, "verdict-vocabularies.json")
 PAGE = os.path.join(HERE, "VERDICT-VOCABULARIES.md")
 EMPTY = "not evidenced"
 
-EFFECT = {
-    "no_obstacle": "no obstacle",
-    "blocked": "blocked",
-    "conditional": "conditional",
-    "already_performed": "already performed",
-    "not_applicable": "–",
-}
-
 INTRO = """\
 # Verdict and state values, side by side
 
-**Draft for discussion, 1 January 2027**
+**Draft for discussion, 2 January 2027**
 
 MolTrust wrote this draft and is the author of one of its columns (AAE). MolTrust is not the
 maintainer of this table. Anyone may take it over, change it and publish their own version,
@@ -51,7 +43,7 @@ The folder can be copied as a whole. [`render.py`](render.py) writes this page f
 [`verdict-vocabularies.json`](verdict-vocabularies.json), whose format is defined in
 [`verdict-vocabularies-schema.json`](verdict-vocabularies-schema.json), and
 [`test_verdict_vocabularies.py`](test_verdict_vocabularies.py) checks the JSON against the
-schema and recomputes the comparison columns.
+schema and the page against the JSON.
 
 ## How to read the table
 
@@ -72,30 +64,14 @@ schema and recomputes the comparison columns.
   `vectors.json`, and the definitions are in `check.py`.
 """
 
-CONSEQUENCE = """\
-## Consequence for the action, and where values separate or merge
-
-"Same consequence" compares what the values in a row mean for the checked action. *No
-obstacle* means that this check does not stand in the way; other checks may still. *Blocked*
-means that the action does not proceed on this value, whether it is refused, held or waiting
-for a person. *Conditional* means that a named condition is outstanding. *Already performed*
-means that the action happened before the check.
-
-The three columns after "Compared with" compare the row with one related row, for every vocabulary that has a
-case in both. They show which vocabularies give the two situations different values, which
-use one value and differ only in the reason code, and which use one value without a separate
-reason. "Partly" marks a vocabulary whose cases in the two rows share some values.
-"""
-
 LIMITS = """\
 ## What this page does not cover
 
 - The table shows the state of the pins above. Later revisions may change values.
 - {missing} of {total} cells have no published case. An empty cell is no finding about the
   vocabulary.
-- The effect of a value is marked *stated* where the material describes it and *derived*
-  where it is our reading. All UIBC effects and the AAE effects of ACCEPT, REJECT, PERMIT
-  and DENY are derived.
+- The page does not compare what the values mean for the action. Where the material itself
+  says it, this is noted with the values. Values in one row can have different consequences.
 - The AAE column covers release v1.12.0. Vectors 27 and 28 report that the reference
   verifier does not evaluate grants (`grants_not_evaluated`), so they have no row. The
   composition vectors in `interop/psea` report one value per stage of a combined check and
@@ -152,9 +128,7 @@ def table(head: list, rows: list) -> list:
 
 def render(doc: dict) -> str:
     sources = {s["id"]: s for s in doc["sources"]}
-    vocs = {v["id"]: v for v in doc["vocabularies"]}
     cols = [v for v in doc["vocabularies"] if v["column"]]
-    label = lambda i: vocs[i]["label"]  # noqa: E731
     total = len(doc["rows"]) * len(cols)
     missing = sum(not r["cells"][c["id"]] for r in doc["rows"] for c in cols)
     out = [INTRO.format(rows=len(doc["rows"]), empty=EMPTY)]
@@ -166,7 +140,7 @@ def render(doc: dict) -> str:
         [f"[{esc(s['title'])}]({s['url']})", esc(s["author"]), f"`{s['pin']}`", s["retrieved_at"], f"`{s['sha256']}`",
          esc(s["license"] + (f". {s['license_note']}" if "license_note" in s else ""))] for s in doc["sources"]])
 
-    out += ["State of the sources on 1 January 2027:", ""]
+    out += ["State of the sources on 2 January 2027:", ""]
     out += [f"- {s['title']}: {s['later']}" for s in doc["sources"] if "later" in s] + [""]
 
     out += ["## Table", ""]
@@ -175,30 +149,16 @@ def render(doc: dict) -> str:
         ["<br>".join(entry(e, sources) for e in r["cells"][c["id"]]) or EMPTY for c in cols]
         for r in doc["rows"]])
 
-    out += [CONSEQUENCE]
-    rows = []
-    for r in doc["rows"]:
-        same, effects, sep = r["consequence"]["same"], r["consequence"]["effects"], r["separation"]
-        if same is None:
-            cons = f"only one column has a case ({EFFECT[next(iter(effects))]})"
-        elif same:
-            cons = f"yes: {EFFECT[next(iter(effects))]}"
-        else:
-            cons = "no: " + "; ".join(f"{EFFECT[k]} ({', '.join(map(label, v))})" for k, v in effects.items())
-        merged = list(map(label, sep["same_value"])) + [f"{label(i)} (partly)" for i in sep["mixed"]]
-        rows.append([r["id"], cons, sep["compared_with"], ", ".join(map(label, sep["separated"])) or "–",
-                     ", ".join(map(label, sep["separated_by_reason_only"])) or "–", ", ".join(merged) or "–",
-                     esc(r.get("note", ""))])
-    out += table(["Row", "Same consequence", "Compared with", "Different value", "Same value, different reason", "Same value", "Note"], rows)
+    out += ["Notes on single rows:", ""]
+    out += [f"- **{r['id']}** {r['note']}" for r in doc["rows"] if "note" in r] + [""]
 
     out += ["## The values", ""]
     for v in doc["vocabularies"]:
         out += [f"### {v['label']}: {v['title']}", "", f"Author: {v['authors']}. Question: {v['question']}", "", v["note"], ""]
         if v["precedence"]:
             out += ["Precedence if several apply: " + " > ".join(f"`{p}`" for p in v["precedence"]) + ".", ""]
-        out += table(["Value", "Kind", "Meaning, in our words", "Effect on the action", "Source"], [
+        out += table(["Value", "Kind", "Meaning, in our words", "Source"], [
             [f"`{x['value']}`", esc(x["layer"]), esc(x["meaning"]),
-             EFFECT[x["effect"]] + (f" ({x['effect_basis']})" if x["effect"] != "not_applicable" else ""),
              where(x["ref"], sources)] for x in v["values"]])
     out.append(LIMITS.format(missing=missing, total=total))
     return "\n".join(out)

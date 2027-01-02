@@ -19,10 +19,6 @@
   "$defs": {
     "text": {"type": "string", "minLength": 1},
     "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
-    "effect": {
-      "description": "What the value alone means for the checked action. no_obstacle: this check does not stand in the way. blocked: the action does not proceed on this value. conditional: a named condition is outstanding. already_performed: the action happened before the check. not_applicable: the value is a reason, a status or an axis and decides nothing alone.",
-      "enum": ["no_obstacle", "blocked", "conditional", "already_performed", "not_applicable"]
-    },
     "ref": {
       "type": "object",
       "additionalProperties": false,
@@ -72,13 +68,11 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["value", "layer", "meaning", "effect", "effect_basis", "ref"],
+            "required": ["value", "layer", "meaning", "ref"],
             "properties": {
               "value": {"$ref": "#/$defs/text"},
               "layer": {"$ref": "#/$defs/text"},
               "meaning": {"$ref": "#/$defs/text"},
-              "effect": {"$ref": "#/$defs/effect"},
-              "effect_basis": {"description": "stated: the material says it. derived: our reading of the material.", "enum": ["stated", "derived"]},
               "ref": {"$ref": "#/$defs/ref"}
             }
           }
@@ -104,34 +98,12 @@
     "row": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "situation", "cells", "consequence", "separation"],
+      "required": ["id", "situation", "cells"],
       "properties": {
         "id": {"type": "string", "pattern": "^S\\d\\d$"},
         "situation": {"$ref": "#/$defs/text"},
         "note": {"$ref": "#/$defs/text"},
-        "cells": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/entry"}}},
-        "consequence": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["same", "effects"],
-          "properties": {
-            "same": {"description": "null if only one column has a case.", "type": ["boolean", "null"]},
-            "effects": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/effect"}, "additionalProperties": {"$ref": "#/$defs/ids"}}
-          }
-        },
-        "separation": {
-          "description": "Computed against one related row, for the columns that have a case in both.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["compared_with", "separated", "separated_by_reason_only", "same_value", "mixed"],
-          "properties": {
-            "compared_with": {"type": "string", "pattern": "^S\\d\\d$"},
-            "separated": {"$ref": "#/$defs/ids"},
-            "separated_by_reason_only": {"$ref": "#/$defs/ids"},
-            "same_value": {"$ref": "#/$defs/ids"},
-            "mixed": {"$ref": "#/$defs/ids"}
-          }
-        }
+        "cells": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/entry"}}}
       }
     }
   }

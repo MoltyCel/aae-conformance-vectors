@@ -90,48 +90,6 @@ def test_every_value_in_a_cell_is_defined():
         assert set(voc["precedence"] or []) <= {v["value"] for v in voc["values"]}, voc["id"]
 
 
-def effects_of(row):
-    effects = {}
-    for col, es in row["cells"].items():
-        for e in es:
-            effect = next(v["effect"] for v in VOCS[col]["values"] if v["value"] == e["value"])
-            effects.setdefault(effect, set()).add(col)
-    return effects
-
-
-def test_the_consequence_is_what_the_values_give():
-    for row in DOC["rows"]:
-        effects = effects_of(row)
-        assert "not_applicable" not in effects, row["id"]
-        assert {k: set(v) for k, v in row["consequence"]["effects"].items()} == effects, row["id"]
-        filled = sum(bool(es) for es in row["cells"].values())
-        assert row["consequence"]["same"] == (len(effects) == 1 if filled > 1 else None), row["id"]
-
-
-def test_the_separation_is_what_the_cells_give():
-    def values(es):
-        return {(e["value"], tuple(sorted(e.get("axes", {}).items()))) for e in es}
-
-    for row in DOC["rows"]:
-        sep = row["separation"]
-        assert sep["compared_with"] != row["id"]
-        got = {"separated": [], "separated_by_reason_only": [], "same_value": [], "mixed": []}
-        for col in COLUMNS:
-            a, b = row["cells"][col], ROWS[sep["compared_with"]]["cells"][col]
-            if not a or not b:
-                continue
-            if not values(a) & values(b):
-                kind = "separated"
-            elif values(a) != values(b):
-                kind = "mixed"
-            else:
-                reasons = [{e.get("detail") for e in es} for es in (a, b)]
-                split = None not in reasons[0] | reasons[1] and not reasons[0] & reasons[1]
-                kind = "separated_by_reason_only" if split else "same_value"
-            got[kind].append(col)
-        assert {k: sep[k] for k in got} == got, row["id"]
-
-
 def test_the_page_is_rendered_from_the_document():
     with open(rvv.PAGE, encoding="utf-8") as fh:
         page = fh.read()
